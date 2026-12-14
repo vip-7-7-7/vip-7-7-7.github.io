@@ -119,6 +119,16 @@ footer a{color:var(--blue)}
 .empty{text-align:center;color:var(--muted);padding:34px 16px}
 .radarWrap{display:flex;gap:24px;flex-wrap:wrap;align-items:center}
 @media(max-width:640px){.stats{grid-template-columns:repeat(2,1fr)}.hero{padding:26px 20px}.barRow{grid-template-columns:96px 1fr 54px}.qtext{font-size:18px}.scoreBig{font-size:50px}.wrap{padding:0 12px 56px}}
+/* official links */
+.linkCard{display:flex;flex-direction:column}
+.linkCard .org{color:var(--gold);font-weight:900;font-size:13px;letter-spacing:.04em;margin-bottom:4px}
+.linkCard dl{margin:12px 0 0;display:grid;gap:7px;font-size:14px}
+.linkCard dt{font-weight:900;color:var(--muted);font-size:12px}
+.linkCard dd{margin:1px 0 0;line-height:1.6}
+.linkCard .go{margin-top:auto;padding-top:16px}
+.linkCard .go a{display:inline-flex;align-items:center;gap:6px;background:var(--navy);color:#fff;text-decoration:none;font-weight:900;border-radius:11px;padding:10px 16px;min-height:42px}
+.linkCard .go a:hover{background:var(--navy2)}
+.linkCard .host{color:var(--muted);font-size:12px;margin-top:8px;word-break:break-all}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 </style>
 </head>
@@ -133,6 +143,7 @@ footer a{color:var(--blue)}
 <button data-v="analysis" onclick="showView('analysis')">解題分析</button>
 <button data-v="countdown" onclick="showView('countdown')">考試倒數</button>
 <button data-v="search" onclick="showView('search')">題庫搜尋</button>
+<button data-v="official" onclick="showView('official')">官方歷屆試題</button>
 <span class="navstat" id="navStat"></span>
 </div><span class="navhint">更多 ›</span></nav>
 <div class="wrap">
@@ -147,6 +158,7 @@ footer a{color:var(--blue)}
    <button class="btn gold" onclick="showView('national')">開始模擬考</button>
    <button class="btn light" onclick="startDaily()">每日一練（10 題）</button>
    <button class="btn outlineW" onclick="showView('practice')">日常刷題</button>
+   <button class="btn outlineW" onclick="showView('official')">官方歷屆試題下載</button>
   </div>
  </div>
  <div class="stats" id="homeStats"></div>
@@ -157,6 +169,7 @@ footer a{color:var(--blue)}
   <button class="card" onclick="showView('practice')"><div class="mono blue">練</div><h3>日常題庫練習</h3><p>依分類與科目刷題，即時對錯與解析；收藏題目、錯題本、每日一練與正確率統計。</p><div class="tags"><span class="tag gold">即時解析</span><span class="tag">換一批刷新</span></div></button>
   <button class="card" onclick="showView('grade')"><div class="mono blue">級</div><h3>年級學習</h3><p>幼稚園、國小、國中會考、高中學測、大學、專科科大各科系、理科、學科、醫科，知識卡＋練習考試。</p><div class="tags"><span class="tag gold">9 大學段專區</span><span class="tag">依年級分難度</span></div></button>
   <button class="card" onclick="showView('analysis')"><div class="mono">析</div><h3>解題分析</h3><p>每題考點、解題思路、選項辨析與記憶口訣；考後各科正確率圖表、弱點建議、錯題重練。</p><div class="tags"><span class="tag gold">弱點診斷</span><span class="tag">雷達圖</span></div></button>
+  <button class="card" onclick="showView('official')"><div class="mono teal">官</div><h3>官方歷屆試題</h3><p>考選部、技能檢定中心、公路局、金融研訓院、證基會、保發中心、會考、學測等官方試題與題庫下載入口，附查找路徑。</p><div class="tags"><span class="tag gold">只連官方網站</span><span class="tag">可搜尋分類</span></div></button>
  </div>
  <div class="panel" id="homeCountdown"></div>
  <div class="secT"><h2>熱門考試快速入口</h2></div>
@@ -252,12 +265,27 @@ footer a{color:var(--blue)}
  <div id="searchResult"></div>
 </section>
 
+<!-- OFFICIAL PAST PAPERS -->
+<section class="view" id="view-official">
+ <div class="secT"><h2>官方歷屆試題下載</h2><p>只整理主辦單位官方網站入口；點「前往官方網站」開新分頁下載，本站不轉載試題檔案</p></div>
+ <div class="note blue" style="margin-top:12px">本站題庫為自編仿題型，正式備考請搭配官方歷屆試題對照練習。法規類題目以測驗當時適用法規為準，舊試題答案可能因修法而不適用；各入口可下載範圍與年度以官方網站最新公告為準。</div>
+ <div class="panel">
+  <div class="row" style="align-items:flex-end">
+   <label class="field" style="flex:1;min-width:200px">搜尋考試、單位或內容<input id="offKey" type="text" placeholder="例如：高普考、駕照、信託、會考" oninput="renderOfficial()"></label>
+   <label class="field">分類<select id="offCat" onchange="renderOfficial()"><option value="">全部分類</option></select></label>
+  </div>
+  <div class="chips" id="offChips" style="margin-top:14px"></div>
+  <p style="color:var(--muted);font-size:13px;margin-top:10px" id="offCount"></p>
+ </div>
+ <div id="officialArea"></div>
+</section>
+
 <!-- EXAM / RESULT -->
 <section class="view" id="view-exam"><div id="examArea"></div></section>
 <section class="view" id="view-result"><div id="resultArea"></div></section>
 
 <footer>
- 本站題目皆為自編仿題型練習題，非官方試題，也不複製任何考古題或他人題庫；法規與考試資訊以最新官方公告為準（考選部、勞動部技能檢定中心、交通部公路局等）。功能概念參考 GitHub 上台灣考試題庫專案的分類方式（分類題庫、模擬考、錯題複習、解析、倒數）：<a href="https://github.com/search?q=%E8%80%83%E8%A9%A6&type=repositories" target="_blank" rel="noopener">github.com/search?q=考試</a>。練習紀錄僅保留於本次開啟，重新整理後重置。
+ 本站題目皆為自編仿題型練習題，非官方試題，也不複製任何考古題或他人題庫；「官方歷屆試題」專區僅整理主辦單位官方網站的下載入口連結，試題檔案請至官方網站下載。法規與考試資訊以最新官方公告為準（考選部、勞動部技能檢定中心、交通部公路局等）。功能概念參考 GitHub 上台灣考試題庫專案的分類方式（分類題庫、模擬考、錯題複習、解析、倒數）：<a href="https://github.com/search?q=%E8%80%83%E8%A9%A6&type=repositories" target="_blank" rel="noopener">github.com/search?q=考試</a>。練習紀錄僅保留於本次開啟，重新整理後重置。
 </footer>
 </div>
 
@@ -1565,8 +1593,66 @@ function showModal(title,body,actions){
 }
 function closeModal(){$("modal").classList.remove("on")}
 $("modal").addEventListener("click",function(e){if(e.target===this)closeModal()});
+/* ===== 官方歷屆試題連結（只連主辦單位官方網站，2026-12-14 查證） =====
+ cat 分類 / title 入口名稱 / org 主辦單位 / content 可下載內容 / exams 適用考試 / how 查找路徑 / url 官方網址 */
+var OFFICIAL_LINKS=[
+{cat:"國家考試",title:"考選部考畢試題查詢平臺",org:"考選部",content:"歷屆試題 PDF＋測驗題標準答案，可依年度、考試、類科、科目查詢並打包下載",exams:"高普考、初等考、地方特考、司法官、律師、警察、移民、關務及專門職業及技術人員等國家考試",how:"開啟後選考試年度與考試簡稱，再選類科與科目下載「試題／答案」",url:"https://wwwq.moex.gov.tw/exam/wFrmExamQandASearch.aspx"},
+{cat:"國家考試",title:"考選部考畢試題查閱管道說明",org:"考選部",content:"考畢試題公布時間與查閱方式說明（試題於全部筆試結束次日上午 10 時上載）",exams:"全部國家考試",how:"先看說明，再到考畢試題查詢平臺下載",url:"https://wwwq.moex.gov.tw/content/wfrmContent.aspx?menu_id=242"},
+{cat:"國家考試",title:"經濟部所屬事業機構新進職員甄試網站",org:"經濟部（台電辦理試務）",content:"甄試簡章、公告與試務資訊；歷屆試題與答案以甄試網站當年度公告為準（官方未另設歷屆試題專區）",exams:"國營事業職員招考：台電、中油、台糖、台水",how:"開啟甄試網站查看簡章與最新公告",url:"https://service.taipower.com.tw/Exam/"},
+{cat:"技能檢定與駕照",title:"技能檢定中心測試參考資料專區",org:"勞動部勞動力發展署技能檢定中心",content:"各職類學科題庫（全部公開）＋術科測試參考資料，免費電子檔下載",exams:"技術士技能檢定甲、乙、丙級與單一級各職類",how:"以職類名稱或職類代號搜尋，選級別後下載學科／術科參考資料",url:"https://owinform.wdasec.gov.tw/"},
+{cat:"技能檢定與駕照",title:"技能檢定中心官網（歷屆試題／測試參考資料）",org:"勞動部勞動力發展署技能檢定中心",content:"歷屆試題、測試參考資料與購買參考資料入口",exams:"技術士技能檢定各職類",how:"首頁 → 技能檢定 → 檢定試題與參考資料 → 歷屆試題／測試參考資料",url:"https://www.wdasec.gov.tw/"},
+{cat:"技能檢定與駕照",title:"公路局汽車駕照筆試題庫",org:"交通部公路局",content:"汽車筆試題庫 PDF（含新版題庫與危險感知影片選擇題，多國語言版）",exams:"汽車駕駛執照筆試",how:"開啟後下載中文版題庫 PDF；題庫版本以頁面更新日期為準",url:"https://www.thb.gov.tw/News_Download.aspx?n=386&sms=12823&page=1&PageSize=10"},
+{cat:"技能檢定與駕照",title:"公路局機車駕照筆試題庫",org:"交通部公路局",content:"機車筆試題庫 PDF（含危險感知影片選擇題，多國語言版）",exams:"機車駕駛執照筆試",how:"開啟後下載中文版題庫 PDF；題庫版本以頁面更新日期為準",url:"https://www.thb.gov.tw/News_Download.aspx?n=82&sms=12823&page=1&PageSize=200"},
+{cat:"技能檢定與駕照",title:"監理服務網汽機車線上模擬考",org:"交通部公路局（監理服務網）",content:"汽、機車筆試線上隨機模擬考系統（多國語言）",exams:"汽車、機車駕駛執照筆試",how:"選語言後依畫面選汽車或機車開始模擬作答",url:"https://www.mvdis.gov.tw/m3-simulator-drv/index"},
+{cat:"金融保險證照",title:"台灣金融研訓院證照專區（歷屆試題）",org:"財團法人台灣金融研訓院",content:"筆試測驗近三期／屆歷屆試題與解答免費下載（電腦應試測驗不列入歷屆試題頁）；各測驗簡章",exams:"信託、授信、外匯、銀行內控、理財規劃、洗錢防制、金融科技力等金融證照",how:"證照 → 歷屆試題，選測驗名稱下載試題與解答",url:"https://www.tabf.org.tw/License.aspx"},
+{cat:"金融保險證照",title:"證基會測驗專區（資格測驗與題庫叢書）",org:"財團法人中華民國證券暨期貨市場發展基金會（證基會）",content:"資格測驗資訊、學習指南與題庫叢書（付費出版品）及題庫法規修訂表",exams:"證券商業務員／高級業務員、期貨商業務員、投信投顧業務員、證券投資分析人員等",how:"測驗及招募 → 測驗專區，選測驗類別查看簡章與題庫資訊",url:"https://www.sfi.org.tw/Testing"},
+{cat:"金融保險證照",title:"金融市場常識與職業道德題庫下載專區",org:"證基會（五個測驗單位共同題庫）",content:"共同科目官方題庫免費下載（含修訂表；注意題庫適用年度版本）",exams:"金融市場常識與職業道德（證券、期貨、信託、保險等從業人員共同科目）",how:"開啟後下載目前適用年度的常識題庫與職業道德題庫",url:"https://www.sfi.org.tw/Node?id=334"},
+{cat:"金融保險證照",title:"保發中心投資型保險測驗專區",org:"財團法人保險事業發展中心（保發中心）",content:"投資型保險商品業務員資格測驗簡章、試題與選擇題答案公告",exams:"投資型保險商品業務員資格測驗",how:"知識商城 → 專業測驗，查看簡章與歷次試題／答案公告",url:"https://www.tii.org.tw/tii/training/training4/faq/"},
+{cat:"金融保險證照",title:"壽險公會測驗登錄園地",org:"中華民國人壽保險商業同業公會（壽險公會）",content:"人身保險業務員資格測驗簡章、場次與教材資訊（專業科目試題採題庫抽題，官方不公開試題及答案）",exams:"人身保險業務員（壽險）、外幣收付非投資型保險商品測驗",how:"測驗登錄園地 → 個人報名人身保險業務員資格測驗",url:"https://www.lia-roc.org.tw"},
+{cat:"金融保險證照",title:"財產保險業務員資格測驗（電腦應試）",org:"產物保險商業同業公會認可、台灣金融研訓院辦理",content:"電腦應試簡章與場次；專業科目依產險公會《財產保險業務員資格測驗練習題》命題（練習題向產險公會訂購）",exams:"財產保險業務員（產險）",how:"金融研訓院證照專區搜尋「財產保險業務員」查看場次與簡章",url:"https://www.tabf.org.tw/License.aspx"},
+{cat:"升學考試",title:"國中教育會考官方網站（歷屆試題）",org:"教育部／國立臺灣師範大學心理與教育測驗研究發展中心（心測中心）",content:"各年度各科試題本、參考答案、英語聽力音檔與寫作測驗範卷，免費下載",exams:"國中教育會考（國文、英語、數學、社會、自然、寫作）",how:"開啟官網 → 歷屆試題，選年度下載各科試題與答案",url:"https://cap.rcpet.edu.tw"},
+{cat:"升學考試",title:"大考中心（學測／分科測驗歷年試題）",org:"財團法人大學入學考試中心基金會（大考中心）",content:"歷年試題、答題卷、選擇題答案與非選擇題評分原則，免費下載",exams:"學科能力測驗（學測）、分科測驗（含 110 年前指定科目考試）",how:"學科能力測驗或分科測驗 → 歷年試題及答題卷 → 一般試題，選年度與科目",url:"https://www.ceec.edu.tw/"},
+{cat:"升學考試",title:"技專校院入學測驗中心（統測歷屆試題）",org:"財團法人技專校院入學測驗中心基金會",content:"統一入學測驗歷屆試題與解答下載（90 學年度起）",exams:"四技二專統一入學測驗、二技統一入學測驗（統測）",how:"測驗業務 → 四技二專／二技統一入學測驗 → 歷屆試題，選年度與群類",url:"https://www.tcte.edu.tw/"},
+{cat:"教師資格",title:"教師資格考試官方網站",org:"教育部（國立臺灣師範大學辦理試務）",content:"考試簡章、歷屆試題與選擇題參考答案公告",exams:"高級中等以下學校及幼兒園教師資格考試（幼兒園、特殊教育、國小、中等學校）",how:"開啟考試網站查看簡章與歷屆試題公告",url:"https://tqa.rcpet.edu.tw"}
+];
+var offCatSel="";
+function officialCats(){var c=[];OFFICIAL_LINKS.forEach(function(x){if(c.indexOf(x.cat)<0)c.push(x.cat)});return c}
+function setOffCat(c){offCatSel=c;$("offCat").value=c;renderOfficial()}
+function renderOfficial(){
+ var key=(($("offKey")||{}).value||"").trim().toLowerCase();
+ var cat=($("offCat")||{}).value||"";
+ if(cat!==offCatSel)offCatSel=cat;
+ $("offChips").innerHTML=['<button class="chip'+(!offCatSel?" on":"")+'" onclick="setOffCat(\'\')">全部</button>']
+  .concat(officialCats().map(function(c){return '<button class="chip'+(offCatSel===c?" on":"")+'" onclick="setOffCat(\''+c+'\')">'+c+'</button>'})).join("");
+ var list=OFFICIAL_LINKS.filter(function(x){
+  if(offCatSel&&x.cat!==offCatSel)return false;
+  if(!key)return true;
+  return (x.cat+x.title+x.org+x.content+x.exams).toLowerCase().indexOf(key)>=0;
+ });
+ $("offCount").textContent="共 "+list.length+" 個官方入口（全部 "+OFFICIAL_LINKS.length+" 個）・連結皆開新分頁前往主辦單位官方網站";
+ if(!list.length){$("officialArea").innerHTML='<div class="panel empty">找不到符合的官方入口，換個關鍵字或清除分類篩選試試。</div>';return}
+ var html="";
+ officialCats().forEach(function(c){
+  var items=list.filter(function(x){return x.cat===c});
+  if(!items.length)return;
+  html+='<div class="secT"><h2 style="font-size:21px">'+c+'</h2><p>'+items.length+' 個官方入口</p></div><div class="grid">'
+   +items.map(function(x){
+     var host=x.url.replace(/^https?:\/\//,"").split("/")[0];
+     return '<div class="card linkCard"><div class="org">'+esc(x.org)+'</div><h3>'+esc(x.title)+'</h3>'
+      +'<dl><div><dt>可下載內容</dt><dd>'+esc(x.content)+'</dd></div>'
+      +'<div><dt>適用考試</dt><dd>'+esc(x.exams)+'</dd></div>'
+      +'<div><dt>查找路徑</dt><dd>'+esc(x.how)+'</dd></div></dl>'
+      +'<div class="go"><a href="'+x.url+'" target="_blank" rel="noopener">前往官方網站 ↗</a><div class="host">'+esc(host)+'</div></div></div>';
+    }).join("")+'</div>';
+ });
+ $("officialArea").innerHTML=html;
+}
+function initOfficial(){
+ $("offCat").innerHTML='<option value="">全部分類</option>'+officialCats().map(function(c){return '<option value="'+c+'">'+c+'</option>'}).join("");
+ renderOfficial();
+}
 /* ===== 初始化 ===== */
-renderExamGrids();fillSubjectSelects();fillCountdownNames();renderStages();renderHomeCountdown();updateStats();doSearch();
+renderExamGrids();initOfficial();fillSubjectSelects();fillCountdownNames();renderStages();renderHomeCountdown();updateStats();doSearch();
 </script>
 </body>
 </html>
