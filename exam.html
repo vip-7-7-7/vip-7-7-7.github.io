@@ -1,0 +1,1572 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>台灣考試系統</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@700;900&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eef1f4;--surface:#fff;--surface2:#f7f8fa;--ink:#16202b;--muted:#66727f;--line:#dde3e9;--navy:#14263d;--navy2:#1d3a5c;--gold:#b98a2f;--goldbg:#faf3e3;--teal:#0f766e;--tealbg:#e6f4f1;--red:#b42318;--redbg:#fdecea;--green:#137547;--greenbg:#e7f4ec;--blue:#2456a6;--bluebg:#e9eff9;--shadow:0 10px 30px rgba(20,38,61,.08);--r:16px}
+@media(prefers-color-scheme:dark){:root{--bg:#0d131b;--surface:#16202c;--surface2:#1b2836;--ink:#e8edf3;--muted:#9aa8b8;--line:#2a3a4c;--navy:#0a1626;--navy2:#12263f;--gold:#d9ab4e;--goldbg:#2c2413;--teal:#2dd4bf;--tealbg:#0f2e2a;--red:#ff8a7a;--redbg:#3a1a16;--green:#5fd598;--greenbg:#123324;--blue:#8db4ec;--bluebg:#16283f;--shadow:0 10px 30px rgba(0,0,0,.35)}}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Sans TC",system-ui,sans-serif;padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;min-height:40px}
+h1,h2,h3{font-family:"Noto Serif TC",serif;margin:0}
+p{margin:0;line-height:1.65}
+.wrap{max-width:1180px;margin:0 auto;padding:0 16px 64px}
+/* single-row nav */
+nav{position:sticky;top:0;z-index:50;background:var(--navy);box-shadow:0 4px 18px rgba(0,0,0,.18);display:flex;align-items:center}
+ .navin{flex:1;min-width:0;max-width:1180px;margin:0 auto;display:flex;align-items:center;gap:4px;padding:8px 12px;overflow-x:auto;scrollbar-width:none;white-space:nowrap}
+.navin::-webkit-scrollbar{display:none}
+.navin button{background:transparent;border:0;color:#c7d3e2;padding:9px 13px;border-radius:999px;font-weight:700;font-size:15px;flex:0 0 auto}
+.navin button.on{background:#fff;color:var(--navy)}
+.navin button:hover{color:#fff}.navin button.on:hover{color:var(--navy)}
+.navhint{flex:0 0 auto;color:var(--gold);font-size:13px;font-weight:700;padding:6px 10px 6px 2px}
+.navstat{margin-left:auto;flex:0 0 auto;color:#e9d9ae;font-size:13px;font-weight:700;padding:0 6px}
+/* hero */
+.hero{margin-top:18px;background:linear-gradient(135deg,var(--navy) 0%,var(--navy2) 62%,#27506e 100%);color:#fff;border-radius:22px;padding:34px 30px;position:relative;overflow:hidden}
+.hero:after{content:"榜";position:absolute;right:8px;top:-38px;font-family:"Noto Serif TC",serif;font-size:210px;font-weight:900;color:rgba(255,255,255,.06);line-height:1;pointer-events:none}
+.hero .k{color:#e9c877;font-weight:900;letter-spacing:.18em;font-size:13px}
+.hero h1{font-size:clamp(28px,5vw,44px);line-height:1.25;margin:10px 0;max-width:640px;position:relative;z-index:1}
+.hero p{color:#cbd8e8;max-width:620px;position:relative;z-index:1}
+.heroBtns{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px;position:relative;z-index:1}
+.btn{background:var(--navy);color:#fff;border:1px solid var(--navy);border-radius:12px;padding:11px 20px;font-weight:900}
+.btn:hover{background:var(--navy2)}
+.btn.gold{background:var(--gold);border-color:var(--gold);color:#fff}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btn.ghost:hover{background:var(--surface2)}
+.btn.light{background:#fff;color:var(--navy);border-color:#fff}
+.btn.outlineW{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.55)}
+.btn.small{padding:8px 14px;font-size:14px;min-height:38px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:14px}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:16px;box-shadow:var(--shadow)}
+.stat b{font-size:26px;display:block;font-family:"Noto Serif TC",serif}
+.stat span{color:var(--muted);font-size:13px;font-weight:700}
+.secT{display:flex;align-items:baseline;gap:12px;margin:34px 0 6px;flex-wrap:wrap}
+.secT h2{font-size:25px}.secT p{color:var(--muted);font-size:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px;margin-top:14px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:20px;box-shadow:var(--shadow);text-align:left;width:100%}
+button.card:hover{border-color:var(--gold);transform:translateY(-2px)}
+.card{transition:transform .15s,border-color .15s}
+.mono{width:46px;height:46px;border-radius:13px;display:grid;place-items:center;font-family:"Noto Serif TC",serif;font-weight:900;font-size:20px;background:var(--goldbg);color:var(--gold);margin-bottom:12px}
+.mono.teal{background:var(--tealbg);color:var(--teal)}.mono.blue{background:var(--bluebg);color:var(--blue)}
+.card h3{font-size:19px;margin-bottom:6px}
+.card p{color:var(--muted);font-size:14px}
+.tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
+.tag{font-size:12px;font-weight:700;background:var(--surface2);border:1px solid var(--line);border-radius:999px;padding:3px 10px;color:var(--muted)}
+.tag.gold{background:var(--goldbg);color:var(--gold);border-color:transparent}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:22px;box-shadow:var(--shadow);margin-top:16px}
+.panel h3{font-size:20px;margin-bottom:8px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.field{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:900;color:var(--muted)}
+.field input,.field select{background:var(--surface2);border:1px solid var(--line);border-radius:11px;padding:10px 12px;min-height:44px;font-size:16px;color:var(--ink)}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{border:1px solid var(--line);background:var(--surface2);border-radius:999px;padding:9px 16px;font-weight:800}
+.chip.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+.view{display:none}.view.on{display:block}
+.note{background:var(--goldbg);border-radius:12px;padding:12px 16px;font-size:14px;color:var(--ink)}
+.note.blue{background:var(--bluebg)}
+/* exam */
+.examTop{display:flex;gap:12px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin-top:18px}
+.timer{font-family:"Noto Serif TC",serif;font-size:26px;font-weight:900;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:6px 16px}
+.timer.warn{color:var(--red);border-color:var(--red)}
+.progress{height:10px;background:var(--line);border-radius:99px;overflow:hidden;margin:14px 0}
+.progress i{display:block;height:100%;background:linear-gradient(90deg,var(--teal),var(--gold));transition:width .3s}
+.qmeta{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.qtext{font-size:20px;font-weight:700;line-height:1.7}
+.opts{display:grid;gap:10px;margin-top:18px}
+.opt{display:flex;gap:12px;align-items:flex-start;text-align:left;background:var(--surface2);border:2px solid var(--line);border-radius:14px;padding:15px 16px;font-size:16px;line-height:1.6;width:100%}
+.opt .L{flex:0 0 auto;width:30px;height:30px;border-radius:50%;border:2px solid var(--muted);display:grid;place-items:center;font-weight:900;font-size:14px}
+.opt.sel{border-color:var(--navy);background:var(--bluebg)}
+.opt.sel .L{background:var(--navy);color:#fff;border-color:var(--navy)}
+.opt.right{border-color:var(--green);background:var(--greenbg)}
+.opt.right .L{background:var(--green);color:#fff;border-color:var(--green)}
+.opt.wrong{border-color:var(--red);background:var(--redbg)}
+.opt.wrong .L{background:var(--red);color:#fff;border-color:var(--red)}
+.palette{display:flex;gap:7px;flex-wrap:wrap;margin-top:14px}
+.palette button{width:40px;height:40px;border-radius:11px;border:1px solid var(--line);background:var(--surface);font-weight:800;padding:0}
+.palette button.done{background:var(--navy);color:#fff}
+.palette button.cur{outline:3px solid var(--gold)}
+.palette button.flag{box-shadow:inset 0 -4px 0 var(--gold)}
+.analysis{margin-top:16px;border-radius:14px;padding:18px;background:var(--surface2);border:1px solid var(--line)}
+.analysis.ok{background:var(--greenbg);border-color:transparent}
+.analysis.no{background:var(--redbg);border-color:transparent}
+.analysis h4{margin:0 0 8px;font-size:17px}
+.analysis dl{margin:10px 0 0;display:grid;gap:8px}
+.analysis dt{font-weight:900;color:var(--gold);font-size:13px;letter-spacing:.06em}
+.analysis dd{margin:2px 0 0;line-height:1.7}
+.scoreBig{font-family:"Noto Serif TC",serif;font-size:64px;font-weight:900;line-height:1}
+.pass{color:var(--green)}.fail{color:var(--red)}
+.barRow{display:grid;grid-template-columns:130px 1fr 64px;gap:10px;align-items:center;margin:9px 0;font-size:14px}
+.bar{height:14px;background:var(--line);border-radius:99px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--teal);border-radius:99px}
+.bar i.low{background:var(--red)}.bar i.mid{background:var(--gold)}
+.listItem{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px;margin-top:10px}
+.listItem summary{cursor:pointer;font-weight:700;line-height:1.6;min-height:36px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:10px 8px;border-bottom:1px solid var(--line);text-align:left;line-height:1.55}
+th{color:var(--muted);font-size:13px}
+.modal{position:fixed;inset:0;background:rgba(10,20,35,.55);display:none;place-items:center;z-index:99;padding:18px}
+.modal.on{display:grid}
+.modalBox{background:var(--surface);border-radius:18px;padding:26px;max-width:420px;width:100%;box-shadow:var(--shadow)}
+footer{color:var(--muted);font-size:13px;line-height:1.8;margin-top:44px;border-top:1px solid var(--line);padding-top:18px}
+footer a{color:var(--blue)}
+.empty{text-align:center;color:var(--muted);padding:34px 16px}
+.radarWrap{display:flex;gap:24px;flex-wrap:wrap;align-items:center}
+@media(max-width:640px){.stats{grid-template-columns:repeat(2,1fr)}.hero{padding:26px 20px}.barRow{grid-template-columns:96px 1fr 54px}.qtext{font-size:18px}.scoreBig{font-size:50px}.wrap{padding:0 12px 56px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<nav><div class="navin" id="nav">
+<button data-v="home" class="on" onclick="showView('home')">首頁總覽</button>
+<button data-v="national" onclick="showView('national')">國家考試</button>
+<button data-v="license" onclick="showView('license')">證照考試</button>
+<button data-v="practice" onclick="showView('practice')">日常練習</button>
+<button data-v="grade" onclick="showView('grade')">年級學習</button>
+<button data-v="wrong" onclick="showView('wrong')">錯題收藏</button>
+<button data-v="analysis" onclick="showView('analysis')">解題分析</button>
+<button data-v="countdown" onclick="showView('countdown')">考試倒數</button>
+<button data-v="search" onclick="showView('search')">題庫搜尋</button>
+<span class="navstat" id="navStat"></span>
+</div><span class="navhint">更多 ›</span></nav>
+<div class="wrap">
+
+<!-- HOME -->
+<section class="view on" id="view-home">
+ <div class="hero">
+  <div class="k">TAIWAN EXAM SYSTEM</div>
+  <h1>把每一次練習，<br>變成上榜的底氣</h1>
+  <p>國家考試模擬、證照考試、日常題庫刷題與逐題解題分析，一站完成。題目為自編仿題型，依分類隨機抽題、換一批不重複。</p>
+  <div class="heroBtns">
+   <button class="btn gold" onclick="showView('national')">開始模擬考</button>
+   <button class="btn light" onclick="startDaily()">每日一練（10 題）</button>
+   <button class="btn outlineW" onclick="showView('practice')">日常刷題</button>
+  </div>
+ </div>
+ <div class="stats" id="homeStats"></div>
+ <div class="secT"><h2>主要功能</h2><p>點卡片直接進入</p></div>
+ <div class="grid">
+  <button class="card" onclick="showView('national')"><div class="mono">國</div><h3>國家考試模擬</h3><p>初等考、高普考、地方特考、司法、警察、國營事業、教師資格考，計時模擬、交卷計分、及格判斷。</p><div class="tags"><span class="tag gold">7 種考試</span><span class="tag">題數自訂無上限</span></div></button>
+  <button class="card" onclick="showView('license')"><div class="mono teal">證</div><h3>證照考試</h3><p>金融、信託、證券、保險、期貨、技術士、駕照筆試、不動產、地政士、記帳士，各科模擬考。</p><div class="tags"><span class="tag gold">14 種證照</span><span class="tag">科目自由選</span></div></button>
+  <button class="card" onclick="showView('practice')"><div class="mono blue">練</div><h3>日常題庫練習</h3><p>依分類與科目刷題，即時對錯與解析；收藏題目、錯題本、每日一練與正確率統計。</p><div class="tags"><span class="tag gold">即時解析</span><span class="tag">換一批刷新</span></div></button>
+  <button class="card" onclick="showView('grade')"><div class="mono blue">級</div><h3>年級學習</h3><p>幼稚園、國小、國中會考、高中學測、大學、專科科大各科系、理科、學科、醫科，知識卡＋練習考試。</p><div class="tags"><span class="tag gold">9 大學段專區</span><span class="tag">依年級分難度</span></div></button>
+  <button class="card" onclick="showView('analysis')"><div class="mono">析</div><h3>解題分析</h3><p>每題考點、解題思路、選項辨析與記憶口訣；考後各科正確率圖表、弱點建議、錯題重練。</p><div class="tags"><span class="tag gold">弱點診斷</span><span class="tag">雷達圖</span></div></button>
+ </div>
+ <div class="panel" id="homeCountdown"></div>
+ <div class="secT"><h2>熱門考試快速入口</h2></div>
+ <div class="grid" id="hotExams"></div>
+</section>
+
+<!-- NATIONAL / LICENSE -->
+<section class="view" id="view-national">
+ <div class="secT"><h2>國家考試模擬</h2><p>選考試 → 選科目與題數 → 計時作答 → 交卷看解析</p></div>
+ <div id="setup-national"></div>
+ <div class="grid" id="nationalGrid"></div>
+</section>
+<section class="view" id="view-license">
+ <div class="secT"><h2>證照考試</h2><p>金融、技術士、駕照與專業證照，含各科模擬考</p></div>
+ <div id="setup-license"></div>
+ <div class="grid" id="licenseGrid"></div>
+</section>
+
+<!-- PRACTICE -->
+<section class="view" id="view-practice">
+ <div class="secT"><h2>日常題庫練習</h2><p>即時對錯、馬上看解析，錯題自動進錯題本</p></div>
+ <div class="panel">
+  <div class="row" style="align-items:flex-end">
+   <label class="field">分類／科目<select id="pSubject"></select></label>
+   <label class="field">難度<select id="pDiff"><option value="0">全部難度</option><option value="1">基礎</option><option value="2">進階</option><option value="3">挑戰</option></select></label>
+   <label class="field">題數（可自行輸入，無上限）<input id="pCount" type="number" min="1" value="10" style="width:130px"></label>
+   <button class="btn gold" onclick="startPractice()">開始練習</button>
+   <button class="btn ghost" onclick="startPractice()">↻ 換一批</button>
+   <button class="btn ghost" onclick="startDaily()">每日一練</button>
+  </div>
+  <p style="color:var(--muted);font-size:13px;margin-top:10px" id="pBankInfo"></p>
+ </div>
+ <div id="practiceArea"></div>
+</section>
+
+<!-- GRADE -->
+<section class="view" id="view-grade">
+ <div class="secT"><h2>年級學習</h2><p>幼稚園到大學、專科科大科系、理科、學科、醫科：知識卡＋練習考試＋錯題本</p></div>
+ <div id="stageDetail"></div>
+ <div class="grid" id="stageGrid"></div>
+</section>
+
+<!-- WRONG / FAV -->
+<section class="view" id="view-wrong">
+ <div class="secT"><h2>錯題本與收藏</h2><p>答錯自動收錄；收藏的題目隨時重練（紀錄僅保留本次開啟）</p></div>
+ <div class="row">
+  <button class="btn gold" onclick="practicePool('wrong')">重練全部錯題</button>
+  <button class="btn" onclick="practicePool('fav')">練習收藏題目</button>
+  <button class="btn ghost" onclick="clearPool('wrong')">清空錯題本</button>
+  <button class="btn ghost" onclick="clearPool('fav')">清空收藏</button>
+ </div>
+ <div class="secT"><h2 style="font-size:20px">錯題本</h2><p id="wrongCount"></p></div>
+ <div id="wrongList"></div>
+ <div class="secT"><h2 style="font-size:20px">我的收藏</h2><p id="favCount"></p></div>
+ <div id="favList"></div>
+</section>
+
+<!-- ANALYSIS -->
+<section class="view" id="view-analysis">
+ <div class="secT"><h2>解題分析</h2><p>整體表現、各科正確率與弱點建議</p></div>
+ <div id="analysisArea"></div>
+</section>
+
+<!-- COUNTDOWN -->
+<section class="view" id="view-countdown">
+ <div class="secT"><h2>考試倒數與讀書計畫</h2><p>設定考試日期，自動產生分階段讀書計畫</p></div>
+ <div class="panel">
+  <div class="row" style="align-items:flex-end">
+   <label class="field">考試名稱<select id="cdName"></select></label>
+   <label class="field">或自訂名稱<input id="cdCustom" type="text" placeholder="例如：114 初等考" style="width:170px"></label>
+   <label class="field">考試日期<input id="cdDate" type="date"></label>
+   <label class="field">每日讀書時數<input id="cdHours" type="number" min="1" value="4" style="width:110px"></label>
+   <label class="field">科目數<input id="cdSubjects" type="number" min="1" value="5" style="width:90px"></label>
+   <button class="btn gold" onclick="addCountdown()">加入倒數</button>
+  </div>
+  <p style="color:var(--muted);font-size:13px;margin-top:10px">考試日期請以考選部、勞動部技能檢定中心等官方公告為準，本站不預填官方日期，避免誤導。</p>
+ </div>
+ <div id="cdList"></div>
+</section>
+
+<!-- SEARCH -->
+<section class="view" id="view-search">
+ <div class="secT"><h2>題庫搜尋</h2><p>關鍵字搜尋題目，篩選科目與難度，展開看答案解析</p></div>
+ <div class="panel">
+  <div class="row" style="align-items:flex-end">
+   <label class="field" style="flex:1;min-width:200px">關鍵字<input id="sKey" type="text" placeholder="例如：比例原則、複利、安全距離"></label>
+   <label class="field">科目<select id="sSubject"></select></label>
+   <label class="field">難度<select id="sDiff"><option value="0">全部</option><option value="1">基礎</option><option value="2">進階</option><option value="3">挑戰</option></select></label>
+   <button class="btn gold" onclick="doSearch()">搜尋</button>
+   <button class="btn ghost" onclick="practiceSearch()">用搜尋結果練習</button>
+  </div>
+ </div>
+ <div id="searchResult"></div>
+</section>
+
+<!-- EXAM / RESULT -->
+<section class="view" id="view-exam"><div id="examArea"></div></section>
+<section class="view" id="view-result"><div id="resultArea"></div></section>
+
+<footer>
+ 本站題目皆為自編仿題型練習題，非官方試題，也不複製任何考古題或他人題庫；法規與考試資訊以最新官方公告為準（考選部、勞動部技能檢定中心、交通部公路局等）。功能概念參考 GitHub 上台灣考試題庫專案的分類方式（分類題庫、模擬考、錯題複習、解析、倒數）：<a href="https://github.com/search?q=%E8%80%83%E8%A9%A6&type=repositories" target="_blank" rel="noopener">github.com/search?q=考試</a>。練習紀錄僅保留於本次開啟，重新整理後重置。
+</footer>
+</div>
+
+<div class="modal" id="modal"><div class="modalBox" id="modalBox"></div></div>
+
+<script>
+"use strict";
+/* ============ 題庫資料：自編仿題 ============
+ concepts: [詞彙/概念, 正確定義, 記憶口訣] → 自動生成「定義題＋反推題」兩種題型
+ scenarios: [題幹, 正確選項, [錯誤選項x3], 解析, 難度1-3] 情境/計算/法規應用題 */
+var SUBJECTS={
+"國文":{desc:"字音字形、成語、修辭與文意理解",concepts:[
+["譬喻","用具體事物比擬抽象概念，使表達更生動，如「時間如流水」","喻體本體加如似"],
+["借代","不直說本體，借相關事物代替，如「巾幗」代女性","借相關、不直說"],
+["對偶","上下兩句字數相等、詞性相對、意義相關的修辭","字數等、詞性對"],
+["排比","三個以上結構相似的句子並列，增強氣勢","三句以上同結構"],
+["亡羊補牢","羊丟了才修補羊圈，比喻出錯後及時補救","錯後補救不算晚"],
+["雪中送炭","在別人急需時給予幫助","急需時伸援手"],
+["形聲字","由形符與聲符組合而成的漢字，如「江」以水為形、工為聲","形表義、聲表音"],
+["假借字","借用同音字表達原本無字可寫的詞義","本無其字，依聲託事"],
+["文章主旨","作者寫作的核心思想與主要目的","全文圍繞的中心"],
+["倒裝句","改變正常語序以強調重點，如「甚矣，汝之不惠」","語序倒置為強調"]],
+scenarios:[
+["下列詞語用字何者正確？","再接再厲",["再接再勵","莫明其妙","川流不息的人潮洶湧"],"「厲」是磨快、奮勉之意，再接再厲指持續努力；應為「莫名其妙」；川流不息已含連續不斷之意，不宜再加洶湧。",2],
+["「他做事總是＿＿，一步一步照規矩來。」空格最適合填入？","按部就班",["天馬行空","朝三暮四","見異思遷"],"按部就班指依步驟規矩行事，與句意相符；其餘皆含不專一、任意之意。",1],
+["閱讀短句：「山不在高，有仙則名。」作者強調的是？","事物價值在於內涵而非外在條件",["山越高越有名","仙人喜歡住高山","名氣比實力重要"],"此句出自〈陋室銘〉，以山水為喻，強調內在修養才是價值所在。",2],
+["下列何者是「借代」修辭？","他靠一支筆養活全家",["月亮像銀盤","風在耳邊低語","花兒對我微笑"],"「筆」代寫作職業，屬借代；月亮像銀盤是譬喻，風低語、花微笑是擬人。",2]]},
+"英文":{desc:"常用單字、文法與閱讀理解",concepts:[
+["essential","必要的、不可或缺的","essence 本質→不可缺"],
+["purchase","購買（動詞／名詞）","purchase＝buy 正式版"],
+["schedule","行程表；排定時間","schedule＝時間表"],
+["available","可取得的、有空的","avail 利用→可用"],
+["require","需要、要求","re＋quire 尋求"],
+["improve","改善、進步","improve＝make better"],
+["environment","環境","environ 包圍→周遭"],
+["decision","決定、抉擇","decide 的名詞"],
+["experience","經驗；經歷","experience 經驗值"],
+["opportunity","機會、時機","opportunity 敲門的機會"]],
+scenarios:[
+["She ___ to school by bus every day.","goes",["go","going","gone"],"主詞 She 為第三人稱單數，現在簡單式動詞加 -es，用 goes。",1],
+["If it rains tomorrow, we ___ at home.","will stay",["stay yesterday","stayed","would stayed"],"第一類條件句：If＋現在式，主句用 will＋原形動詞。",2],
+["This book is ___ than that one.","more interesting",["interesting","most interesting","interestinger"],"多音節形容詞比較級用 more＋形容詞＋than。",1],
+["The report ___ by the manager yesterday.","was written",["writes","is write","write"],"yesterday 表過去，被動語態用 was＋過去分詞 written。",2]]},
+"憲法與法學知識":{desc:"憲法、基本權、法治原則與法學緒論",concepts:[
+["憲法最高性","憲法是國家根本大法，法律與命令牴觸憲法者無效","憲法最大，牴觸無效"],
+["法律保留原則","限制人民權利事項應以法律規定，行政機關不得逕行限制","限權須有法律"],
+["比例原則","限制手段須適當、必要且與目的合乎比例","適當、必要、衡平"],
+["權力分立","立法、行政、司法分屬不同機關，互相制衡","分權制衡防濫權"],
+["司法獨立","法官依法律獨立審判，不受任何干涉","法官只服從法律"],
+["正當法律程序","國家限制人民權利須踐行法定程序並給予陳述機會","先程序、後處分"],
+["平等原則","相同事物相同處理，不同事物不同處理","等者等之"],
+["地方自治","地方居民依法自行處理地方公共事務","地方事地方辦"],
+["違憲審查","由憲法法庭審查法律或命令是否牴觸憲法","憲法法庭把關"],
+["基本權","憲法保障人民的自由與權利，如言論、財產、訴訟權","人民對抗國家的盾"]],
+scenarios:[
+["行政機關未有法律授權，逕自訂定罰鍰處罰人民，主要牴觸何原則？","法律保留原則",["信賴保護原則","不告不理原則","一事不再理原則"],"處罰人民須有法律依據，未經授權即牴觸法律保留原則。",2],
+["依憲法增修條文，總統任期為何？","四年，連選得連任一次",["四年，不得連任","六年，連選得連任一次","五年，連選得連任一次"],"憲法增修條文第2條：總統任期四年，連選得連任一次。",1],
+["下列何者屬於憲法保障的基本權？","言論自由",["免於繳稅的自由","拒絕服兵役的絕對權","任意占用公有地的權利"],"言論自由受憲法第11條保障；納稅、服兵役為人民義務。",1],
+["警察搜索人民住宅，原則上應事先取得何者？","法院核發之搜索票",["里長同意書","鄰居見證書","派出所公告"],"搜索票原則由法官核發，保障居住自由與正當程序，緊急情況另有例外規定。",2]]},
+"行政學":{desc:"行政理論、組織、激勵與政策管理",concepts:[
+["科學管理","泰勒主張以科學方法分析工作、標準化作業以提升效率","泰勒、標準化、效率"],
+["官僚制","韋伯提出依法規、層級節制、專業分工的理想型組織","韋伯、層級、法規"],
+["霍桑實驗","發現人際關係與社會心理因素影響生產力，開啟行為學派","人際關係影響產量"],
+["雙因子理論","赫茲伯格區分保健因子與激勵因子，前者防不滿、後者促滿足","保健防不滿、激勵促滿足"],
+["馬斯洛需求層級","需求由生理、安全、社會、尊重至自我實現逐層上升","生理到自我實現五層"],
+["SWOT分析","分析組織的優勢、劣勢、機會與威脅以擬定策略","內部SW、外部OT"],
+["PDCA循環","計畫、執行、查核、行動的持續改善循環","Plan-Do-Check-Act"],
+["政策評估","檢視政策執行成效與目標達成程度，作為修正依據","做完要檢討成效"],
+["行政中立","公務員執行職務應超越黨派、依法行政","不偏黨、依法辦"],
+["新公共管理","引進市場機制與顧客導向，強調績效與效率的行政改革思潮","市場化、顧客導向"]],
+scenarios:[
+["機關推動線上申辦並以民眾滿意度為績效指標，最符合何種理念？","顧客導向的新公共管理",["官僚制層級節制","科學管理標準化","行政中立"],"以服務對象滿意度為核心，是新公共管理顧客導向的展現。",2],
+["主管發現加薪後員工不滿減少但工作熱情未提升，依雙因子理論薪資屬於？","保健因子",["激勵因子","自我實現需求","社會需求"],"薪資、工作環境屬保健因子，只能消除不滿，不能產生積極激勵。",2],
+["政策上路一年後檢視失業率是否下降，屬於政策過程的哪一階段？","政策評估",["政策規劃","政策合法化","議程設定"],"檢視成效與目標達成度即政策評估。",1],
+["下列何者是韋伯官僚制的特徵？","依專業分工與層級節制運作",["以人情關係決定升遷","領導者魅力決定一切","無規則的自由裁量"],"官僚制強調法規、層級、專業分工與非人情化。",1]]},
+"公民與社會":{desc:"經濟、政治、社會與永續議題",concepts:[
+["機會成本","選擇某方案時所放棄的其他方案中價值最高者","放棄的最高價值"],
+["公共財","具非排他性與非敵對性的財貨，如國防、路燈","大家都能用、用不完"],
+["外部效果","經濟行為對第三者造成未反映於價格的影響","影響外人沒付錢"],
+["通貨膨脹","一般物價水準持續上漲、貨幣購買力下降","物價漲、錢變薄"],
+["市場失靈","市場機制無法有效配置資源，如獨占、外部性","市場也會失靈"],
+["供給法則","其他條件不變，價格上升時供給量增加","價漲供增"],
+["社會福利","國家透過制度保障人民基本生活與福祉","國家照顧基本生活"],
+["媒體識讀","批判性理解、分析媒體訊息的能力","看媒體要動腦"],
+["永續發展","滿足當代需求且不損及後代滿足需求的能力","顧現在也顧未來"],
+["民主政治","主權在民，人民透過選舉與參與決定公共事務","人民作主"]],
+scenarios:[
+["工廠排放廢水污染河川卻未負擔成本，屬於？","負的外部效果",["公共財","機會成本","通貨膨脹"],"污染成本由社會承擔而非生產者，是負外部效果，常需政府課稅或管制。",2],
+["小明選擇打工而放棄價值最高的家教機會，該家教收入是打工的？","機會成本",["沉沒成本","固定成本","邊際成本"],"機會成本是所放棄的最高價值選項。",1],
+["下列何者最接近公共財？","國防",["私人汽車","餐廳餐點","付費串流影片"],"國防具非排他與非敵對性，屬典型公共財。",1],
+["物價持續上漲時，持有現金的購買力會？","下降",["上升","不變","先升後降"],"通貨膨脹使貨幣購買力下降。",1]]},
+"行政法":{desc:"行政處分、救濟、行政罰與國家賠償",concepts:[
+["行政處分","行政機關就公法上具體事件所為對外發生法律效果的單方行為","具體事件、單方、對外"],
+["行政契約","行政機關與人民就公法事項合意成立的契約","公法上的合意"],
+["訴願","人民不服行政處分，向原處分機關之上級機關請求救濟","先訴願、後訴訟"],
+["行政訴訟","人民不服訴願決定，向行政法院提起的訴訟","告行政機關去行政法院"],
+["信賴保護原則","人民因信賴行政行為而安排生活，國家不得任意變更致其受損","信賴值得保護"],
+["不當聯結禁止","行政行為與人民給付之間須有正當合理關聯","不能亂綁條件"],
+["行政裁量","法律授權行政機關在一定範圍內選擇如何處置","法律給的選擇空間"],
+["行政罰","違反行政法義務所受的裁罰性不利處分，如罰鍰","罰鍰是行政罰"],
+["國家賠償","公務員違法行使公權力致人民受損，由國家負賠償責任","公權力違法國家賠"],
+["行政指導","行政機關以輔導、勸告方式促人民配合，無強制力","勸導無強制"]],
+scenarios:[
+["人民收到罰鍰處分不服，原則上應先提起何種救濟？","訴願",["民事訴訟","刑事自訴","聲請大法官解釋"],"不服行政處分原則先訴願，再提行政訴訟（訴願前置）。",2],
+["下列何者屬於行政處分？","核發建築執照",["訂定行政規則","內部會議決議","發布新聞稿"],"核發執照是就具體事件對外發生法律效果的單方行為。",2],
+["公務員執行職務違法侵害人民權利，人民可請求？","國家賠償",["行政罰","訴願","行政指導"],"依國家賠償法，公權力違法行使致損由國家賠償。",1],
+["機關核准補助卻要求受補助者支持特定政黨，牴觸？","不當聯結禁止原則",["比例原則","信賴保護原則","法律保留原則"],"補助與政治支持無正當關聯，牴觸不當聯結禁止。",3]]}
+};
+/*__MORE_SUBJECTS__*/
+Object.assign(SUBJECTS,{
+"刑法與刑事訴訟概要":{desc:"犯罪成立、刑罰與刑事程序",concepts:[
+["罪刑法定原則","行為之處罰以行為時法律有明文規定者為限","無法律、無犯罪"],
+["故意","行為人對於犯罪事實明知並有意使其發生","明知＋有意"],
+["過失","應注意能注意而不注意，致犯罪事實發生","該注意沒注意"],
+["正當防衛","對於現在不法侵害，出於防衛自己或他人權利之行為不罰","現在侵害、適當防衛"],
+["緊急避難","因避免自己或他人生命身體等緊急危難而出於不得已之行為","不得已避危難"],
+["未遂犯","已著手犯罪行為之實行而不遂者","著手未完成"],
+["共同正犯","二人以上共同實行犯罪行為者皆為正犯","一起做、一起負責"],
+["無罪推定","被告未經審判證明有罪確定前，推定其無罪","未定罪先無罪"],
+["緘默權","被告得保持緘默，無須違背意思而為陳述","可以不說話"],
+["偵查不公開","偵查程序不公開，以保護當事人名譽與偵查進行","偵查階段保密"]],
+scenarios:[
+["甲持刀攻擊乙，乙奪刀反擊致甲受傷，乙最可能主張？","正當防衛",["緊急避難","依法令之行為","無故意"],"對現在不法侵害防衛自己權利，屬正當防衛。",2],
+["法律未明文處罰之行為，法院不得判刑，此為？","罪刑法定原則",["無罪推定","不告不理","一事不再理"],"罪刑法定：無法律明文不得處罰。",1],
+["被告在警詢時可以選擇不回答問題，此權利稱為？","緘默權",["訴訟權","請願權","選舉權"],"被告享有緘默權，不得強迫自白。",1],
+["二人共同謀議並分工行竊，二人成立？","共同正犯",["教唆犯與幫助犯","間接正犯","未遂犯"],"共同實行犯罪者皆為共同正犯。",2]]},
+"警察法規與勤務":{desc:"警察任務、臨檢、警械與交通勤務",concepts:[
+["警察任務","依法維持公共秩序、保護社會安全、防止一切危害、促進人民福利","秩序、安全、防危害"],
+["臨檢盤查","警察於公共場所或指定處所對可疑人車查驗身分之措施","有合理懷疑才盤查"],
+["警械使用","警察依法使用警棍、警槍等，須符合必要性與比例原則","必要且合比例"],
+["集會遊行","人民集會遊行原則採報備制，警察維護秩序與交通","報備制、護秩序"],
+["家庭暴力保護令","法院核發禁止加害人施暴、騷擾或接近被害人之命令","法院發令保護被害人"],
+["少年事件","少年觸法以保護、教育為優先，移送少年法庭處理","保護優先於處罰"],
+["毒品危害防制","毒品分級管制，施用與販賣皆有刑責並設戒治制度","分級管制、戒治並行"],
+["交通指揮","警察指揮交通時，駕駛人應優先服從指揮而非號誌","指揮優先於號誌"]],
+scenarios:[
+["警察指揮與號誌指示不一致時，駕駛人應？","服從警察指揮",["服從號誌","自行判斷","停車等待"],"交通指揮優先於號誌，駕駛人應服從指揮。",1],
+["警察使用警槍的原則，下列何者正確？","符合必要性與比例原則",["任何逃逸都可開槍","先開槍再警告","對輕微違規可開槍"],"警械使用須必要、合比例，並以保護生命安全為優先。",2],
+["被害人遭家暴，警察到場首要工作是？","保護被害人安全並協助聲請保護令",["勸雙方和解即可離開","要求被害人搬家","不介入家務事"],"家暴屬公權力介入事項，保護安全與協助保護令為優先。",2],
+["少年觸犯輕微竊盜，處理原則為？","以保護教育為優先，移送少年法庭",["與成人相同判刑","直接公開姓名","罰款了事"],"少年事件以保護、矯治為核心。",2]]},
+"企業管理與經濟學":{desc:"行銷、組織、成本與市場",concepts:[
+["行銷4P","產品、價格、通路、推廣四項行銷組合要素","Product Price Place Promotion"],
+["市場區隔","依消費者特徵將市場劃分為不同群體以擬定策略","分群再行銷"],
+["損益兩平點","總收入等於總成本、利潤為零的銷售量","不賺不賠的量"],
+["邊際成本","多生產一單位產品所增加的成本","多做一個的成本"],
+["規模經濟","產量增加使平均成本下降的現象","做越多、單位越便宜"],
+["組織文化","組織成員共享的價值觀、信念與行為模式","大家默認的做事方式"],
+["品質管理","透過計畫與控制確保產品符合品質標準的活動","把品質管出來"],
+["企業社會責任","企業兼顧獲利與社會、環境責任的經營理念","賺錢也要顧社會"]],
+scenarios:[
+["固定成本10萬元、每件售價500元、變動成本300元，損益兩平量為？","500件",["200件","333件","1000件"],"100000÷(500-300)=500件。",2],
+["依年齡、收入將消費者分群推廣不同產品，稱為？","市場區隔",["規模經濟","損益兩平","品質管理"],"市場區隔是依特徵劃分客群。",1],
+["產量擴大後平均成本下降，稱為？","規模經濟",["邊際成本","外部效果","機會成本"],"規模經濟指平均成本隨產量增加而下降。",1],
+["下列何者不屬於行銷4P？","人員招募",["產品","價格","推廣"],"4P為產品、價格、通路、推廣。",1]]},
+"教育學與課程教學":{desc:"學習理論、評量與班級經營",concepts:[
+["建構主義","學習者主動建構知識，而非被動接收的學習觀","自己建構才學會"],
+["形成性評量","教學過程中實施，用以回饋與調整教學的評量","邊教邊測、即時調整"],
+["總結性評量","教學結束後評定學習成果的評量，如期末考","教完再測成果"],
+["差異化教學","依學生程度與需求調整內容、過程與成果的教學","因材施教"],
+["融合教育","身心障礙學生與一般學生共同學習的教育安排","一起學習、互相接納"],
+["素養導向","強調知識、能力、態度整合並能應用於生活的課程理念","學了要用得出來"],
+["正向管教","以尊重、鼓勵取代體罰的學生輔導管教方式","不用打、用引導"],
+["學習動機","引發並維持學習行為的內在或外在動力","想學的動力"]],
+scenarios:[
+["老師在單元中間小考，依結果調整進度，屬於？","形成性評量",["總結性評量","安置性評量","常模參照評量"],"過程中回饋調整即形成性評量。",1],
+["依學生程度提供不同難度閱讀材料，屬於？","差異化教學",["齊一化教學","講述教學","合作學習"],"依需求調整內容即差異化教學。",1],
+["下列何者符合正向管教？","與學生約定規則並肯定良好行為",["體罰以儆效尤","公開羞辱學生","連坐處罰全班"],"正向管教以尊重、約定與鼓勵為核心。",1],
+["學生透過實驗自行歸納原理，最符合？","建構主義",["行為主義制約","填鴨式教學","背誦學習"],"主動建構知識是建構主義核心。",2]]},
+"金融市場常識與職業道德":{desc:"金融倫理、風險與消費者保護",concepts:[
+["內線交易","利用未公開重大消息買賣證券牟利的違法行為","用未公開消息賺錢違法"],
+["利益衝突","個人利益與客戶或公司利益相衝突的情形，應揭露迴避","有衝突要揭露迴避"],
+["適合度原則","金融商品銷售須評估客戶風險屬性與需求是否適合","賣適合客戶的商品"],
+["認識客戶KYC","金融機構應確認客戶身分與背景以防洗錢","先認識客戶再往來"],
+["風險分散","將資金配置於不同資產以降低整體波動風險","不要把蛋放同一籃"],
+["複利","利息加入本金再產生利息的計息方式","利滾利"],
+["存款保險","保障存款人於金融機構倒閉時一定額度存款的制度","存款有保障額度"],
+["資訊揭露","發行人應公開重大資訊供投資人判斷","重大消息要公開"]],
+scenarios:[
+["理專向退休老人推銷高風險衍生性商品且未評估風險，違反？","適合度原則",["風險分散","複利原則","存款保險"],"銷售須符合客戶風險屬性與需求。",2],
+["本金10萬、年利率10%、複利2年後本利和約？","12.1萬元",["12萬元","11萬元","12.5萬元"],"10×1.1×1.1=12.1萬元。",2],
+["公司高層得知未公布併購消息先行買股，屬於？","內線交易",["合法投資","風險分散","資訊揭露"],"利用未公開重大消息交易屬內線交易，違法。",1],
+["開戶時銀行要求身分證件並詢問資金來源，主要是？","認識客戶與洗錢防制",["行銷推廣","信用評等","存款保險"],"KYC是洗錢防制的重要程序。",1]]},
+"信託法規與實務":{desc:"信託關係、財產獨立與安養信託",concepts:[
+["信託財產獨立性","信託財產與受託人自有財產分離，不受受託人債權人追索","信託財產獨立不被追"],
+["委託人","將財產交付信託、設定信託目的之人","出財產的人"],
+["受託人","接受信託財產並依信託目的管理處分之人","管財產的人"],
+["受益人","享有信託利益之人","領利益的人"],
+["自益信託","委託人與受益人為同一人的信託","自己設、自己領"],
+["他益信託","受益人為委託人以外之人的信託","設給別人領"],
+["安養信託","為照顧高齡者生活與醫療支出而設立的信託","養老照顧信託"],
+["分別管理","受託人應將信託財產與自有財產分別管理記帳","分開管、分開記"]],
+scenarios:[
+["受託銀行倒閉時，信託財產原則上？","獨立於銀行財產，不列入清算",["由銀行債權人分配","歸銀行股東所有","自動失效"],"信託財產具獨立性，不受受託人債權人追索。",2],
+["父母設信託供子女教育費，子女為？","受益人",["委託人","受託人","信託監察人"],"享有信託利益者為受益人。",1],
+["高齡者將存款信託，由銀行定期支付安養機構費用，屬於？","安養信託",["自益證券信託","不動產開發信託","員工持股信託"],"為高齡照顧支出設立者為安養信託。",1],
+["受託人管理信託財產應遵守的首要義務是？","忠實義務與善良管理人注意",["保證獲利義務","公開所有客戶資料","優先自己利益"],"受託人負忠實義務，應為受益人利益管理。",2]]}
+});
+Object.assign(SUBJECTS,{
+"證券法規與實務":{desc:"股票、ETF、市場制度與投資分析",concepts:[
+["普通股","具表決權、股利隨公司盈餘分配的股份","有投票權、股利不固定"],
+["特別股","股利分配優先於普通股、表決權通常受限的股份","優先領股利"],
+["ETF","在交易所買賣、追蹤指數的基金","像股票買的指數基金"],
+["本益比","股價除以每股盈餘，衡量股價相對獲利高低","股價÷EPS"],
+["集中市場","證券在證券交易所集中競價買賣的市場","交易所集中撮合"],
+["興櫃市場","未上市櫃股票在櫃檯買賣中心議價交易的市場","上市前先興櫃"],
+["公開資訊觀測站","上市櫃公司揭露重大訊息與財報的官方平台","查公司公告去觀測站"],
+["交割制度","台股買賣成交後第二個營業日完成款券交割","T+2交割"]],
+scenarios:[
+["股價60元、每股盈餘3元，本益比為？","20倍",["0.05倍","57倍","180倍"],"本益比=60÷3=20倍。",1],
+["台股一般股票每日漲跌幅限制為？","10%",["5%","7%","無限制"],"上市櫃股票漲跌幅原則為10%（新上市初期等另有規定）。",1],
+["下列何者是ETF的特性？","可在交易所像股票一樣買賣",["保證獲利","不需揭露持股","只能向銀行購買"],"ETF於交易所掛牌交易，追蹤指數。",1],
+["買進股票成交後，款項交割日原則為？","成交後第二個營業日",["成交當日","成交後第七日","月底統一交割"],"台股採T+2交割。",2]]},
+"保險學與保險法規":{desc:"保險原理、壽險產險與強制險",concepts:[
+["保險利益","要保人對保險標的具有合法經濟利益，保險契約才有效","有利益才能保"],
+["最大誠信原則","訂約雙方應誠實告知重要事項，不得隱匿欺瞞","誠實告知不隱瞞"],
+["近因原則","造成損失最直接、有效的原因決定是否理賠","找最直接的原因"],
+["損失補償原則","財產保險理賠以實際損失為限，不得獲利","賠損失、不賺錢"],
+["人壽保險","以人的生命為保險標的，死亡或生存給付保險金","保生命"],
+["財產保險","以財產或責任為標的，補償實際損失的保險","保財產與責任"],
+["強制汽車責任險","法律強制車主投保，保障交通事故受害人基本給付","強制保、保受害人"],
+["受益人","保險事故發生時領取保險金之人","領保險金的人"]],
+scenarios:[
+["為陌生人投保壽險且無保險利益，契約效力？","無效",["有效","效力未定","自動轉為儲蓄險"],"無保險利益的壽險契約無效。",2],
+["火災造成房屋損失50萬，投保金額100萬，財產保險理賠原則？","以實際損失50萬為限",["賠100萬","賠150萬","不賠"],"損失補償原則：理賠不超過實際損失。",2],
+["強制汽車責任險主要保障對象是？","交通事故受害人",["車主自己的車損","車主罰款","修車廠"],"強制險保障受害人傷亡基本給付。",1],
+["投保時故意隱匿重大疾病，保險人依法得？","解除契約",["加倍理賠","自動續保","轉換險種"],"違反告知義務，保險人得依法解除契約。",2]]},
+"期貨與衍生性商品":{desc:"保證金、避險、選擇權與結算",concepts:[
+["保證金","交易期貨須先繳存的履約擔保金","先繳擔保金"],
+["槓桿效果","以較小保證金控制較大契約價值，盈虧放大","小錢控制大部位"],
+["避險","利用期貨抵銷現貨價格波動風險的操作","用期貨鎖風險"],
+["買權Call","買方有權在約定期間以約定價格買入標的的選擇權","買權是買的權利"],
+["賣權Put","買方有權以約定價格賣出標的的選擇權","賣權是賣的權利"],
+["逐日結算","期貨每日依結算價計算盈虧並調整保證金","每天結算盈虧"],
+["強制平倉","保證金不足且未補繳時，期貨商強制結清部位","保證金不夠被砍倉"],
+["基差","現貨價格與期貨價格的差異","現貨減期貨"]],
+scenarios:[
+["農民怕收成時價格下跌，可先在期貨市場？","賣出期貨避險",["買進買權投機","不做任何事","借錢囤貨"],"賣出期貨可鎖定未來售價，抵銷現貨跌價損失。",2],
+["保證金10萬控制價值100萬契約，槓桿約？","10倍",["1倍","100倍","0.1倍"],"100÷10=10倍槓桿，盈虧同步放大。",1],
+["看漲標的且想限定最大損失，適合買進？","買權",["賣出期貨","賣出買權","融券"],"買進買權最大損失為權利金。",3],
+["保證金低於維持水準且未補繳，期貨商得？","強制平倉",["自動展延","免除虧損","提高槓桿"],"未補繳保證金將被強制平倉。",2]]},
+"就業服務法規與實務":{desc:"就業服務、勞動法規與社會保險",concepts:[
+["就業保險","保障勞工失業期間基本生活並促進再就業的保險","失業有給付、助就業"],
+["失業給付","非自願離職並符合條件者領取的就業保險給付","非自願離職才領"],
+["私立就業服務機構","從事就業媒合等業務須經主管機關許可設立","媒合要許可"],
+["外國人聘僱許可","雇主聘僱外國人工作須先取得勞動部許可","聘外籍先許可"],
+["基本工資","勞工工資不得低於政府公告的最低標準","工資下限"],
+["勞工退休金新制","雇主每月提繳不低於工資6%至勞工個人專戶","雇主提繳6%"],
+["職業訓練","提升勞工技能以促進就業的訓練措施","學技能好就業"],
+["性別平等工作","雇主不得因性別或性傾向對求職者或受僱者歧視","工作不分性別"]],
+scenarios:[
+["勞工非自願離職、具工作能力且積極求職，可申請？","失業給付",["老年給付","生育給付","職災補償"],"符合條件的非自願離職者可領失業給付。",1],
+["雇主每月應為勞工提繳退休金至少為工資的？","6%",["1%","3%","12%"],"勞退新制雇主提繳率不得低於6%。",1],
+["仲介公司從事外籍勞工媒合，須具備？","就業服務機構許可證",["營業登記即可","里長證明","無須任何許可"],"私立就業服務機構須經許可。",2],
+["徵才廣告限定只招男性，原則上違反？","性別平等工作法",["就業保險法","勞工退休金條例","職業訓練法"],"招募不得有性別歧視。",2]]},
+"會計學概要":{desc:"會計要素、報表與存貨折舊",concepts:[
+["會計恆等式","資產等於負債加權益","資產=負債+權益"],
+["借貸法則","資產、費用增加記借方；負債、權益、收入增加記貸方","資費借、負權收貸"],
+["權責發生制","收入費用於發生時認列，不以現金收付為準","發生就認列"],
+["折舊","將固定資產成本分攤於使用年限的費用","成本分年攤"],
+["先進先出法","假設先購入存貨先售出的存貨計價方法","先買先賣"],
+["試算表","彙總各帳戶借貸餘額以檢查平衡的表","檢查借貸平衡"],
+["損益表","表達企業一段期間收入、費用與損益的報表","一段期間賺賠"],
+["資產負債表","表達企業特定日期財務狀況的報表","某一天的身家"]],
+scenarios:[
+["資產100萬、負債60萬，權益為？","40萬元",["160萬元","60萬元","100萬元"],"權益=資產-負債=40萬。",1],
+["賒銷商品尚未收款，依權責發生制應？","認列收入與應收帳款",["不認列","只認列現金","認列費用"],"收入於發生時認列，不待收款。",2],
+["設備成本12萬、殘值0、耐用6年，直線法年折舊？","2萬元",["1萬元","6萬元","12萬元"],"12萬÷6年=2萬。",1],
+["下列何者屬於資產？","應收帳款",["應付帳款","股本","銷貨收入"],"應收帳款是未來可收取的經濟利益，屬資產。",1]]},
+"照顧服務實務":{desc:"長照、失智、感染控制與安全照護",concepts:[
+["預防跌倒","保持環境明亮、地面乾燥、輔具適當以降低跌倒風險","亮、乾、扶手穩"],
+["壓瘡預防","定時翻身、保持皮膚清潔乾燥、減壓墊使用","勤翻身、保乾燥"],
+["吞嚥困難","進食易嗆咳，應調整食物質地並採坐姿進食","坐直、慢吃、改質地"],
+["失智照顧","以規律生活、懷舊與定向感支持取代責備爭辯","不爭辯、多陪伴"],
+["手部衛生","照護前後正確洗手是感染控制最基本措施","洗手防感染"],
+["生命徵象","體溫、脈搏、呼吸、血壓等評估身體狀況的指標","溫脈呼壓"],
+["安全轉位","移動個案時運用身體力學、輔具並告知步驟","告知、借力、用輔具"],
+["維護尊嚴隱私","照護時遮蔽身體、尊重個案意願與隱私","遮蔽尊重不曝光"]],
+scenarios:[
+["臥床個案預防壓瘡最重要的措施是？","定時翻身變換姿勢",["減少水分攝取","長時間不移動","使用熱敷"],"定時翻身減壓是壓瘡預防核心。",1],
+["個案進食常嗆咳，照服員應？","讓個案坐直、放慢速度並回報專業人員評估",["加快餵食","讓個案躺著吃","多給湯水沖下去"],"坐姿、慢食並評估吞嚥，預防吸入性肺炎。",2],
+["失智長者堅持要回家上班，較適當回應是？","同理情緒並引導至熟悉活動",["大聲糾正他已退休","鎖門不理會","嘲笑其記憶"],"同理與轉移注意力優於爭辯。",2],
+["接觸個案前後最重要的感染控制措施？","正確洗手",["噴香水","戴帽子","換衣服"],"手部衛生是感染控制基本功。",1]]}
+});
+Object.assign(SUBJECTS,{
+"電腦軟體應用":{desc:"文書、試算表、簡報與資訊安全",concepts:[
+["SUM函數","試算表中計算一組數值總和的函數","SUM就是加總"],
+["絕對參照","公式複製時固定不變的儲存格參照，如$A$1","加$鎖定"],
+["簡報母片","統一設定投影片版面、字型與背景的範本","母片統一格式"],
+["文件樣式","預先定義標題、內文格式以快速套用的設定","樣式一鍵套格式"],
+["主鍵","資料表中唯一識別每筆紀錄的欄位","唯一識別不重複"],
+["備份321原則","3份備份、2種媒介、1份異地保存","3份2媒介1異地"],
+["雙因素驗證","密碼外再加第二重驗證以提升帳號安全","密碼加第二道鎖"],
+["PDF格式","跨平台保持版面一致的文件格式","版面不跑掉"]],
+scenarios:[
+["試算表公式=SUM(A1:A5)的作用是？","加總A1至A5",["平均A1至A5","計算個數","找最大值"],"SUM為加總函數。",1],
+["公式複製時不希望參照改變，應使用？","絕對參照$A$1",["相對參照A1","刪除參照","文字格式"],"絕對參照以$鎖定列欄。",2],
+["收到要求輸入密碼的陌生連結郵件，應？","不點連結，至官方管道查證",["立即輸入密碼","轉寄給同事","回信詢問密碼"],"防範釣魚郵件，勿點陌生連結輸入密碼。",1],
+["下列何者最符合備份321原則？","電腦、外接硬碟與雲端各一份",["同一硬碟存三份","只存桌面一份","印出紙本一份"],"3份、2種媒介、1份異地。",2]]},
+"駕照筆試（汽車）":{desc:"汽車駕駛法規、標誌與安全駕駛",concepts:[
+["安全距離","行車應與前車保持隨時可煞停的距離","保持煞得住的距離"],
+["停讓行人","行近行人穿越道有行人穿越時應停讓","斑馬線停讓行人"],
+["變換車道","應先顯示方向燈並注意後方來車，確認安全後變換","打燈、看鏡、再切"],
+["閃光黃燈","警告車輛注意安全，小心通過路口","黃閃小心通過"],
+["閃光紅燈","車輛應先停車觀察，確認安全後再通過","紅閃先停再行"],
+["紅色標線","禁止臨時停車的標線","紅線禁停"],
+["黃色標線","禁止停車但可臨時停車的標線","黃線可臨停"],
+["酒後駕車","酒精影響判斷與反應，酒後不得駕車","喝酒不開車"]],
+scenarios:[
+["行經閃光紅燈路口應？","停車觀察，安全後通過",["加速通過","不需停車","鳴喇叭通過"],"閃光紅燈等同停車再開。",1],
+["變換車道前正確步驟是？","顯示方向燈並確認後方安全",["直接切換","先煞車再打燈","按喇叭即可"],"打方向燈、看後視鏡、確認安全再變換。",1],
+["路邊紅色實線表示？","禁止臨時停車",["可臨時停車","可長時間停車","機車專用道"],"紅線禁止臨時停車。",1],
+["雨天行車應？","降低車速並加大安全距離",["提高車速","緊跟前車","急踩煞車"],"濕滑路面煞車距離變長，應減速拉距。",1]]},
+"駕照筆試（機車）":{desc:"機車法規、待轉與安全騎乘",concepts:[
+["安全帽","騎乘機車應戴合格安全帽並扣緊帽帶","戴好扣緊"],
+["兩段式左轉","設有待轉區路口，機車應至待轉區等候再左轉","先直行待轉再左轉"],
+["禁行機車道","標示禁行機車的車道，機車不得行駛","禁行就不走"],
+["機車優先道","供機車優先行駛，其他車輛原則不得占用","機車優先"],
+["夜間騎乘","應開啟頭燈並提高警覺，注意行人與路況","開燈看路"],
+["雨天騎乘","減速慢行，避免急煞與急轉彎以防打滑","慢、穩、不急煞"],
+["載人規定","普通重型機車後座限載一人並應戴安全帽","後座一人戴帽"],
+["酒後騎車","酒後不得騎乘機車，違者依法處罰","喝酒不騎車"]],
+scenarios:[
+["設有機車待轉區的路口左轉應？","先至待轉區等候，綠燈後再行",["直接左轉","逆向左轉","下車牽行闖紅燈"],"兩段式左轉至待轉區等候。",1],
+["安全帽正確戴法是？","戴正並扣緊帽帶",["掛在手把上","只戴不扣","戴在後座"],"安全帽須戴正扣緊才有保護效果。",1],
+["雨天騎乘經過標線與人孔蓋應？","減速避免急煞急轉",["加速通過","急踩煞車","大角度轉彎"],"標線與金屬蓋濕滑，易打滑。",2],
+["騎車行近行人穿越道有行人時應？","停讓行人先行",["鳴喇叭催促","繞行通過","加速通過"],"應停讓行人優先通行。",1]]},
+"不動產法規":{desc:"經紀業、委託、說明書與實價登錄",concepts:[
+["不動產說明書","經紀業應製作並向買方解說不動產重要事項的文件","買房前先看說明書"],
+["專任委託","委託人於期間內僅委託一家經紀業銷售","獨家委託"],
+["斡旋金","買方為促成交易交付經紀業轉交賣方的誠意金","誠意金促交易"],
+["實價登錄","不動產成交資訊應申報登錄並公開查詢","成交價透明化"],
+["建蔽率","建築面積占基地面積的比率","蓋的面積比例"],
+["容積率","總樓地板面積占基地面積的比率","總樓層面積比例"],
+["抵押權","債權人就債務人不動產優先受償的擔保物權","不動產擔保還款"],
+["優先購買權","特定人依法律或契約得優先承購不動產的權利","先買的權利"]],
+scenarios:[
+["基地100坪、建蔽率60%，最大建築面積為？","60坪",["40坪","100坪","160坪"],"100×60%=60坪。",2],
+["經紀業銷售房屋前應向買方提供並解說？","不動產說明書",["廣告傳單","賣方存摺","鄰居資料"],"不動產說明書為法定應提供文件。",1],
+["實價登錄的主要目的是？","促進交易資訊透明",["提高房價","免除稅負","取代登記"],"公開成交資訊使市場透明。",1],
+["容積率200%、基地50坪，總樓地板面積上限？","100坪",["50坪","25坪","200坪"],"50×200%=100坪。",2]]},
+"地政法規與土地登記":{desc:"土地登記、地價稅與土地增值稅",concepts:[
+["土地登記公示","土地權利經登記而對外公示，保障交易安全","登記才公示"],
+["所有權移轉登記","買賣等原因使土地所有權變更的登記","買地要辦移轉"],
+["預告登記","為保全請求權而預先登記，限制登記名義人處分","先登記保請求"],
+["地籍圖","記載土地位置、形狀與界址的圖籍","土地的地圖"],
+["地價稅","以土地申報地價為稅基課徵的財產稅","持有土地繳地價稅"],
+["土地增值稅","土地移轉時就漲價總數額課徵的稅","賣地漲價繳增值稅"],
+["土地徵收","國家因公益需要依法取得私有土地並給予補償","公益徵收要補償"],
+["鑑界","地政機關實地測量確定土地界址","測量確定邊界"]],
+scenarios:[
+["買賣土地完成後應辦理？","所有權移轉登記",["預告登記","鑑界","地目變更"],"所有權變更須辦移轉登記始生效力。",1],
+["土地出售漲價，賣方通常負擔？","土地增值稅",["地價稅","房屋稅","營業稅"],"土地增值稅於移轉時就漲價額課徵。",2],
+["鄰地界址不清時可申請？","鑑界測量",["徵收","重劃","預告登記"],"鑑界確定土地界址位置。",1],
+["國家興建道路需用私有土地並補償，稱為？","土地徵收",["土地重劃","區段徵收以外之買賣","土地分割"],"公益需要依法取得並補償為徵收。",2]]},
+"記帳與稅務法規":{desc:"發票、營業稅、所得稅與帳簿憑證",concepts:[
+["統一發票","營業人銷售貨物或勞務應開立的憑證","賣東西開發票"],
+["營業稅","對銷售貨物或勞務課徵的稅，一般稅率5%","銷售課5%"],
+["綜合所得稅","個人全年所得合併計算課徵的所得稅","個人所得合併課"],
+["扣繳","給付所得時依法先扣取稅款並繳納國庫","先扣稅再給付"],
+["電子發票","以電子方式開立、傳輸與儲存的統一發票","無紙化發票"],
+["帳簿憑證保存","會計憑證與帳簿應依法保存一定年限備查","帳證保存備查"],
+["免稅額","計算所得稅時得自所得總額減除的基本額度","先減免稅額"],
+["滯納金","逾期繳納稅款依法加徵的金額","遲繳加錢"]],
+scenarios:[
+["售價含稅105元、營業稅率5%，稅額為？","5元",["10.5元","5.25元","1元"],"未稅價100元，稅額5元。",2],
+["公司給付薪資時先扣取所得稅繳庫，稱為？","扣繳",["免稅","退稅","核定"],"給付時扣取稅款為扣繳制度。",1],
+["營業人銷售商品應開立？","統一發票",["收據即可免發票","保證書","出貨單代替發票"],"銷售貨物勞務應開立統一發票（免用者除外）。",1],
+["逾期繳稅除本稅外還可能加徵？","滯納金",["手續費回饋","免稅額","扣除額"],"逾期繳納依法加徵滯納金。",1]]}
+});
+/* ===== 年級學習題庫 ===== */
+Object.assign(SUBJECTS,{
+"注音與語文啟蒙":{desc:"幼稚園：注音符號、拼音與聽音辨字",concepts:[
+["ㄅ","注音符號，讀音近「玻」的聲母，如「爸爸」的ㄅ","ㄅㄚˋ爸爸"],
+["ㄇ","注音符號，讀音近「摸」的聲母，如「媽媽」的ㄇ","ㄇㄚ媽媽"],
+["ㄚ","注音符號韻母，讀音如「啊」","張嘴啊"],
+["ㄧ","注音符號韻母，讀音如「衣」","ㄧ是衣"],
+["聲調一聲","平平的聲音，如「媽」ㄇㄚ","一聲平平"],
+["聲調四聲","由高往下掉的聲音，如「爸」ㄅㄚˋ","四聲往下掉"],
+["拼音","把聲母和韻母合起來讀出一個音，如ㄇ＋ㄚ＝ㄇㄚ","聲母加韻母"],
+["輕聲","讀得又輕又短的聲音，如「媽媽」的第二個媽","輕輕短短"]],
+scenarios:[
+["「媽媽」的注音是？","ㄇㄚ ㄇㄚ˙",["ㄅㄚˋ ㄅㄚ˙","ㄇㄠ ㄇㄠ˙","ㄋㄚˇ ㄋㄚˇ"],"媽媽讀ㄇㄚ ㄇㄚ˙，第二字輕聲。",1],
+["哪一個是聲母？","ㄅ",["ㄚ","ㄧ","ㄨ"],"ㄅ是聲母，ㄚㄧㄨ是韻母。",1],
+["ㄅ＋ㄚˋ拼起來是？","爸",["媽","貓","鳥"],"ㄅㄚˋ是「爸」。",1],
+["「一聲」讀起來是？","平平的",["往上揚","往下掉","又輕又短"],"一聲是平調。",1]]},
+"數字與形狀顏色":{desc:"幼稚園：數數、形狀、顏色與大小比較",concepts:[
+["圓形","圓圓的、沒有角的形狀，如太陽、球","圓圓沒角"],
+["三角形","有三個邊、三個角的形狀","三邊三角"],
+["正方形","四個邊一樣長、四個角都是直角的形狀","四邊等長"],
+["紅色","像蘋果、草莓一樣的顏色","蘋果紅"],
+["黃色","像香蕉、太陽一樣的顏色","香蕉黃"],
+["數數","一個一個點著數，知道共有幾個","點一個數一個"],
+["大小比較","把兩個東西比一比，分辨哪個大、哪個小","比一比大小"],
+["排序","依照大小、長短或先後把東西排好","排排站"]],
+scenarios:[
+["3後面的數字是？","4",["2","5","1"],"數數順序：1、2、3、4。",1],
+["三角形有幾個角？","3個",["2個","4個","0個"],"三角形有三個邊、三個角。",1],
+["香蕉通常是什麼顏色？","黃色",["藍色","黑色","紫色"],"香蕉成熟時是黃色。",1],
+["5顆糖和3顆糖，哪邊比較多？","5顆比較多",["3顆比較多","一樣多","不知道"],"5比3大。",1]]},
+"生活常識（幼小）":{desc:"幼稚園：安全、衛生與生活禮儀",concepts:[
+["過馬路","走行人穿越道、看紅綠燈、牽大人的手","綠燈行、牽手走"],
+["洗手","吃東西前、上廁所後用肥皂洗手","濕搓沖捧擦"],
+["刷牙","早晚刷牙保護牙齒不蛀牙","早晚刷牙"],
+["排隊","一個接一個排好，不推擠","排隊不推擠"],
+["說謝謝","別人幫忙時有禮貌地道謝","幫忙說謝謝"],
+["陌生人","不跟陌生人走、不吃陌生人給的東西","不跟陌生人走"],
+["紅綠燈","紅燈停、綠燈行、黃燈要注意","紅停綠行"],
+["垃圾分類","把垃圾依種類分好再丟棄","分類丟垃圾"]],
+scenarios:[
+["過馬路看到紅燈應該？","停下來等",["跑過去","閉眼走","邊玩邊走"],"紅燈停、綠燈行。",1],
+["吃飯前應該先做什麼？","洗手",["玩玩具","看電視","睡覺"],"吃東西前洗手保持衛生。",1],
+["陌生人給你糖果要你跟他走，應該？","拒絕並告訴老師或家人",["跟他走","吃掉糖果","不說話跟著"],"不跟陌生人走，馬上告訴大人。",1],
+["別人幫你撿起掉落的東西，你要說？","謝謝",["走開","我的","不知道"],"有禮貌道謝。",1]]},
+"國小國語":{desc:"國小：字詞、造句、標點與閱讀",concepts:[
+["名詞","表示人、事、物的詞，如老師、學校、書","人事物是名詞"],
+["動詞","表示動作的詞，如跑、吃、寫","動作是動詞"],
+["形容詞","形容事物性質狀態的詞，如美麗、快速","形容樣子"],
+["句號","一句話說完時使用的標點「。」","說完用句號"],
+["問號","提出問題時使用的標點「？」","問問題用問號"],
+["量詞","計算事物單位的詞，如一本書、一隻貓","本、隻、個"],
+["同音字","讀音相同但字形字義不同的字，如「再」與「在」","音同義不同"],
+["段落","文章中由數個句子組成的部分，表達一個意思","一段一個意思"]],
+scenarios:[
+["「我＿＿去學校了。」空格應填？","已經",["以經","以竟","已境"],"正確寫法是「已經」。",2],
+["「一＿＿書」空格量詞是？","本",["隻","條","朵"],"書的量詞是「本」。",1],
+["哪一句標點正確？","你今天好嗎？",["你今天好嗎。","你今天好嗎、","你今天好嗎："],"問句用問號。",1],
+["「小狗在公園跑步」中，動詞是？","跑步",["小狗","公園","在"],"跑步是動作，屬動詞。",1]]},
+"國小數學":{desc:"國小：四則運算、分數、小數與幾何",concepts:[
+["加法","把兩個數量合起來求總和的運算","合起來求總和"],
+["減法","從總數中拿走一部分求剩餘的運算","拿走求剩餘"],
+["乘法","相同數量重複相加的簡便運算","重複加用乘"],
+["除法","把數量平均分或求包含幾個的運算","平均分用除"],
+["分數","把整體平均分成幾份，表示其中幾份的數","平均分、取幾份"],
+["小數","用小數點表示十分之幾、百分之幾的數","小數點後十分位"],
+["周長","圖形邊界一圈的總長度","繞一圈的長度"],
+["面積","平面圖形所占空間的大小","占多大地方"]],
+scenarios:[
+["25＋37＝？","62",["52","72","60"],"25+37=62。",1],
+["一打鉛筆12枝，買3打共有？","36枝",["15枝","24枝","48枝"],"12×3=36。",1],
+["1/2＋1/4＝？","3/4",["2/6","1/6","2/4"],"通分：2/4+1/4=3/4。",2],
+["長方形長8公分、寬5公分，面積是？","40平方公分",["26平方公分","13平方公分","80平方公分"],"面積=長×寬=40。",2]]},
+"國小英文":{desc:"國小：生活單字與簡單句型",concepts:[
+["apple","蘋果","apple 蘋果"],
+["book","書","book 書本"],
+["cat","貓","cat 貓咪"],
+["dog","狗","dog 小狗"],
+["school","學校","school 上學去"],
+["teacher","老師","teacher 老師"],
+["happy","快樂的","happy 開心"],
+["water","水","water 喝水"]],
+scenarios:[
+["「我是一名學生」英文是？","I am a student.",["I is a student.","Me a student.","I are student."],"主詞I搭配am。",1],
+["How are you? 的回答是？","I am fine, thank you.",["I am a book.","Yes, I do.","It is a cat."],"問候語回答我很好，謝謝。",1],
+["「紅色」的英文是？","red",["blue","green","black"],"red是紅色。",1],
+["數字 five 是？","5",["3","7","9"],"five是5。",1]]},
+"國小自然":{desc:"國小：動植物、天氣、力與簡單實驗",concepts:[
+["光合作用","植物利用陽光、水和二氧化碳製造養分並釋放氧氣","植物曬太陽做食物"],
+["蒸發","液體受熱變成氣體的現象，如水變水蒸氣","水變成水蒸氣"],
+["磁鐵","能吸引鐵等磁性物質的物體，有南北兩極","磁鐵吸鐵"],
+["食物鏈","生物之間吃與被吃的關係連結","誰吃誰的鏈"],
+["四季","春、夏、秋、冬因地球公轉與地軸傾斜形成","地球繞太陽有四季"],
+["電路","電源、導線與電器連接形成電流路徑","電走的路"],
+["種子發芽","種子需要適當水分、空氣與溫度才能發芽","水、空氣、溫度"],
+["月相","月亮受光面變化形成的盈虧形狀","月亮變圓變缺"]],
+scenarios:[
+["植物行光合作用需要？","陽光、水和二氧化碳",["月光和沙子","風和石頭","鹽和糖"],"光合作用需要陽光、水與二氧化碳。",1],
+["水加熱沸騰冒出的白煙主要是？","水蒸氣凝結的小水滴",["氧氣","二氧化碳","灰塵"],"白煙是水蒸氣遇冷凝結的小水滴。",2],
+["磁鐵能吸引下列哪種物品？","鐵釘",["木棒","塑膠尺","橡皮擦"],"磁鐵吸引鐵等磁性物質。",1],
+["種子發芽不需要下列何者？","肥料",["水分","空氣","適當溫度"],"發芽初期靠種子養分，不需肥料。",2]]},
+"國小社會":{desc:"國小：家鄉、台灣地理與公民生活",concepts:[
+["地圖","用圖示表示地表位置與方向的工具","地圖看方向位置"],
+["鄉鎮市區","台灣地方行政區劃的基層單位","基層行政區"],
+["原住民族","台灣最早的住民，擁有多元族群文化","最早的住民"],
+["交通工具","協助人們移動的工具，如公車、捷運、火車","移動的工具"],
+["資源回收","將可再利用物品分類回收再製","回收再利用"],
+["社區","居民共同生活的區域與組織","共同生活的圈子"],
+["節慶","依傳統或紀念意義舉行的慶祝活動","傳統慶祝活動"],
+["地形","地表高低起伏的形態，如平原、山地、丘陵","平原山地丘陵"]],
+scenarios:[
+["台灣最高的山是？","玉山",["阿里山","陽明山","雪山"],"玉山主峰為台灣最高峰。",1],
+["地圖上通常用什麼表示方向？","指北針或方向標",["比例尺","圖例顏色","標題"],"方向標指示方位。",1],
+["下列何者是資源回收物？","寶特瓶",["廚餘骨頭","衛生紙","菸蒂"],"寶特瓶可回收再製。",1],
+["台灣四面環海，屬於？","海島",["半島","大陸","高原"],"台灣是海島。",1]]}
+});
+Object.assign(SUBJECTS,{
+"國中數學":{desc:"國中：代數、函數、幾何與統計（會考）",concepts:[
+["一元一次方程式","只含一個未知數且次數為1的等式","一個未知數一次"],
+["因式分解","把多項式化為幾個因式乘積的過程","拆成乘積"],
+["畢氏定理","直角三角形兩股平方和等於斜邊平方","a²+b²=c²"],
+["函數","每個輸入值恰對應一個輸出值的對應關係","一對一或多對一"],
+["相似形","形狀相同、大小可不同的圖形，對應角相等邊成比例","形狀同、邊成比例"],
+["機率","事件發生可能性大小，介於0與1之間","0到1之間"],
+["平均數","資料總和除以資料個數","總和除個數"],
+["等差數列","相鄰兩項差為固定常數的數列","差固定"]],
+scenarios:[
+["解方程式 2x＋6＝14，x＝？","4",["3","5","10"],"2x=8，x=4。",1],
+["直角三角形兩股3、4，斜邊長？","5",["6","7","25"],"3²+4²=25，斜邊5。",1],
+["擲一枚公正硬幣出現正面的機率？","1/2",["1/4","1","0"],"正反各半，機率1/2。",1],
+["數列2,5,8,11,…第10項是？","29",["26","32","35"],"首項2公差3，第10項=2+9×3=29。",2]]},
+"生物":{desc:"細胞、遺傳、生態與人體（國中至大學基礎）",concepts:[
+["細胞","生物體構造與功能的基本單位","生命基本單位"],
+["粒線體","細胞進行呼吸作用產生能量的胞器","細胞發電廠"],
+["光合作用","植物將光能轉為化學能，製造葡萄糖釋放氧氣","光能變食物"],
+["DNA","攜帶遺傳訊息的去氧核糖核酸","遺傳密碼本"],
+["基因","DNA上控制特定性狀的片段","控制性狀的片段"],
+["演化","生物族群遺傳特徵隨世代改變的過程","世代慢慢改變"],
+["生態系","生物與環境交互作用形成的系統","生物加環境"],
+["酵素","加速化學反應的生物催化劑，多為蛋白質","加速反應不消耗"]],
+scenarios:[
+["細胞產生能量的主要胞器是？","粒線體",["葉綠體","細胞核","液泡"],"粒線體進行呼吸作用產生ATP。",1],
+["人類體細胞染色體數目為？","46條",["23條","44條","48條"],"體細胞46條（23對）。",2],
+["下列何者是生產者？","綠色植物",["兔子","真菌","老鷹"],"植物行光合作用為生產者。",1],
+["DNA的中文名稱是？","去氧核糖核酸",["核糖核酸","胺基酸","葡萄糖"],"DNA為去氧核糖核酸。",1]]},
+"理化":{desc:"國中：物質、力、電與化學反應（會考）",concepts:[
+["密度","單位體積的質量，密度等於質量除以體積","質量÷體積"],
+["牛頓第二運動定律","力等於質量乘以加速度 F=ma","F=ma"],
+["酸鹼值pH","表示溶液酸鹼程度，小於7為酸性","<7酸、>7鹼"],
+["電流","電荷流動形成，單位為安培","電荷流動"],
+["歐姆定律","電壓等於電流乘以電阻 V=IR","V=IR"],
+["氧化","物質與氧結合或失去電子的反應","結合氧或失電子"],
+["波長","波相鄰兩波峰之間的距離","波峰到波峰"],
+["摩擦力","接觸面阻礙相對運動的力","阻礙滑動"]],
+scenarios:[
+["質量100克、體積50立方公分，密度？","2 g/cm³",["0.5 g/cm³","50 g/cm³","150 g/cm³"],"100÷50=2。",1],
+["電壓12V、電阻4Ω，電流？","3A",["48A","0.33A","16A"],"I=V/R=12/4=3A。",2],
+["pH=3的溶液呈？","酸性",["鹼性","中性","無法判斷"],"pH<7為酸性。",1],
+["物體質量2kg、加速度3m/s²，所受合力？","6N",["1.5N","5N","0.67N"],"F=ma=2×3=6N。",2]]},
+"地球科學":{desc:"天文、地質、氣象與海洋",concepts:[
+["板塊運動","岩石圈板塊移動造成地震、火山與造山運動","板塊動、地也動"],
+["颱風","熱帶海洋上形成的強烈低氣壓旋轉風暴","熱帶低壓風暴"],
+["地震規模","表示地震釋放能量大小的指標，如芮氏規模","規模表能量"],
+["溫室效應","大氣氣體吸收地表輻射使地球保溫的現象","氣體保溫"],
+["月食","地球位於太陽與月球之間，月球進入地球影子","地球擋住月亮"],
+["潮汐","海水受月球與太陽引力產生的週期漲落","月亮引力漲退潮"],
+["鋒面","冷暖氣團交界處，常帶來天氣變化","冷暖交界"],
+["岩石循環","火成岩、沉積岩、變質岩互相轉變的過程","三岩互變"]],
+scenarios:[
+["台灣地震頻繁的主要原因是？","位於板塊交界帶",["颱風太多","海島地形","火山活動"],"台灣位於歐亞與菲律賓海板塊交界。",1],
+["月食發生時三者位置為？","太陽—地球—月球",["太陽—月球—地球","月球—太陽—地球","地球—太陽—月球"],"地球影子投射到月球形成月食。",2],
+["下列何者是溫室氣體？","二氧化碳",["氧氣","氮氣","氬氣"],"二氧化碳、甲烷等為溫室氣體。",1],
+["冷鋒通過時天氣常？","氣溫下降並可能降雨",["持續炎熱","氣溫上升","完全無風"],"冷氣團推進使氣溫下降。",2]]},
+"歷史":{desc:"台灣史、中國史與世界史重點",concepts:[
+["史前時代","文字發明以前的人類歷史時期","有文字之前"],
+["荷蘭時期","17世紀荷蘭人統治台灣南部，設熱蘭遮城","荷蘭人建熱蘭遮"],
+["鄭氏時期","鄭成功驅逐荷蘭人後在台灣建立政權的時期","鄭成功來台"],
+["清領時期","清朝統治台灣，設府縣治理的時期","清朝設府縣"],
+["日治時期","1895至1945年日本統治台灣的時期","1895-1945"],
+["工業革命","18世紀英國以機器生產取代手工的變革","機器取代手工"],
+["文藝復興","14至16世紀歐洲人文主義興起的文化運動","人文主義興起"],
+["冷戰","二戰後美蘇兩大陣營對峙而不直接開戰的局面","美蘇對峙不開戰"]],
+scenarios:[
+["鄭成功驅逐哪一國勢力後治理台灣？","荷蘭",["西班牙","日本","英國"],"1662年鄭成功迫使荷蘭人投降。",1],
+["工業革命最早發生於？","英國",["法國","美國","德國"],"18世紀英國率先工業化。",1],
+["台灣日治時期始於哪一年？","1895年",["1911年","1945年","1662年"],"馬關條約後1895年日本統治台灣。",2],
+["二戰結束的年份是？","1945年",["1918年","1939年","1950年"],"第二次世界大戰於1945年結束。",1]]},
+"地理":{desc:"地形氣候、台灣地理與世界區域",concepts:[
+["等高線","地圖上連接相同高度點的曲線","同高連線"],
+["季風","隨季節改變風向的大規模風系","季節換風向"],
+["都市化","人口向都市集中、都市擴張的過程","人口往都市集中"],
+["流域","河川及其支流所流經的集水區域","河川集水區"],
+["板塊邊界","板塊交界處，多地震與火山活動","交界多地震"],
+["氣候","一地長時間平均的天氣狀態","長期平均天氣"],
+["人口密度","單位面積內的人口數量","每平方公里人數"],
+["緯度","表示南北位置的角度，赤道為0度","赤道0度"]],
+scenarios:[
+["台灣夏季盛行風向主要為？","西南季風",["東北季風","西北風","無風"],"夏季西南季風帶來水氣。",2],
+["等高線越密集表示？","坡度越陡",["坡度越緩","海拔越低","河流越多"],"等高線密集代表坡度陡。",2],
+["赤道的緯度是？","0度",["90度","23.5度","180度"],"赤道緯度0度。",1],
+["人口密度計算方式為？","人口數÷面積",["面積÷人口數","人口數×面積","人口數-面積"],"密度=人口/面積。",1]]},
+"高中數學":{desc:"高中：三角、向量、數列與機率（學測/分科）",concepts:[
+["三角函數","以角度定義的正弦、餘弦、正切等函數","sin cos tan"],
+["向量","同時具有大小與方向的量","有大小有方向"],
+["對數","指數的反運算，log表示次方數","指數的反運算"],
+["等比數列","相鄰兩項比值為固定常數的數列","比固定"],
+["排列","從n個中取k個並考慮順序的方法數","考慮順序"],
+["組合","從n個中取k個不考慮順序的方法數","不考慮順序"],
+["期望值","隨機變數各值乘機率的總和","值乘機率加總"],
+["斜率","直線傾斜程度，y變化量除以x變化量","上升除水平"]],
+scenarios:[
+["sin30°的值為？","1/2",["√3/2","1","0"],"sin30°=1/2。",1],
+["log₂8＝？","3",["2","4","8"],"2³=8，故log₂8=3。",1],
+["從5人選2人組隊（不分職務）方法數？","10種",["20種","5種","25種"],"C(5,2)=10。",2],
+["直線通過(0,1)與(2,5)，斜率？","2",["1/2","3","4"],"斜率=(5-1)/(2-0)=2。",2]]},
+"物理":{desc:"力學、電磁、波動與近代物理（高中至大學）",concepts:[
+["速度","位移對時間的變化率，具方向性","位移÷時間"],
+["加速度","速度對時間的變化率","速度變化÷時間"],
+["動能","物體因運動而具有的能量，½mv²","½mv²"],
+["位能","物體因位置或形變而儲存的能量","位置儲存的能"],
+["庫侖定律","兩電荷間作用力與電荷乘積成正比、距離平方成反比","電荷力反平方"],
+["電磁感應","磁通量變化產生感應電流的現象","磁變生電"],
+["波的干涉","兩波重疊時振幅相加或相消的現象","波疊加增減"],
+["光電效應","光照射金屬打出電子的現象，支持光子說","光打出電子"]],
+scenarios:[
+["物體自由落下（不計空氣阻力）加速度約？","9.8 m/s²向下",["0","9.8 m/s²向上","不斷變小"],"重力加速度約9.8 m/s²。",1],
+["質量2kg、速度3m/s，動能？","9J",["6J","18J","3J"],"½×2×9=9J。",2],
+["下列何者支持光具有粒子性？","光電效應",["繞射","干涉","折射"],"光電效應以光子說解釋。",3],
+["電磁感應的發現者與定律相關者為？","法拉第",["牛頓","庫侖","安培"],"法拉第電磁感應定律。",2]]},
+"化學":{desc:"原子、鍵結、反應與有機化學（高中至大學）",concepts:[
+["原子序","原子核中質子數目，決定元素種類","質子數定元素"],
+["共價鍵","原子間共用電子對形成的化學鍵","共用電子"],
+["離子鍵","金屬與非金屬間電子轉移形成的化學鍵","電子轉移"],
+["莫耳","物質的量單位，1莫耳含6.02×10²³個粒子","6.02×10²³"],
+["氧化還原","電子轉移的反應，氧化失電子、還原得電子","失電子氧化"],
+["化學平衡","正逆反應速率相等，濃度不再改變的狀態","正逆速率相等"],
+["有機化合物","主要含碳、氫的化合物，如甲烷、乙醇","含碳化合物"],
+["酸鹼中和","酸與鹼反應生成鹽與水","酸加鹼成鹽水"]],
+scenarios:[
+["水的化學式是？","H₂O",["CO₂","O₂","NaCl"],"水由2氫1氧組成。",1],
+["1莫耳水約含多少個水分子？","6.02×10²³個",["1個","1000個","18個"],"亞佛加厥數6.02×10²³。",2],
+["鹽酸與氫氧化鈉反應生成？","氯化鈉與水",["氫氣","氧氣","二氧化碳"],"酸鹼中和生成鹽與水。",2],
+["下列何者是有機化合物？","甲烷CH₄",["食鹽NaCl","水H₂O","二氧化碳CO₂"],"甲烷為含碳有機物。",2]]}
+});
+Object.assign(SUBJECTS,{
+"微積分":{desc:"大學：極限、微分與積分",concepts:[
+["極限","函數值隨變數趨近某點時的趨向值","趨近的值"],
+["導數","函數瞬間變化率，圖形切線斜率","瞬間變化率"],
+["微分","求導數的運算過程","求變化率"],
+["定積分","曲線下面積的累積量","面積累積"],
+["不定積分","導數的反運算，求原函數","微分的反運算"],
+["連續","函數圖形不中斷，極限值等於函數值","圖形不斷開"],
+["極值","函數在區間內的局部最大值或最小值","局部最高最低"],
+["微積分基本定理","定積分可由原函數在上下限的差求得","積分用原函數差"]],
+scenarios:[
+["f(x)=x² 的導數 f'(x)＝？","2x",["x","x²/2","2"],"冪法則：(x²)'=2x。",1],
+["∫0到1 x dx＝？","1/2",["1","2","0"],"原函數x²/2，代入得1/2。",2],
+["lim x→0 sinx/x＝？","1",["0","不存在","∞"],"重要極限等於1。",2],
+["f'(x)=0 的點可能是函數的？","極值點",["必為最大值","不連續點","漸近線"],"臨界點可能為極值。",2]]},
+"統計學":{desc:"大學：敘述統計、機率分配與推論",concepts:[
+["母體","研究者欲了解的全部對象集合","全部對象"],
+["樣本","自母體抽取的部分對象","抽出的一部分"],
+["標準差","衡量資料分散程度，變異數的平方根","分散程度"],
+["常態分配","鐘形對稱的機率分配，平均數等於中位數","鐘形對稱"],
+["信賴區間","以樣本估計母體參數的區間範圍","估計的範圍"],
+["假設檢定","依樣本證據判斷假設是否成立的方法","用證據判假設"],
+["相關係數","衡量兩變數線性關係強弱，介於-1與1","-1到1"],
+["中位數","資料排序後位於中間位置的值","正中間的值"]],
+scenarios:[
+["資料2,4,6,8,10的中位數？","6",["5","6.5","10"],"排序後中間值6。",1],
+["相關係數0.95表示？","強正相關",["強負相關","無相關","因果關係"],"接近1為強正相關，不代表因果。",2],
+["常態分配中約68%資料落在？","平均數±1個標準差內",["±3個標準差外","平均數右側","中位數左側"],"68-95-99.7法則。",2],
+["抽樣的主要目的是？","以樣本推論母體",["取代母體","消除誤差","增加資料量"],"抽樣推論母體特性。",1]]},
+"經濟學":{desc:"大學：個體與總體經濟基礎",concepts:[
+["需求法則","價格上升時需求量減少，其他條件不變","價漲量減"],
+["供給法則","價格上升時供給量增加，其他條件不變","價漲供增"],
+["均衡價格","供給量等於需求量時的價格","供需相等"],
+["GDP","國內生產毛額，一定期間國內最終產出價值","國內最終產出"],
+["失業率","失業者占勞動力的比率","失業÷勞動力"],
+["貨幣政策","中央銀行調節貨幣供給與利率以影響經濟","央行調利率"],
+["財政政策","政府以支出與稅收調節經濟的政策","政府收支調經濟"],
+["比較利益","以較低機會成本生產某產品的優勢","機會成本較低"]],
+scenarios:[
+["需求增加、供給不變，均衡價格通常？","上升",["下降","不變","歸零"],"需求曲線右移，價格與數量上升。",2],
+["央行升息主要目的常為？","抑制通貨膨脹",["刺激借貸","增加出口補貼","降低稅收"],"升息提高借貸成本，抑制通膨。",2],
+["GDP衡量的是？","國內最終商品與勞務價值",["國民所得總額","政府預算","出口總額"],"GDP為國內最終產出價值。",1],
+["機會成本較低者生產該產品，稱為？","比較利益",["絕對利益","規模經濟","外部效果"],"比較利益以機會成本衡量。",2]]},
+"心理學":{desc:"大學：認知、學習、人格與社會心理",concepts:[
+["古典制約","巴夫洛夫以刺激配對形成條件反應的學習","鈴聲配食物"],
+["操作制約","史金納以獎懲塑造行為的學習","獎懲塑行為"],
+["短期記憶","容量有限、保存短暫的記憶系統","容量小時間短"],
+["認知失調","態度與行為不一致時產生的不適感","言行不一不舒服"],
+["人格特質","個人相對穩定持久的行為傾向","穩定行為傾向"],
+["從眾","個人受團體壓力改變行為或信念","跟著大家走"],
+["歸因","解釋自己或他人行為原因的過程","找行為原因"],
+["發展心理學","研究人類一生心理發展變化的領域","一生發展"]],
+scenarios:[
+["狗聽鈴聲流口水，屬於？","古典制約",["操作制約","觀察學習","頓悟學習"],"巴夫洛夫古典制約。",1],
+["給予獎勵使行為增加，屬於？","正增強",["負增強","懲罰","消弱"],"獎勵增加行為為正增強。",2],
+["言行不一致感到不舒服，稱為？","認知失調",["從眾","歸因","制約"],"認知失調理論。",2],
+["短期記憶容量約為？","7±2個單位",["無限","1個","100個"],"米勒7±2法則。",2]]},
+"程式設計":{desc:"大學/資工：邏輯、資料結構與演算法",concepts:[
+["變數","儲存資料並可改變內容的命名空間","存資料的盒子"],
+["迴圈","重複執行一段程式碼的控制結構","重複執行"],
+["條件判斷","依條件真假決定執行路徑，如if-else","看條件走哪條"],
+["陣列","以索引存取一組相同型別資料的結構","編號存一組"],
+["函式","封裝可重複呼叫的程式區塊","打包重複用"],
+["遞迴","函式呼叫自身解決較小子問題的方法","自己呼叫自己"],
+["時間複雜度","演算法執行時間隨輸入規模成長的程度","跑多久看規模"],
+["二元搜尋","在已排序資料中每次排除一半的搜尋法","每次砍一半"]],
+scenarios:[
+["二元搜尋的前提是資料必須？","已排序",["未排序","全部相同","只有一筆"],"二元搜尋需有序資料。",2],
+["迴圈執行次數由1到10共幾次？","10次",["9次","11次","無限次"],"1至10共10次。",1],
+["下列何者時間複雜度最佳（成長最慢）？","O(1)",["O(n)","O(n²)","O(2ⁿ)"],"常數時間O(1)最快。",2],
+["函式呼叫自身稱為？","遞迴",["迴圈","排序","編譯"],"遞迴需設定終止條件。",1]]},
+"電機電子":{desc:"科大：電路、電子學與電機機械",concepts:[
+["電阻","阻礙電流流動的元件，單位歐姆","阻礙電流"],
+["電容","儲存電荷與電場能量的元件","存電荷"],
+["電感","儲存磁場能量、阻礙電流變化的元件","存磁能"],
+["二極體","只允許電流單向通過的半導體元件","單向導通"],
+["電晶體","可放大訊號或作開關的半導體元件","放大與開關"],
+["交流電","大小與方向隨時間週期變化的電流","方向週期變"],
+["直流電","方向不隨時間改變的電流","方向固定"],
+["變壓器","利用電磁感應改變交流電壓的裝置","改交流電壓"]],
+scenarios:[
+["電壓24V、電阻6Ω，電流？","4A",["144A","0.25A","18A"],"I=V/R=4A。",1],
+["二極體的主要功能是？","單向導通整流",["放大功率","儲存電荷","改變頻率"],"二極體單向導通，可整流。",1],
+["變壓器主要用於改變？","交流電壓",["直流電壓","電阻","頻率"],"變壓器靠電磁感應變換交流電壓。",2],
+["電功率P的公式為？","P=VI",["P=V/I","P=I/V","P=V+I"],"功率=電壓×電流。",1]]},
+"機械工程":{desc:"科大：力學、材料與機械設計",concepts:[
+["應力","材料單位面積所受內力","單位面積受力"],
+["應變","材料受力後變形量與原長的比值","變形比原長"],
+["扭矩","使物體產生扭轉的力矩，力乘力臂","力乘力臂"],
+["齒輪比","主動與從動齒輪齒數或轉速的比值","齒數轉速比"],
+["熱處理","加熱冷卻改變金屬材料性質的加工","加熱改變性質"],
+["摩擦係數","摩擦力與正向力的比值","摩擦比正向力"],
+["功率","單位時間所作的功","功÷時間"],
+["公差","零件尺寸允許的變動範圍","允許誤差範圍"]],
+scenarios:[
+["力100N、力臂0.5m，扭矩？","50 N·m",["200 N·m","100.5 N·m","0.005 N·m"],"扭矩=100×0.5=50。",2],
+["應力的單位常用？","MPa（百萬帕）",["公尺","公斤","瓦特"],"應力為力/面積，單位帕。",2],
+["齒輪減速的主要效果是？","降低轉速、提高扭矩",["提高轉速降低扭矩","不變","消除摩擦"],"減速增扭。",2],
+["淬火的主要目的是？","提高硬度",["降低硬度","防鏽","美觀"],"淬火提高鋼材硬度。",2]]},
+"餐飲管理":{desc:"科大：烹調、食品安全與餐飲服務",concepts:[
+["食品安全衛生","防止食品污染、確保食用安全的規範與操作","防污染保安全"],
+["交叉污染","生熟食或器具接觸使微生物轉移的污染","生熟分開"],
+["冷藏溫度","冷藏食品應保持在7°C以下抑制微生物生長","7度以下冷藏"],
+["危害分析HACCP","分析食品製程危害並設定關鍵管制點的制度","找危害設管制點"],
+["成本控制","控制食材、人事等成本以維持利潤的管理","控成本保利潤"],
+["菜單設計","依客群、成本與季節規劃菜色組合","依客群設計菜單"],
+["服務禮儀","接待客人時應有的態度與應對規範","待客有禮"],
+["營養均衡","攝取六大類食物以滿足身體所需營養","六大類均衡吃"]],
+scenarios:[
+["生肉與熟食使用同一砧板易造成？","交叉污染",["營養流失","成本增加","口感變佳"],"生熟食器具應分開防交叉污染。",1],
+["冷藏食品溫度應保持在？","7°C以下",["25°C","15°C","0°C以上任意"],"冷藏7°C以下抑制微生物。",2],
+["HACCP的核心是？","危害分析與關鍵管制點",["廣告行銷","菜單美編","人力排班"],"HACCP為食品安全管制系統。",2],
+["食材成本率計算為？","食材成本÷營業收入",["營業收入÷食材成本","食材成本×收入","收入-成本"],"成本率=成本/收入。",2]]},
+"設計概論":{desc:"科大：色彩、構成、字體與設計史",concepts:[
+["色彩三屬性","色相、明度、彩度構成色彩的基本屬性","色相明度彩度"],
+["互補色","色環上相對位置的兩色，搭配對比強烈","色環對面"],
+["黃金比例","約1:1.618的比例，常被視為和諧美感","1比1.618"],
+["留白","畫面中刻意保留的空白，營造呼吸感與焦點","空白也是設計"],
+["字體排印","文字字體、大小、行距的安排設計","排字學問"],
+["對比原則","利用大小、明暗、色彩差異製造視覺焦點","差異造焦點"],
+["統一原則","元素風格一致使畫面整體協調","風格一致"],
+["視覺動線","引導觀者視線移動的版面安排","眼睛跟著走"]],
+scenarios:[
+["紅色的互補色是？","綠色",["藍色","黃色","紫色"],"色環相對：紅對綠。",1],
+["色彩三屬性不包含？","溫度",["色相","明度","彩度"],"三屬性為色相明度彩度。",1],
+["版面留白的主要作用是？","營造呼吸感並突顯焦點",["浪費空間","遮掩錯誤","增加成本"],"留白提升閱讀與焦點。",2],
+["黃金比例約為？","1:1.618",["1:2","1:1","1:3.14"],"黃金比例約1.618。",2]]},
+"土木建築":{desc:"科大：結構、材料、測量與營建",concepts:[
+["混凝土","水泥、砂、石與水拌合硬化的營建材料","水泥砂石水"],
+["鋼筋混凝土","混凝土內配置鋼筋以承受拉力的複合材料","鋼筋補拉力"],
+["基礎","將建築物荷重傳遞至地盤的下部構造","傳荷重到地盤"],
+["樑","主要承受彎矩的水平結構構件","水平受彎"],
+["柱","主要承受軸向壓力的垂直結構構件","垂直受壓"],
+["水準測量","測定地面各點高程的測量方法","測高程"],
+["施工圖","表達建築構造尺寸與作法的圖面","照圖施工"],
+["耐震設計","使建築在地震時不倒塌、保障生命安全的設計","震不倒"]],
+scenarios:[
+["鋼筋在鋼筋混凝土中主要承受？","拉力",["壓力","扭力","浮力"],"混凝土抗壓、鋼筋抗拉。",2],
+["柱的主要受力型態是？","軸向壓力",["彎矩為主","拉力為主","剪力為主"],"柱承受軸壓。",1],
+["水準測量用來測定？","高程",["角度","距離","面積"],"水準測量測高程差。",1],
+["混凝土的主要膠結材料是？","水泥",["砂","石","鋼筋"],"水泥為膠結材料。",1]]}
+});
+Object.assign(SUBJECTS,{
+"解剖學":{desc:"醫科：人體構造與器官系統（自編仿題）",concepts:[
+["心臟","位於胸腔、負責泵送血液的肌肉器官，四個腔室","四腔泵血"],
+["肺臟","進行氣體交換的呼吸器官，左右各一","氣體交換"],
+["肝臟","人體最大腺體，具代謝、解毒與膽汁分泌功能","最大腺體解毒"],
+["腎臟","過濾血液形成尿液、調節體液平衡的器官","過濾造尿"],
+["股骨","大腿骨，人體最長的骨骼","最長的骨"],
+["脊髓","位於脊柱內傳遞神經訊息的中樞神經","脊柱內傳訊"],
+["橫膈","分隔胸腹腔、主要呼吸肌肉","呼吸主肌"],
+["動脈","將血液由心臟送往全身的血管","離心血管"]],
+scenarios:[
+["人體最長的骨骼是？","股骨",["肱骨","脛骨","脊椎骨"],"股骨為最長骨。",1],
+["負責氣體交換的器官是？","肺臟",["肝臟","腎臟","脾臟"],"肺泡進行氣體交換。",1],
+["心臟有幾個腔室？","4個",["2個","3個","5個"],"左右心房心室共4腔。",1],
+["將血液送離心臟的血管稱為？","動脈",["靜脈","微血管","淋巴管"],"動脈離心、靜脈回心。",1]]},
+"生理學":{desc:"醫科：人體功能與恆定（自編仿題）",concepts:[
+["恆定","身體維持內在環境穩定的調節機制","維持內穩"],
+["胰島素","胰臟分泌、降低血糖的荷爾蒙","降血糖"],
+["血壓","血液對血管壁的壓力，分收縮壓與舒張壓","血液壓血管壁"],
+["神經傳導","神經衝動沿神經纖維傳遞的過程","衝動傳遞"],
+["腎絲球過濾","腎臟過濾血漿形成原尿的過程","過濾成原尿"],
+["肺泡氣體交換","氧氣與二氧化碳在肺泡與微血管間擴散交換","氧進碳出"],
+["體溫調節","下視丘調控產熱與散熱維持體溫","下視丘控溫"],
+["心輸出量","心臟每分鐘泵出的血液量","每分鐘泵血量"]],
+scenarios:[
+["降低血糖的荷爾蒙是？","胰島素",["升糖素","腎上腺素","甲狀腺素"],"胰島素促進葡萄糖利用降低血糖。",1],
+["體溫調節中樞位於？","下視丘",["小腦","延腦","大腦皮質"],"下視丘為體溫調節中樞。",2],
+["氣體交換發生於？","肺泡",["氣管","支氣管","鼻腔"],"肺泡與微血管間擴散交換。",1],
+["心輸出量等於？","心率×每搏輸出量",["血壓×心率","心率÷輸出量","血壓-心率"],"CO=HR×SV。",2]]},
+"藥理學":{desc:"醫科：藥物作用與安全用藥（自編仿題，非醫療建議）",concepts:[
+["藥物半衰期","藥物血中濃度下降一半所需的時間","濃度減半時間"],
+["副作用","藥物治療作用以外產生的不良反應","治療外的反應"],
+["禁忌症","不應使用某藥物的情況或疾病","不能用的情況"],
+["劑量","一次給予藥物的量","一次給多少"],
+["抗生素","抑制或殺滅細菌的藥物，對病毒無效","殺菌不殺病毒"],
+["止痛藥","緩解疼痛症狀的藥物","緩解疼痛"],
+["藥物交互作用","兩種以上藥物併用互相影響效果","藥藥互相影響"],
+["處方藥","須醫師處方才能取得使用的藥物","需醫師處方"]],
+scenarios:[
+["抗生素主要治療？","細菌感染",["病毒感冒","骨折","近視"],"抗生素對細菌有效，對病毒無效。",1],
+["藥物半衰期的定義是？","血中濃度下降一半的時間",["藥效完全消失時間","製造時間","保存期限"],"半衰期為濃度減半時間。",2],
+["用藥前應確認病人是否有？","藥物過敏史",["喜歡的顏色","職業","血型星座"],"過敏史是安全用藥基本確認。",1],
+["下列何者屬安全用藥原則？","依醫囑劑量與時間服用",["自行加倍劑量","與他人共用藥物","過期藥繼續吃"],"依醫囑用藥最安全。",1]]},
+"病理學":{desc:"醫科：疾病機轉與組織變化（自編仿題）",concepts:[
+["發炎","組織受傷後紅腫熱痛的防禦反應","紅腫熱痛"],
+["腫瘤","細胞異常增生形成的組織團塊，分良性惡性","細胞異常增生"],
+["壞死","細胞或組織死亡的病理變化","組織死亡"],
+["水腫","組織間隙液體異常積聚造成腫脹","液體積聚腫脹"],
+["血栓","血管內血液凝固形成的栓子","血管內凝塊"],
+["感染","病原體侵入並在體內繁殖造成疾病","病原侵入繁殖"],
+["萎縮","細胞或器官體積縮小的變化","體積縮小"],
+["增生","細胞數目增加使組織體積增大","細胞變多"]],
+scenarios:[
+["發炎的典型徵象不包含？","冰冷",["紅","腫","痛"],"發炎為紅腫熱痛。",1],
+["惡性腫瘤的特性是？","可侵犯周圍並轉移",["有完整包膜","不生長","自行消失"],"惡性腫瘤具侵襲與轉移性。",2],
+["血管內凝塊阻塞血流稱為？","血栓",["水腫","萎縮","增生"],"血栓阻塞血管。",1],
+["長期臥床肌肉變小屬於？","萎縮",["增生","壞死","水腫"],"廢用性萎縮。",2]]},
+"微生物學":{desc:"醫科：細菌病毒與感染控制（自編仿題）",concepts:[
+["細菌","單細胞原核生物，可獨立生長繁殖","單細胞原核"],
+["病毒","須寄生宿主細胞才能複製的微小病原","寄生才能複製"],
+["真菌","如黴菌酵母菌的真核微生物","黴菌酵母"],
+["消毒","殺滅或去除病原微生物的處理","殺滅病原"],
+["滅菌","完全殺滅所有微生物包括芽孢的處理","全滅含芽孢"],
+["疫苗","刺激免疫系統產生保護力的生物製劑","預先訓練免疫"],
+["抗藥性","微生物對藥物產生抵抗使療效降低","藥物失效"],
+["傳染途徑","病原傳播方式，如飛沫、接觸、空氣","飛沫接觸空氣"]],
+scenarios:[
+["病毒與細菌最大差異是？","病毒須寄生細胞複製",["病毒比較大","細菌無細胞壁","病毒可獨立代謝"],"病毒無完整細胞構造須寄生。",2],
+["預防傳染病最有效的措施之一是？","接種疫苗",["多吃糖","熬夜","不洗手"],"疫苗建立免疫保護。",1],
+["滅菌與消毒差異在於滅菌？","殺滅包括芽孢的所有微生物",["只殺病毒","只清潔表面","降低溫度"],"滅菌完全殺滅微生物。",2],
+["濫用抗生素易導致？","細菌抗藥性",["免疫力增強","病毒消失","營養增加"],"濫用抗生素促抗藥性。",1]]},
+"護理學基礎":{desc:"醫科/護理：基本護理與病人安全（自編仿題）",concepts:[
+["生命徵象","體溫脈搏呼吸血壓，評估病人基本狀況","溫脈呼壓"],
+["無菌技術","防止微生物污染傷口與器械的操作原則","防污染操作"],
+["給藥五對","對病人、對藥物、對劑量、對途徑、對時間","五對保安全"],
+["跌倒預防","評估風險、環境安全與輔具使用以防病人跌倒","評估環境輔具"],
+["壓傷預防","定時翻身減壓、保持皮膚完整","翻身減壓"],
+["護理評估","收集病人資料以判斷健康問題的過程","先評估再計畫"],
+["病人安全","避免醫療過程對病人造成傷害的系統措施","不受傷害"],
+["出院指導","教導病人返家後自我照護與注意事項","回家怎麼照顧"]],
+scenarios:[
+["給藥五對不包含？","對醫師心情",["對病人","對劑量","對時間"],"五對：病人藥物劑量途徑時間。",1],
+["正常成人體溫約為？","36.5至37.5°C",["35°C以下","39°C","40°C"],"正常體溫約36.5-37.5°C。",1],
+["預防壓傷最重要的措施？","定時翻身減壓",["減少進食","長時間臥床不動","熱敷皮膚"],"翻身減壓預防壓傷。",1],
+["護理過程的第一步驟是？","評估",["執行","評值","計畫"],"護理過程始於評估。",2]]}
+});
+/* ===== 考試分類 ===== */
+var EXAMS=[
+{id:"chudeng",cat:"national",name:"初等考試",mono:"初",desc:"公務人員初等考試，一般行政等類科共同科目",subjects:["國文","英文","公民與社會","憲法與法學知識"]},
+{id:"gaopu",cat:"national",name:"高普考",mono:"高",desc:"高考三級／普考，共同科目與行政類專業科目",subjects:["國文","憲法與法學知識","行政學","行政法","英文"]},
+{id:"difang",cat:"national",name:"地方特考",mono:"地",desc:"地方政府公務人員特考，行政類科目",subjects:["國文","憲法與法學知識","行政學","行政法","公民與社會"]},
+{id:"sifa",cat:"national",name:"司法特考",mono:"司",desc:"司法人員特考，法學基礎科目",subjects:["國文","憲法與法學知識","刑法與刑事訴訟概要","行政法","英文"]},
+{id:"jingcha",cat:"national",name:"警察特考",mono:"警",desc:"一般警察人員特考，警察法規與法學科目",subjects:["國文","憲法與法學知識","刑法與刑事訴訟概要","警察法規與勤務","英文"]},
+{id:"guoying",cat:"national",name:"國營事業招考",mono:"營",desc:"台電、中油、台水等國營事業共同科目",subjects:["國文","英文","企業管理與經濟學","公民與社會"]},
+{id:"jiaoshi",cat:"national",name:"教師資格考",mono:"師",desc:"教師資格考試，教育原理與國語文",subjects:["國文","教育學與課程教學","公民與社會","英文"]},
+{id:"jinrong",cat:"license",name:"金融市場常識與職業道德",mono:"金",desc:"金融從業人員必備證照，倫理與法規常識",subjects:["金融市場常識與職業道德","公民與社會"]},
+{id:"xintuo",cat:"license",name:"信託業務人員",mono:"信",desc:"信託法規與實務、金融常識",subjects:["信託法規與實務","金融市場常識與職業道德"]},
+{id:"zhengquan",cat:"license",name:"證券商業務人員",mono:"券",desc:"證券法規、市場實務與金融常識",subjects:["證券法規與實務","金融市場常識與職業道德"]},
+{id:"baoxian",cat:"license",name:"保險業務員（壽險／產險）",mono:"保",desc:"保險學、保險法規與實務",subjects:["保險學與保險法規","金融市場常識與職業道德"]},
+{id:"qihuo",cat:"license",name:"期貨商業務員",mono:"期",desc:"期貨與衍生性商品、法規實務",subjects:["期貨與衍生性商品","金融市場常識與職業道德"]},
+{id:"jiuye",cat:"license",name:"就業服務乙級",mono:"就",desc:"技術士就業服務乙級，法規與實務",subjects:["就業服務法規與實務","公民與社會"]},
+{id:"kuaiji",cat:"license",name:"會計事務丙級",mono:"會",desc:"技術士會計事務丙級，會計與電腦應用",subjects:["會計學概要","電腦軟體應用"]},
+{id:"zhaogu",cat:"license",name:"照顧服務員",mono:"照",desc:"照顧服務員單一級，照護實務",subjects:["照顧服務實務","公民與社會"]},
+{id:"diannao",cat:"license",name:"電腦軟體應用",mono:"電",desc:"技術士電腦軟體應用，文書試算簡報",subjects:["電腦軟體應用","英文"]},
+{id:"car",cat:"license",name:"駕照筆試（汽車）",mono:"車",desc:"普通小型車駕照筆試法規與安全駕駛",subjects:["駕照筆試（汽車）"]},
+{id:"moto",cat:"license",name:"駕照筆試（機車）",mono:"機",desc:"普通重型機車駕照筆試法規",subjects:["駕照筆試（機車）"]},
+{id:"budongchan",cat:"license",name:"不動產經紀人",mono:"房",desc:"不動產法規、經紀業管理與地政基礎",subjects:["不動產法規","地政法規與土地登記"]},
+{id:"dizheng",cat:"license",name:"地政士",mono:"政",desc:"土地登記、地政法規與不動產基礎",subjects:["地政法規與土地登記","不動產法規"]},
+{id:"jizhang",cat:"license",name:"記帳士",mono:"帳",desc:"記帳法規、稅務與會計基礎",subjects:["記帳與稅務法規","會計學概要"]}
+];
+/* 年級學習：學段 → 子層級 → 科目 */
+var STAGES=[
+{id:"kinder",name:"幼稚園",mono:"幼",desc:"小班／中班／大班：注音、數字、形狀顏色、生活常識，遊戲化練習",levels:["小班","中班","大班"],subjects:["注音與語文啟蒙","數字與形狀顏色","生活常識（幼小）"],game:true},
+{id:"elem",name:"國小",mono:"小",desc:"1–6 年級：國語、數學、英文、自然、社會，依年級調整難度",levels:["1年級","2年級","3年級","4年級","5年級","6年級"],subjects:["國小國語","國小數學","國小英文","國小自然","國小社會"]},
+{id:"junior",name:"國中",mono:"中",desc:"7–9 年級：國文、數學、英文、自然、社會，含會考模擬",levels:["7年級","8年級","9年級（會考）"],subjects:["國文","國中數學","英文","生物","理化","地球科學","歷史","地理","公民與社會"],examName:"國中會考模擬"},
+{id:"senior",name:"高中",mono:"高",desc:"10–12 年級：國英數、物理化學生物地科、史地公，含學測／分科模擬",levels:["10年級","11年級","12年級（學測）","分科測驗"],subjects:["國文","英文","高中數學","物理","化學","生物","地球科學","歷史","地理","公民與社會"],examName:"學測／分科模擬"},
+{id:"univ",name:"大學",mono:"大",desc:"通識與基礎學科：微積分、統計、經濟、心理、程式、普物普化普生",levels:["大一","大二","大三","大四"],subjects:["微積分","統計學","經濟學","心理學","程式設計","物理","化學","生物","英文"]},
+{id:"tech",name:"專科／科大科系",mono:"科",desc:"資訊、電機電子、機械、護理、餐飲、設計、商管、土木建築專業科目",levels:["資訊工程","電機電子","機械工程","護理","餐飲管理","設計","商管","土木建築"],deptSubjects:{"資訊工程":["程式設計","電腦軟體應用","英文"],"電機電子":["電機電子","物理","高中數學"],"機械工程":["機械工程","物理","高中數學"],"護理":["護理學基礎","照顧服務實務","生物"],"餐飲管理":["餐飲管理","公民與社會"],"設計":["設計概論","電腦軟體應用"],"商管":["企業管理與經濟學","會計學概要","經濟學"],"土木建築":["土木建築","物理","高中數學"]}},
+{id:"science",name:"理科專區",mono:"理",desc:"數學、物理、化學、生物、地科：公式整理＋解題練習",levels:["基礎","進階","挑戰"],subjects:["國中數學","高中數學","物理","化學","生物","地球科學","理化"]},
+{id:"arts",name:"學科專區",mono:"學",desc:"國文、英文、歷史、地理、公民等學科知識整理與練習",levels:["基礎","進階","挑戰"],subjects:["國文","英文","歷史","地理","公民與社會","憲法與法學知識"]},
+{id:"med",name:"醫科專區",mono:"醫",desc:"解剖、生理、藥理、病理、微生物、護理基礎，醫師／護理師國考方向（自編仿題，非官方、非醫療建議）",levels:["醫學系基礎","護理國考方向","進階挑戰"],subjects:["解剖學","生理學","藥理學","病理學","微生物學","護理學基礎"]}
+];
+/* ===== 題庫生成 ===== */
+var DIFF_NAME={1:"基礎",2:"進階",3:"挑戰"};
+var BANK=[],BY_SUBJECT={};
+function buildBank(){
+ Object.keys(SUBJECTS).forEach(function(sn){
+  var S=SUBJECTS[sn];BY_SUBJECT[sn]=[];
+  S.concepts.forEach(function(c,i){
+   var others=S.concepts.filter(function(_,j){return j!==i});
+   var d1=others[i%others.length],d2=others[(i+2)%others.length],d3=others[(i+4)%others.length];
+   var diff=i<3?1:(i<6?2:3);
+   pushQ(sn,{q:"下列何者最符合「"+c[0]+"」的定義？",opts:[c[1],d1[1],d2[1],d3[1]],ans:0,
+    point:c[0],think:"先抓「"+c[0]+"」的核心關鍵字，再逐一排除屬於其他概念的敘述。",tip:c[2],diff:diff,
+    analysis:"「"+c[0]+"」是指："+c[1]+"。其餘選項分別是「"+d1[0]+"」「"+d2[0]+"」「"+d3[0]+"」的定義，概念相近但關鍵字不同。",src:"概念題"});
+   pushQ(sn,{q:"「"+c[1]+"」所描述的是下列何者？",opts:[c[0],d1[0],d2[0],d3[0]],ans:0,
+    point:c[0],think:"把題幹敘述拆成關鍵字，與各選項概念的核心定義對照。",tip:c[2],diff:diff,
+    analysis:"題幹敘述正是「"+c[0]+"」的定義。"+d1[0]+"、"+d2[0]+"、"+d3[0]+"各有不同定義，勿因詞彙相近而混淆。",src:"反推題"});
+  });
+  S.scenarios.forEach(function(s,i){
+   pushQ(sn,{q:s[0],opts:[s[1]].concat(s[2]),ans:0,point:sn+"應用",think:"先判斷題幹情境屬於哪個觀念，再用定義或公式驗證每個選項。",tip:"情境題先找關鍵字，再套定義",diff:s[4],analysis:s[3],src:"情境題"});
+  });
+ });
+}
+function pushQ(subject,q){q.id=subject+"#"+BY_SUBJECT[subject].length;q.subject=subject;BANK.push(q);BY_SUBJECT[subject].push(q)}
+buildBank();
+/* ===== 狀態（僅本次開啟） ===== */
+var session={answered:0,correct:0,bySubject:{},wrongs:{},favs:{},history:[],dailyDone:false,countdowns:[],searchPool:[]};
+var examState=null,practiceState=null,currentSetup=null,currentStage=null,stageLevel=null,knowledgeSubject=null;
+function $(id){return document.getElementById(id)}
+function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;")}
+function shuffle(a,rng){a=a.slice();rng=rng||Math.random;for(var i=a.length-1;i>0;i--){var j=Math.floor(rng()*(i+1));var t=a[i];a[i]=a[j];a[j]=t}return a}
+function seededRng(seed){return function(){seed|=0;seed=seed+0x6D2B79F5|0;var t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function cloneShuffled(q,round){var idx=shuffle([0,1,2,3]);return{id:q.id,subject:q.subject,q:q.q,opts:idx.map(function(i){return q.opts[i]}),ans:idx.indexOf(q.ans),point:q.point,think:q.think,tip:q.tip,diff:q.diff,analysis:q.analysis,src:q.src,round:round||1}}
+function draw(pool,n,rng){
+ if(!pool.length||n<1)return[];
+ var out=[],round=1;
+ while(out.length<n){var batch=shuffle(pool,rng);for(var i=0;i<batch.length&&out.length<n;i++)out.push(cloneShuffled(batch[i],round));round++}
+ return out;
+}
+function recordAnswer(q,ok){
+ session.answered++;if(ok)session.correct++;
+ var b=session.bySubject[q.subject]||(session.bySubject[q.subject]={a:0,c:0});b.a++;if(ok)b.c++;
+ if(!ok)session.wrongs[q.id]=q; else if(session.wrongs[q.id]&&practiceState&&practiceState.fromWrong){/*重練答對保留至手動清除，避免誤刪*/}
+ updateStats();
+}
+function acc(){return session.answered?Math.round(session.correct/session.answered*100):0}
+function updateStats(){
+ $("navStat").textContent=session.answered?("已答 "+session.answered+" 題・正確率 "+acc()+"%"):"";
+ var wrongN=Object.keys(session.wrongs).length,favN=Object.keys(session.favs).length;
+ $("homeStats").innerHTML=
+  stat(BANK.length,"題庫總題數（"+Object.keys(SUBJECTS).length+" 科）")+stat(session.answered,"本次已答題數")+
+  stat(session.answered?acc()+"%":"—","本次正確率")+stat(wrongN+" / "+favN,"錯題 / 收藏");
+}
+function stat(v,l){return '<div class="stat"><b>'+v+'</b><span>'+l+'</span></div>'}
+/* ===== 導覽 ===== */
+function showView(v){
+ document.querySelectorAll(".view").forEach(function(el){el.classList.remove("on")});
+ $("view-"+v).classList.add("on");
+ document.querySelectorAll("#nav button").forEach(function(b){b.classList.toggle("on",b.dataset.v===v)});
+ if(v==="wrong")renderWrongFav();
+ if(v==="analysis")renderAnalysis();
+ if(v==="countdown")renderCountdowns();
+ window.scrollTo({top:0,behavior:"smooth"});
+}
+function examCard(e){
+ var n=e.subjects.reduce(function(s,x){return s+BY_SUBJECT[x].length},0);
+ return '<button class="card" onclick="openSetup(\''+e.id+'\')"><div class="mono '+(e.cat==="license"?"teal":"")+'">'+e.mono+'</div><h3>'+e.name+'</h3><p>'+e.desc+'</p><div class="tags">'+e.subjects.map(function(s){return '<span class="tag">'+s+'</span>'}).join("")+'<span class="tag gold">題庫 '+n+' 題</span></div></button>';
+}
+function renderExamGrids(){
+ $("nationalGrid").innerHTML=EXAMS.filter(function(e){return e.cat==="national"}).map(examCard).join("");
+ $("licenseGrid").innerHTML=EXAMS.filter(function(e){return e.cat==="license"}).map(examCard).join("");
+ $("hotExams").innerHTML=["gaopu","jingcha","car","jinrong"].map(function(id){return examCard(EXAMS.find(function(e){return e.id===id}))}).join("");
+}
+/* ===== 模擬考設定 ===== */
+function openSetup(id){
+ var e=EXAMS.find(function(x){return x.id===id});currentSetup={exam:e,count:25,diff:0,subject:"all",timed:true,pass:60};
+ var box=$("setup-"+e.cat);
+ box.innerHTML=setupHTML(e);
+ box.scrollIntoView({behavior:"smooth",block:"start"});
+}
+function setupHTML(e){
+ var total=e.subjects.reduce(function(s,x){return s+BY_SUBJECT[x].length},0);
+ return '<div class="panel"><h3>'+e.name+'｜模擬考設定</h3><p style="color:var(--muted);font-size:14px">'+e.desc+'。題庫共 '+total+' 題；題數超過題庫時，將以「複習輪次」（換選項順序重出）補足，不設上限。</p>'+
+ '<div class="row" style="margin-top:14px;align-items:flex-end">'+
+ '<label class="field">科目<select id="suSubject" onchange="suChange()"><option value="all">綜合（各科混合）</option>'+e.subjects.map(function(s){return '<option value="'+s+'">'+s+'（'+BY_SUBJECT[s].length+' 題）</option>'}).join("")+'</select></label>'+
+ '<label class="field">難度<select id="suDiff" onchange="suChange()"><option value="0">全部難度</option><option value="1">基礎</option><option value="2">進階</option><option value="3">挑戰</option></select></label>'+
+ '<label class="field">及格分數<input id="suPass" type="number" value="60" min="0" max="100" style="width:100px"></label>'+
+ '<label class="field">計時<select id="suTimed"><option value="1">計時（每題90秒）</option><option value="0">不限時</option></select></label></div>'+
+ '<p style="font-weight:900;font-size:13px;color:var(--muted);margin:16px 0 8px">題數（可自行輸入，無上限）</p>'+
+ '<div class="row"><div class="chips" id="suChips">'+[25,50,100].map(function(n){return '<button class="chip'+(n===25?" on":"")+'" onclick="suCount('+n+',this)">'+n+' 題</button>'}).join("")+'</div>'+
+ '<label class="field">自訂題數<input id="suCount" type="number" min="1" value="25" style="width:120px" oninput="suCustom()"></label>'+
+ '<button class="btn ghost" onclick="suRefresh()">↻ 換一批（重新抽題）</button>'+
+ '<button class="btn gold" style="font-size:17px" onclick="startExam()">開始模擬考</button></div>'+
+ '<p id="suInfo" style="color:var(--muted);font-size:13px;margin-top:10px"></p></div>';
+}
+function suCount(n,el){currentSetup.count=n;$("suCount").value=n;document.querySelectorAll("#suChips .chip").forEach(function(c){c.classList.remove("on")});el.classList.add("on");suChange()}
+function suCustom(){var v=parseInt($("suCount").value,10);if(v>0)currentSetup.count=v;document.querySelectorAll("#suChips .chip").forEach(function(c){c.classList.remove("on")});suChange()}
+function suRefresh(){suChange();$("suInfo").textContent+="（已重新隨機抽題，開始後即為新一批）"}
+function suPool(){
+ var e=currentSetup.exam,sub=$("suSubject").value,diff=parseInt($("suDiff").value,10);
+ var pool=sub==="all"?e.subjects.reduce(function(a,s){return a.concat(BY_SUBJECT[s])},[]):BY_SUBJECT[sub].slice();
+ if(diff)pool=pool.filter(function(q){return q.diff===diff});
+ return pool;
+}
+function suChange(){
+ if(!$("suInfo"))return;
+ var pool=suPool(),n=currentSetup.count;
+ $("suInfo").textContent="目前條件題庫 "+pool.length+" 題，將抽 "+n+" 題"+(n>pool.length?"（含 "+Math.ceil(n/Math.max(pool.length,1))+" 輪複習題）":"，不重複")+"；計時約 "+Math.ceil(n*1.5)+" 分鐘。";
+}
+function startExam(){
+ var pool=suPool();
+ if(!pool.length){showModal("此條件下沒有題目","請放寬難度或更換科目後再試。");return}
+ var e=currentSetup.exam,n=currentSetup.count;
+ examState={exam:e,qs:draw(pool,n),answers:new Array(n).fill(-1),flags:{},cur:0,
+  pass:Math.min(100,Math.max(0,parseInt($("suPass").value,10)||60)),
+  timed:$("suTimed").value==="1",remain:n*90,started:Date.now(),timer:null,subjectLabel:$("suSubject").value==="all"?"綜合":$("suSubject").value};
+ showView("exam");renderExamQ();
+ if(examState.timed){examState.timer=setInterval(function(){examState.remain--;var t=$("examTimer");if(t){t.textContent=fmtTime(examState.remain);t.classList.toggle("warn",examState.remain<60)}if(examState.remain<=0)submitExam(true)},1000)}
+}
+function fmtTime(s){s=Math.max(0,s);return Math.floor(s/60)+":"+String(s%60).padStart(2,"0")}
+function renderExamQ(){
+ var st=examState,q=st.qs[st.cur],done=st.answers.filter(function(a){return a>=0}).length;
+ $("examArea").innerHTML=
+ '<div class="examTop"><div><h2 style="font-size:23px">'+st.exam.name+' 模擬考</h2><p style="color:var(--muted);font-size:14px">'+st.subjectLabel+'｜已作答 '+done+' / '+st.qs.length+' 題</p></div>'+
+ (st.timed?'<div class="timer" id="examTimer">'+fmtTime(st.remain)+'</div>':'<div class="timer">不限時</div>')+'</div>'+
+ '<div class="progress"><i style="width:'+(done/st.qs.length*100)+'%"></i></div>'+
+ '<div class="panel"><div class="qmeta"><span class="tag gold">第 '+(st.cur+1)+' 題</span><span class="tag">'+q.subject+'</span><span class="tag">'+DIFF_NAME[q.diff]+'</span><span class="tag">'+q.src+'</span>'+(q.round>1?'<span class="tag">複習輪次 '+q.round+'</span>':"")+'</div>'+
+ '<p class="qtext">'+esc(q.q)+'</p><div class="opts">'+q.opts.map(function(o,i){
+   return '<button class="opt'+(st.answers[st.cur]===i?" sel":"")+'" onclick="answerExam('+i+')"><span class="L">'+"ABCD"[i]+'</span><span>'+esc(o)+'</span></button>'}).join("")+'</div>'+
+ '<div class="row" style="margin-top:18px"><button class="btn ghost" onclick="moveExam(-1)" '+(st.cur===0?"disabled":"")+'>← 上一題</button>'+
+ '<button class="btn ghost" onclick="toggleFlag()">'+(st.flags[st.cur]?"★ 已標記":"☆ 標記待複查")+'</button>'+
+ '<button class="btn ghost" onclick="toggleFavCurrent()">'+(session.favs[q.id]?"♥ 已收藏":"♡ 收藏本題")+'</button>'+
+ '<span style="flex:1"></span>'+
+ (st.cur<st.qs.length-1?'<button class="btn" onclick="moveExam(1)">下一題 →</button>':'')+
+ '<button class="btn gold" onclick="confirmSubmit()">交卷</button></div>'+
+ '<div class="palette">'+st.qs.map(function(_,i){return '<button class="'+(st.answers[i]>=0?"done":"")+(i===st.cur?" cur":"")+(st.flags[i]?" flag":"")+'" onclick="jumpExam('+i+')">'+(i+1)+'</button>'}).join("")+'</div></div>';
+}
+function answerExam(i){examState.answers[examState.cur]=i;renderExamQ()}
+function moveExam(d){examState.cur=Math.min(examState.qs.length-1,Math.max(0,examState.cur+d));renderExamQ()}
+function jumpExam(i){examState.cur=i;renderExamQ()}
+function toggleFlag(){examState.flags[examState.cur]=!examState.flags[examState.cur];renderExamQ()}
+function toggleFavCurrent(){var q=examState?examState.qs[examState.cur]:null;if(!q)return;if(session.favs[q.id])delete session.favs[q.id];else session.favs[q.id]=q;updateStats();renderExamQ()}
+function confirmSubmit(){
+ var un=examState.answers.filter(function(a){return a<0}).length;
+ showModal("確定交卷？",un?("還有 "+un+" 題未作答，未答題將以答錯計算。"):"全部題目皆已作答。",
+  '<button class="btn ghost" onclick="closeModal()">繼續作答</button> <button class="btn gold" onclick="closeModal();submitExam(false)">確定交卷</button>');
+}
+function submitExam(auto){
+ if(!examState)return;
+ clearInterval(examState.timer);
+ var st=examState,correct=0,bySub={};
+ st.qs.forEach(function(q,i){var ok=st.answers[i]===q.ans;if(ok)correct++;recordAnswer(q,ok);
+  var b=bySub[q.subject]||(bySub[q.subject]={a:0,c:0});b.a++;if(ok)b.c++});
+ var score=Math.round(correct/st.qs.length*100),used=Math.round((Date.now()-st.started)/1000);
+ var result={exam:st.exam,qs:st.qs,answers:st.answers,correct:correct,score:score,pass:st.pass,bySub:bySub,used:used,auto:auto,subjectLabel:st.subjectLabel};
+ session.history.unshift({name:st.exam.name,score:score,correct:correct,total:st.qs.length,time:new Date().toLocaleTimeString("zh-TW",{hour:"2-digit",minute:"2-digit"})});
+ examState=null;showView("result");renderResult(result);updateStats();
+}
+function analysisHTML(q,picked){
+ var ok=picked===q.ans;
+ return '<div class="analysis '+(ok?"ok":"no")+'"><h4>'+(ok?"答對了":"答錯了")+'｜正確答案：'+"ABCD"[q.ans]+"．"+esc(q.opts[q.ans])+(picked>=0&&!ok?"（你選了 "+"ABCD"[picked]+"）":picked<0?"（未作答）":"")+'</h4><dl>'+
+ '<div><dt>考點</dt><dd>'+esc(q.point)+'（'+q.subject+'・'+DIFF_NAME[q.diff]+'）</dd></div>'+
+ '<div><dt>解題思路</dt><dd>'+esc(q.think)+'</dd></div>'+
+ '<div><dt>選項辨析與解析</dt><dd>'+esc(q.analysis)+'</dd></div>'+
+ '<div><dt>記憶口訣</dt><dd>'+esc(q.tip)+'</dd></div></dl></div>';
+}
+function barRows(bySub){
+ return Object.keys(bySub).map(function(s){var b=bySub[s],p=Math.round(b.c/b.a*100);
+  return '<div class="barRow"><span>'+s+'</span><div class="bar"><i class="'+(p<60?"low":p<80?"mid":"")+'" style="width:'+p+'%"></i></div><b>'+p+'%（'+b.c+'/'+b.a+'）</b></div>'}).join("");
+}
+function radarSVG(bySub){
+ var keys=Object.keys(bySub);if(keys.length<3)return "";
+ var cx=130,cy=120,R=88,pts=[],grid="";
+ [0.33,0.66,1].forEach(function(f){grid+='<polygon points="'+keys.map(function(_,i){var a=-Math.PI/2+i*2*Math.PI/keys.length;return (cx+R*f*Math.cos(a))+","+(cy+R*f*Math.sin(a))}).join(" ")+'" fill="none" stroke="var(--line)"/>'});
+ keys.forEach(function(s,i){var a=-Math.PI/2+i*2*Math.PI/keys.length,p=bySub[s].c/bySub[s].a;
+  pts.push((cx+R*p*Math.cos(a))+","+(cy+R*p*Math.sin(a)))});
+ var labels=keys.map(function(s,i){var a=-Math.PI/2+i*2*Math.PI/keys.length;
+  return '<text x="'+(cx+(R+18)*Math.cos(a))+'" y="'+(cy+(R+18)*Math.sin(a)+4)+'" text-anchor="middle" font-size="11" fill="var(--muted)">'+s.slice(0,6)+'</text>'}).join("");
+ return '<svg width="260" height="240" viewBox="0 0 260 240" role="img" aria-label="各科正確率雷達圖">'+grid+'<polygon points="'+pts.join(" ")+'" fill="rgba(15,118,110,.25)" stroke="var(--teal)" stroke-width="2"/>'+labels+'</svg>';
+}
+function renderResult(r){
+ var passed=r.score>=r.pass;
+ var weak=Object.keys(r.bySub).filter(function(s){return r.bySub[s].c/r.bySub[s].a<0.6});
+ var wrongIdx=r.qs.map(function(q,i){return i}).filter(function(i){return r.answers[i]!==r.qs[i].ans});
+ $("resultArea").innerHTML=
+ '<div class="secT"><h2>'+r.exam.name+'｜成績與解題分析</h2>'+(r.auto?'<p>時間到，自動交卷</p>':"")+'</div>'+
+ '<div class="panel"><div class="row" style="gap:28px"><div><div class="scoreBig '+(passed?"pass":"fail")+'">'+r.score+'<span style="font-size:24px"> 分</span></div>'+
+ '<p style="font-weight:900;margin-top:8px" class="'+(passed?"pass":"fail")+'">'+(passed?"達到及格標準（"+r.pass+" 分）":"未達及格標準（"+r.pass+" 分），再接再厲")+'</p>'+
+ '<p style="color:var(--muted);font-size:14px">答對 '+r.correct+' / '+r.qs.length+' 題｜'+r.subjectLabel+'｜用時 '+fmtTime(r.used)+'</p></div>'+
+ '<div style="flex:1;min-width:260px"><h3 style="font-size:17px;margin-bottom:6px">各科正確率</h3>'+barRows(r.bySub)+'</div>'+
+ (radarSVG(r.bySub)?'<div>'+radarSVG(r.bySub)+'</div>':"")+'</div>'+
+ '<div class="note" style="margin-top:16px"><b>弱點建議：</b>'+(weak.length?("「"+weak.join("、")+"」正確率低於 60%，建議先到日常練習針對該科刷題，再回來重考。"):"各科皆達 60% 以上，可提高題數或挑戰難度維持手感。")+'</div>'+
+ '<div class="row" style="margin-top:16px">'+(wrongIdx.length?'<button class="btn gold" onclick="practiceWrongFromResult()">錯題重練（'+wrongIdx.length+' 題）</button>':"")+
+ '<button class="btn" onclick="retryExam(\''+r.exam.id+'\')">再考一次（換一批）</button>'+
+ '<button class="btn ghost" onclick="showView(\'analysis\')">看整體分析</button>'+
+ '<button class="btn ghost" onclick="showView(\''+r.exam.cat+'\')">回考試分類</button></div></div>'+
+ '<div class="secT"><h2 style="font-size:21px">逐題解析</h2><p>考點・思路・選項辨析・口訣</p></div>'+
+ r.qs.map(function(q,i){return '<div class="listItem"><p style="font-weight:700;line-height:1.65">'+(i+1)+". ["+q.subject+"] "+esc(q.q)+'</p>'+
+  '<div class="opts">'+q.opts.map(function(o,j){return '<div class="opt '+(j===q.ans?"right":j===r.answers[i]?"wrong":"")+'"><span class="L">'+"ABCD"[j]+'</span><span>'+esc(o)+'</span></div>'}).join("")+'</div>'+
+  analysisHTML(q,r.answers[i])+
+  '<div class="row" style="margin-top:10px"><button class="btn ghost small" onclick="toggleFavById(\''+q.id+'\',this)">'+(session.favs[q.id]?"♥ 已收藏":"♡ 收藏本題")+'</button></div></div>'}).join("");
+ window._lastResult=r;
+}
+function toggleFavById(id,btn){var q=BANK.find(function(x){return x.id===id});if(!q)return;
+ if(session.favs[id]){delete session.favs[id];btn.textContent="♡ 收藏本題"}else{session.favs[id]=q;btn.textContent="♥ 已收藏"}updateStats()}
+function practiceWrongFromResult(){var r=window._lastResult;var pool=r.qs.filter(function(q,i){return r.answers[i]!==q.ans});
+ startPracticeWith(pool.map(function(q){return BANK.find(function(x){return x.id===q.id})}),"錯題重練",true)}
+function retryExam(id){if(id.indexOf("stage-")===0){showView("grade");if(currentStage)renderStageDetail();return}var e=EXAMS.find(function(x){return x.id===id});showView(e.cat);openSetup(id)}
+/* ===== 日常練習 ===== */
+function fillSubjectSelects(){
+ var opts='<option value="all">全部分類（綜合）</option>'+Object.keys(SUBJECTS).map(function(s){return '<option value="'+s+'">'+s+'（'+BY_SUBJECT[s].length+' 題）</option>'}).join("");
+ $("pSubject").innerHTML=opts;$("sSubject").innerHTML=opts;
+ $("pBankInfo").textContent="題庫共 "+BANK.length+" 題、"+Object.keys(SUBJECTS).length+" 科；題數可自行輸入無上限，超過題庫將以複習輪次補足。按「換一批」重新隨機抽題。";
+}
+function startPractice(){
+ var sub=$("pSubject").value,diff=parseInt($("pDiff").value,10),n=Math.max(1,parseInt($("pCount").value,10)||10);
+ var pool=sub==="all"?BANK.slice():BY_SUBJECT[sub].slice();
+ if(diff)pool=pool.filter(function(q){return q.diff===diff});
+ if(!pool.length){showModal("此條件下沒有題目","請放寬難度或更換科目。");return}
+ startPracticeWith(draw(pool,n),(sub==="all"?"綜合練習":sub)+"・"+n+" 題",false,true);
+}
+function startDaily(){
+ var d=new Date(),seed=d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate();
+ var rng=seededRng(seed);
+ startPracticeWith(draw(BANK,10,rng),"每日一練（"+d.getFullYear()+"/"+(d.getMonth()+1)+"/"+d.getDate()+"，全站同題）",false,true,true);
+}
+function startPracticeWith(qs,title,fromWrong,alreadyDrawn,isDaily){
+ practiceState={qs:alreadyDrawn?qs:draw(qs,qs.length),cur:0,picked:-1,answered:false,correct:0,title:title,fromWrong:!!fromWrong,isDaily:!!isDaily};
+ showView("practice");renderPracticeQ();
+}
+function renderPracticeQ(){
+ var st=practiceState,area=$("practiceArea");
+ if(st.cur>=st.qs.length){
+  if(st.isDaily)session.dailyDone=true;
+  area.innerHTML='<div class="panel" style="text-align:center"><h3>'+st.title+'｜完成</h3>'+
+  '<div class="scoreBig '+(st.correct/st.qs.length>=0.6?"pass":"fail")+'" style="margin:14px 0">'+Math.round(st.correct/st.qs.length*100)+'<span style="font-size:22px"> 分</span></div>'+
+  '<p>答對 '+st.correct+' / '+st.qs.length+' 題'+(st.isDaily?"｜今日每日一練已完成，連續練習天數（本次開啟）1 天":"")+'</p>'+
+  '<div class="row" style="justify-content:center;margin-top:16px"><button class="btn gold" onclick="startPractice()">↻ 換一批再練</button>'+
+  '<button class="btn ghost" onclick="showView(\'wrong\')">看錯題本</button><button class="btn ghost" onclick="showView(\'analysis\')">解題分析</button></div></div>';
+  updateStats();return;
+ }
+ var q=st.qs[st.cur];
+ area.innerHTML='<div class="panel"><div class="qmeta"><span class="tag gold">'+st.title+'</span><span class="tag">第 '+(st.cur+1)+' / '+st.qs.length+' 題</span><span class="tag">'+q.subject+'</span><span class="tag">'+DIFF_NAME[q.diff]+'</span><span class="tag">已答對 '+st.correct+'</span></div>'+
+ '<div class="progress"><i style="width:'+(st.cur/st.qs.length*100)+'%"></i></div>'+
+ '<p class="qtext">'+esc(q.q)+'</p><div class="opts">'+q.opts.map(function(o,i){
+  var cls="opt";if(st.answered){if(i===q.ans)cls+=" right";else if(i===st.picked)cls+=" wrong"}else if(i===st.picked)cls+=" sel";
+  return '<button class="'+cls+'" onclick="pickPractice('+i+')" '+(st.answered?"disabled":"")+'><span class="L">'+"ABCD"[i]+'</span><span>'+esc(o)+'</span></button>'}).join("")+'</div>'+
+ (st.answered?analysisHTML(q,st.picked):"")+
+ '<div class="row" style="margin-top:16px"><button class="btn ghost" onclick="toggleFavPractice(this)">'+(session.favs[q.id]?"♥ 已收藏":"♡ 收藏本題")+'</button><span style="flex:1"></span>'+
+ (st.answered?'<button class="btn gold" onclick="nextPractice()">'+(st.cur===st.qs.length-1?"看結果":"下一題 →")+'</button>':'<span style="color:var(--muted);font-size:14px">點選選項立即看對錯與解析</span>')+'</div></div>';
+}
+function pickPractice(i){
+ var st=practiceState;if(st.answered)return;
+ st.picked=i;st.answered=true;var q=st.qs[st.cur],ok=i===q.ans;
+ if(ok)st.correct++;recordAnswer(q,ok);renderPracticeQ();
+}
+function nextPractice(){practiceState.cur++;practiceState.picked=-1;practiceState.answered=false;renderPracticeQ()}
+function toggleFavPractice(btn){var q=practiceState.qs[practiceState.cur];
+ if(session.favs[q.id]){delete session.favs[q.id];btn.textContent="♡ 收藏本題"}else{session.favs[q.id]=q;btn.textContent="♥ 已收藏"}updateStats()}
+/* ===== 錯題 / 收藏 ===== */
+function poolList(map,emptyText){
+ var items=Object.values(map);
+ if(!items.length)return '<div class="panel empty">'+emptyText+'</div>';
+ return items.map(function(q){var orig=BANK.find(function(x){return x.id===q.id})||q;
+  return '<details class="listItem"><summary>['+orig.subject+'] '+esc(orig.q)+'</summary>'+
+  '<div class="opts">'+orig.opts.map(function(o,i){return '<div class="opt '+(i===orig.ans?"right":"")+'"><span class="L">'+"ABCD"[i]+'</span><span>'+esc(o)+'</span></div>'}).join("")+'</div>'+
+  analysisHTML(orig,orig.ans)+'</details>'}).join("");
+}
+function renderWrongFav(){
+ $("wrongCount").textContent="共 "+Object.keys(session.wrongs).length+" 題";
+ $("favCount").textContent="共 "+Object.keys(session.favs).length+" 題";
+ $("wrongList").innerHTML=poolList(session.wrongs,"目前沒有錯題，先去日常練習或模擬考作答吧。");
+ $("favList").innerHTML=poolList(session.favs,"尚未收藏題目，作答時點「收藏本題」即可加入。");
+}
+function practicePool(kind){
+ var items=Object.values(kind==="wrong"?session.wrongs:session.favs).map(function(q){return BANK.find(function(x){return x.id===q.id})}).filter(Boolean);
+ if(!items.length){showModal(kind==="wrong"?"錯題本是空的":"尚未收藏題目","先作答累積題目後再來重練。");return}
+ startPracticeWith(items,kind==="wrong"?"錯題重練":"收藏題目練習",kind==="wrong");
+}
+function clearPool(kind){if(kind==="wrong")session.wrongs={};else session.favs={};renderWrongFav();updateStats()}
+/* ===== 整體分析 ===== */
+function renderAnalysis(){
+ var area=$("analysisArea"),subs=Object.keys(session.bySubject);
+ if(!session.answered){area.innerHTML='<div class="panel empty">尚無作答紀錄。先完成一次日常練習或模擬考，這裡會出現各科正確率、弱點建議與歷史成績。<div class="row" style="justify-content:center;margin-top:14px"><button class="btn gold" onclick="showView(\'practice\')">去日常練習</button><button class="btn" onclick="showView(\'national\')">去模擬考</button></div></div>';return}
+ var bySub={};subs.forEach(function(s){bySub[s]=session.bySubject[s]});
+ var weak=subs.filter(function(s){return bySub[s].c/bySub[s].a<0.6}).sort(function(a,b){return bySub[a].c/bySub[a].a-bySub[b].c/bySub[b].a});
+ var strong=subs.filter(function(s){return bySub[s].c/bySub[s].a>=0.8});
+ area.innerHTML='<div class="stats" style="margin-top:16px">'+stat(session.answered,"總答題數")+stat(acc()+"%","整體正確率")+
+  stat(Object.keys(session.wrongs).length,"錯題本題數")+stat(session.dailyDone?"已完成":"未完成","今日每日一練")+'</div>'+
+ '<div class="panel"><h3>各科正確率</h3><div class="radarWrap"><div style="flex:1;min-width:260px">'+barRows(bySub)+'</div>'+radarSVG(bySub)+'</div>'+
+ '<div class="note" style="margin-top:14px"><b>弱點科目建議：</b>'+(weak.length?weak.map(function(s){return "「"+s+"」正確率 "+Math.round(bySub[s].c/bySub[s].a*100)+"%"}).join("、")+"，建議優先針對弱科刷題並重練錯題。":"目前沒有低於 60% 的科目，表現穩定。")+
+ (strong.length?"<br><b>優勢科目：</b>"+strong.join("、")+"，可挑戰更高難度或更多題數。":"")+'</div>'+
+ '<div class="row" style="margin-top:14px"><button class="btn gold" onclick="practicePool(\'wrong\')">錯題重練</button>'+
+ (weak.length?'<button class="btn" onclick="practiceSubject(\''+weak[0]+'\')">加強最弱科：'+weak[0]+'</button>':"")+'</div></div>'+
+ (session.history.length?'<div class="panel"><h3>模擬考歷史（本次開啟）</h3><table><tr><th>時間</th><th>考試</th><th>成績</th><th>答對</th></tr>'+
+  session.history.map(function(h){return '<tr><td>'+h.time+'</td><td>'+h.name+'</td><td><b>'+h.score+' 分</b></td><td>'+h.correct+' / '+h.total+'</td></tr>'}).join("")+'</table></div>':"");
+}
+function practiceSubject(s){$("pSubject").value=s;$("pDiff").value="0";showView("practice");startPractice()}
+/* ===== 倒數與讀書計畫 ===== */
+function fillCountdownNames(){
+ $("cdName").innerHTML=EXAMS.map(function(e){return '<option>'+e.name+'</option>'}).join("")+
+  STAGES.map(function(s){return '<option>'+s.name+(s.examName?"（"+s.examName+"）":"")+'</option>'}).join("");
+ var d=new Date();d.setDate(d.getDate()+90);$("cdDate").value=d.toISOString().slice(0,10);
+}
+function addCountdown(){
+ var name=$("cdCustom").value.trim()||$("cdName").value,date=$("cdDate").value;
+ if(!date){showModal("請選擇考試日期","依官方公告日期設定，倒數才準確。");return}
+ session.countdowns.push({name:name,date:date,hours:Math.max(1,parseInt($("cdHours").value,10)||4),subjects:Math.max(1,parseInt($("cdSubjects").value,10)||5)});
+ renderCountdowns();renderHomeCountdown();
+}
+function planHTML(cd,days){
+ if(days<0)return '<p style="color:var(--red);font-weight:700">考試日期已過，請更新日期。</p>';
+ var phases=[["基礎打底",0.4,"讀課本與知識卡、整理筆記，每科建立架構"],["題庫刷題",0.35,"日常練習分科刷題，錯題本每週重練一次"],["模擬衝刺",0.2,"計時模擬考、檢討弱科、調整作答速度"],["考前調整",0.05,"複習錯題與口訣、調整作息、準備應考用品"]];
+ var rows=phases.map(function(p){var d=Math.max(1,Math.round(days*p[1]));
+  return '<tr><td><b>'+p[0]+'</b></td><td>約 '+d+' 天</td><td>'+p[2]+'</td></tr>'}).join("");
+ var perSubject=(cd.hours*7/cd.subjects).toFixed(1);
+ return '<table><tr><th>階段</th><th>天數</th><th>重點</th></tr>'+rows+'</table>'+
+ '<p style="margin-top:10px;font-size:14px;color:var(--muted)">每日 '+cd.hours+' 小時 × '+days+' 天＝共約 '+(cd.hours*days)+' 小時；每科每週約分配 '+perSubject+' 小時，弱科可再加權。建議節奏：平日分科練習、週末一場完整模擬考＋錯題檢討。</p>';
+}
+function renderCountdowns(){
+ var box=$("cdList");
+ if(!session.countdowns.length){box.innerHTML='<div class="panel empty">尚未設定倒數。選考試、填官方公告日期，加入後這裡會顯示剩餘天數與分階段讀書計畫。</div>';return}
+ box.innerHTML=session.countdowns.map(function(cd,i){
+  var days=Math.ceil((new Date(cd.date+"T00:00:00")-new Date(new Date().toDateString()))/86400000);
+  return '<div class="panel"><div class="row" style="justify-content:space-between"><div><h3>'+esc(cd.name)+'</h3><p style="color:var(--muted);font-size:14px">考試日期 '+cd.date+'｜每日 '+cd.hours+' 小時｜'+cd.subjects+' 科</p></div>'+
+  '<div style="text-align:center"><div class="scoreBig '+(days<=30?"fail":"pass")+'" style="font-size:44px">'+days+'</div><span style="font-size:13px;color:var(--muted);font-weight:700">天後考試</span></div></div>'+
+  planHTML(cd,days)+'<div class="row" style="margin-top:12px"><button class="btn ghost small" onclick="removeCountdown('+i+')">刪除此倒數</button></div></div>'}).join("");
+}
+function removeCountdown(i){session.countdowns.splice(i,1);renderCountdowns();renderHomeCountdown()}
+function renderHomeCountdown(){
+ var box=$("homeCountdown");
+ if(!session.countdowns.length){box.innerHTML='<h3>考試倒數</h3><p style="color:var(--muted);font-size:14px">設定你的考試日期，自動產生分階段讀書計畫。</p><div class="row" style="margin-top:12px"><button class="btn gold" onclick="showView(\'countdown\')">設定考試日期</button></div>';return}
+ var cd=session.countdowns[0],days=Math.ceil((new Date(cd.date+"T00:00:00")-new Date(new Date().toDateString()))/86400000);
+ box.innerHTML='<div class="row" style="justify-content:space-between"><div><h3>'+esc(cd.name)+' 倒數</h3><p style="color:var(--muted);font-size:14px">考試日期 '+cd.date+'</p></div><div class="scoreBig pass" style="font-size:40px">'+days+'<span style="font-size:18px"> 天</span></div></div><div class="row" style="margin-top:10px"><button class="btn ghost small" onclick="showView(\'countdown\')">看讀書計畫</button></div>';
+}
+/* ===== 搜尋 ===== */
+function doSearch(){
+ var key=$("sKey").value.trim(),sub=$("sSubject").value,diff=parseInt($("sDiff").value,10);
+ var pool=BANK.filter(function(q){
+  if(sub!=="all"&&q.subject!==sub)return false;
+  if(diff&&q.diff!==diff)return false;
+  if(key&&!(q.q+q.point+q.analysis+q.subject).includes(key))return false;
+  return true});
+ session.searchPool=pool;
+ $("searchResult").innerHTML='<p style="margin:16px 0 4px;color:var(--muted);font-weight:700">找到 '+pool.length+' 題'+(pool.length>60?"（顯示前 60 題）":"")+'</p>'+
+ (pool.length?pool.slice(0,60).map(function(q){
+  return '<details class="listItem"><summary>['+q.subject+'・'+DIFF_NAME[q.diff]+'] '+esc(q.q)+'</summary>'+
+  '<div class="opts">'+q.opts.map(function(o,i){return '<div class="opt '+(i===q.ans?"right":"")+'"><span class="L">'+"ABCD"[i]+'</span><span>'+esc(o)+'</span></div>'}).join("")+'</div>'+
+  analysisHTML(q,q.ans)+'<div class="row" style="margin-top:10px"><button class="btn ghost small" onclick="toggleFavById(\''+q.id+'\',this)">'+(session.favs[q.id]?"♥ 已收藏":"♡ 收藏本題")+'</button></div></details>'}).join("")
+  :'<div class="panel empty">找不到符合的題目，換個關鍵字或放寬篩選試試。</div>');
+}
+function practiceSearch(){
+ if(!session.searchPool.length)doSearch();
+ if(!session.searchPool.length){showModal("沒有可練習的題目","先調整搜尋條件。");return}
+ startPracticeWith(session.searchPool.slice(),"搜尋結果練習（"+session.searchPool.length+" 題）",false);
+}
+/* ===== 年級學習 ===== */
+function renderStages(){
+ $("stageGrid").innerHTML=STAGES.map(function(s){
+  var subs=s.subjects||Object.values(s.deptSubjects).flat().filter(function(v,i,a){return a.indexOf(v)===i});
+  var n=subs.reduce(function(t,x){return t+(BY_SUBJECT[x]?BY_SUBJECT[x].length:0)},0);
+  return '<button class="card" onclick="openStage(\''+s.id+'\')"><div class="mono blue">'+s.mono+'</div><h3>'+s.name+'</h3><p>'+s.desc+'</p><div class="tags"><span class="tag gold">'+s.levels.length+' 個層級</span><span class="tag">題庫 '+n+' 題</span><span class="tag">知識卡＋練習＋模擬</span></div></button>'}).join("");
+}
+function stageSubjects(s){
+ if(s.deptSubjects&&stageLevel&&s.deptSubjects[stageLevel])return s.deptSubjects[stageLevel];
+ if(s.deptSubjects)return s.deptSubjects[s.levels[0]];
+ return s.subjects;
+}
+function openStage(id){
+ currentStage=STAGES.find(function(s){return s.id===id});stageLevel=currentStage.levels[0];
+ renderStageDetail();$("stageDetail").scrollIntoView({behavior:"smooth"});
+}
+function setStageLevel(lv){stageLevel=lv;renderStageDetail()}
+function levelDiff(){
+ /* 依層級調整難度：低年級基礎為主，高年級含挑戰 */
+ if(!stageLevel)return 0;
+ if(/小班|中班|1年級|2年級|基礎/.test(stageLevel))return 1;
+ if(/大班|3年級|4年級|7年級|進階/.test(stageLevel))return 2;
+ return 0;
+}
+function renderStageDetail(){
+ var s=currentStage;if(!s)return;
+ var subs=stageSubjects(s);
+ $("stageDetail").innerHTML='<div class="panel"><h3>'+s.name+'｜'+stageLevel+'</h3><p style="color:var(--muted);font-size:14px">'+s.desc+(s.game?" 遊戲化練習：答對有即時鼓勵解析，題數可自訂。":"")+'</p>'+
+ '<div class="chips" style="margin:14px 0">'+s.levels.map(function(lv){return '<button class="chip'+(lv===stageLevel?" on":"")+'" onclick="setStageLevel(\''+lv+'\')">'+lv+'</button>'}).join("")+'</div>'+
+ '<div class="row" style="align-items:flex-end"><label class="field">練習題數（自訂無上限）<input id="stageCount" type="number" min="1" value="10" style="width:130px"></label>'+
+ '<button class="btn gold" onclick="stageExam()">'+(s.examName||(s.name+"綜合模擬考"))+'（計時）</button>'+
+ '<button class="btn ghost" onclick="stagePracticeAll()">↻ 綜合刷題換一批</button>'+
+ '<button class="btn ghost" onclick="showView(\'wrong\')">錯題本（可依科目篩選搜尋）</button></div></div>'+
+ '<div class="grid">'+subs.map(function(sn){var S=SUBJECTS[sn];
+  return '<div class="card"><div class="mono '+(s.id==="med"?"teal":"blue")+'">'+sn.slice(0,1)+'</div><h3>'+sn+'</h3><p>'+S.desc+'</p>'+
+  '<div class="tags"><span class="tag gold">'+BY_SUBJECT[sn].length+' 題</span><span class="tag">'+S.concepts.length+' 張知識卡</span></div>'+
+  '<div class="row" style="margin-top:14px"><button class="btn small" onclick="showKnowledge(\''+sn+'\')">知識學習</button>'+
+  '<button class="btn gold small" onclick="stagePractice(\''+sn+'\')">練習考試</button></div></div>'}).join("")+'</div>'+
+ '<div id="knowledgeArea"></div>';
+}
+function stagePool(sn){
+ var pool=BY_SUBJECT[sn].slice(),d=levelDiff();
+ if(d===1){var f=pool.filter(function(q){return q.diff===1});if(f.length>=4)pool=f}
+ if(d===2){var f2=pool.filter(function(q){return q.diff<=2});if(f2.length>=6)pool=f2}
+ return pool;
+}
+function stageCountVal(){return Math.max(1,parseInt(($("stageCount")||{}).value,10)||10)}
+function stagePractice(sn){startPracticeWith(draw(stagePool(sn),stageCountVal()),currentStage.name+"・"+stageLevel+"・"+sn,false,true)}
+function stagePracticeAll(){
+ var pool=stageSubjects(currentStage).reduce(function(a,sn){return a.concat(stagePool(sn))},[]);
+ startPracticeWith(draw(pool,stageCountVal()),currentStage.name+"・"+stageLevel+" 綜合刷題",false,true);
+}
+function stageExam(){
+ var s=currentStage,n=Math.max(10,stageCountVal());
+ var e={id:"stage-"+s.id,cat:"grade",name:(s.examName||s.name+"綜合模擬考"),subjects:stageSubjects(s)};
+ currentSetup={exam:e,count:n,diff:0};
+ var pool=e.subjects.reduce(function(a,sn){return a.concat(stagePool(sn))},[]);
+ examState={exam:e,qs:draw(pool,n),answers:new Array(n).fill(-1),flags:{},cur:0,pass:60,timed:true,remain:n*90,started:Date.now(),timer:null,subjectLabel:s.name+"・"+stageLevel};
+ showView("exam");renderExamQ();
+ examState.timer=setInterval(function(){examState.remain--;var t=$("examTimer");if(t){t.textContent=fmtTime(examState.remain);t.classList.toggle("warn",examState.remain<60)}if(examState.remain<=0)submitExam(true)},1000);
+}
+function showKnowledge(sn){
+ knowledgeSubject=sn;var S=SUBJECTS[sn];
+ $("knowledgeArea").innerHTML='<div class="secT"><h2 style="font-size:21px">'+sn+'｜知識重點整理</h2><p>'+S.desc+'</p></div>'+
+ '<div class="grid">'+S.concepts.map(function(c){return '<div class="card"><h3 style="font-size:17px">'+esc(c[0])+'</h3><p>'+esc(c[1])+'</p><div class="tags"><span class="tag gold">口訣：'+esc(c[2])+'</span></div></div>'}).join("")+'</div>'+
+ '<div class="row" style="margin-top:16px"><button class="btn gold" onclick="stagePractice(\''+sn+'\')">讀完來練習（'+stageCountVal()+' 題）</button>'+
+ '<button class="btn ghost" onclick="practiceSubject(\''+sn+'\')">到日常練習刷題</button></div>';
+ $("knowledgeArea").scrollIntoView({behavior:"smooth"});
+}
+/* ===== Modal ===== */
+function showModal(title,body,actions){
+ $("modalBox").innerHTML='<h3 style="font-size:20px;margin-bottom:8px">'+title+'</h3><p style="color:var(--muted)">'+body+'</p><div class="row" style="margin-top:18px;justify-content:flex-end">'+(actions||'<button class="btn gold" onclick="closeModal()">知道了</button>')+'</div>';
+ $("modal").classList.add("on");
+}
+function closeModal(){$("modal").classList.remove("on")}
+$("modal").addEventListener("click",function(e){if(e.target===this)closeModal()});
+/* ===== 初始化 ===== */
+renderExamGrids();fillSubjectSelects();fillCountdownNames();renderStages();renderHomeCountdown();updateStats();doSearch();
+</script>
+</body>
+</html>
