@@ -521,6 +521,31 @@ footer{border-top:1px solid color-mix(in srgb,var(--line) 80%,transparent)}
   .mod{padding:22px}
 }
 
+/* Phonics 自然發音專區 */
+.ph-alpha-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:10px;margin:12px 0}
+.ph-alpha{border:1px solid color-mix(in srgb,var(--line) 90%,transparent);background:var(--panel);border-radius:16px;padding:12px;text-align:center;
+  box-shadow:0 1px 2px rgba(23,26,46,.03),0 8px 22px -14px rgba(35,42,96,.18)}
+.ph-alpha .ph-letter{font-family:"Baloo 2";font-weight:800;font-size:2rem;line-height:1.1;color:var(--brand)}
+.ph-alpha .ph-sound{font-weight:800;font-size:.92rem}
+.ph-alpha .ph-ex{color:var(--muted);font-weight:700;font-size:.9rem;margin:2px 0 8px}
+.ph-alpha .ph-btns{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}
+.ph-rule{border:1px solid color-mix(in srgb,var(--line) 90%,transparent);background:var(--panel);border-radius:16px;padding:16px;margin-bottom:12px;
+  box-shadow:0 1px 2px rgba(23,26,46,.03),0 8px 22px -14px rgba(35,42,96,.18)}
+.ph-rule h4{margin:0 0 4px;font-size:1.12rem}
+.ph-rule>p{color:var(--muted);margin:0 0 12px}
+.ph-items{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}
+.ph-item{background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:12px}
+.ph-item .ph-pat{font-family:"Baloo 2";font-weight:800;font-size:1.35rem;color:var(--coral)}
+.ph-item .ph-ipa{font-weight:800;margin-left:8px}
+.ph-item .ph-note{color:var(--muted);font-weight:700;font-size:.88rem;display:block;margin:2px 0 8px}
+.ph-ex-btn{border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:5px 13px;font-weight:800;margin:0 6px 6px 0;min-height:38px}
+.ph-ex-btn small{color:var(--muted);font-weight:700}
+.ph-chunks{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:14px 0}
+.ph-chunk{font-family:"Baloo 2";font-weight:800;font-size:1.6rem;background:var(--chip);border:1px solid color-mix(in srgb,var(--brand) 20%,transparent);
+  border-radius:14px;padding:8px 18px}
+.ph-word-big{font-family:"Baloo 2";font-weight:800;font-size:clamp(2.2rem,7vw,3.2rem);text-align:center;line-height:1.15}
+@media (max-width:640px){.ph-alpha-grid{grid-template-columns:repeat(auto-fill,minmax(104px,1fr))}.ph-items{grid-template-columns:1fr}}
+
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}html{scroll-behavior:auto}}
 </style>
 </head>
@@ -1007,6 +1032,14 @@ footer{border-top:1px solid color-mix(in srgb,var(--line) 80%,transparent)}
       <button data-goto="bridge">字首字根拆解</button>
       <button data-goto="exam">英文證照考試</button>
     </div></div>
+
+  <div class="card" id="phonicsCard" style="margin-bottom:16px">
+    <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between">
+      <h3>自然發音 Phonics：26 個字母＋拼讀規則</h3>
+      <span class="chip">0 基礎先從這裡開始</span></div>
+    <p style="color:var(--muted);margin:6px 0 0">先分清楚兩件事：<b>字母名稱</b>是唸字母表時的名字（A 唸 /eɪ/），<b>字母音</b>是它在單字裡的聲音（apple 開頭的 /æ/）。學會字母音＋下面六組規則，看到沒學過的單字也能自己拼出來，旅遊、工作的常用字大多拼得出來。每張卡、每個例字點了都有聲音。</p>
+    <div id="phonicsBox"><p style="color:var(--muted);margin:12px 0 0">載入自然發音教材中…</p></div>
+  </div>
 
   <div class="card" style="margin-bottom:16px">
     <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between">
@@ -1703,9 +1736,33 @@ function nativeSpeak(text,code,voice,rate,seq){
     try{speechSynthesis.resume();speechSynthesis.speak(u);}catch(e){finish(false);}
   });
 }
+/* 字母／音標卡要唸的文字：音標符號（ɪ、ʊ…）和不發音字母（ъ、ь、ğ…）直接丟給 TTS 會沒聲音，
+   一律改唸含該音的例字或音節，確保每張卡點了都有聲。 */
+const ALPHA_SPEAK={
+ ko:{"ㅏ":"아","ㅓ":"어","ㅗ":"오","ㅜ":"우","ㅡ":"으","ㅣ":"이","ㄱ":"가","ㄴ":"나","ㄷ":"다","ㄹ":"라","ㅁ":"마","ㅂ":"바","ㅅ":"사","ㅇ":"응","ㅈ":"자","ㅎ":"하"},
+ es:{"ñ":"niño","ll":"llave","j":"jamón","h":"hola","r":"pero","rr":"perro","v":"vino"},
+ fr:{"é":"été","è":"mère","u":"tu","ou":"vous","oi":"moi","an/en":"enfant","on":"bon","in":"vin","ch":"chat","j":"je","r":"rouge"},
+ de:{"ä":"Mädchen","ö":"schön","ü":"Tür","ß":"Straße","sch":"Schule","ch":"ich","ei":"Ei","ie":"die","eu":"neu","w":"Wasser","v":"Vater","z":"Zeit"},
+ id:{"c":"cari","ng":"senang","ny":"nyanyi","sy":"syarat","kh":"khusus","r":"baru","j":"jalan"},
+ vi:{"ă":"ăn","â":"ân","ê":"êm","ô":"ô","ơ":"ơ","ư":"ư","đ":"đi","ph":"phở","th":"thơ","tr":"trà","nh":"nhà"},
+ it:{"gn":"gnocchi","gli":"figlio","sc":"scena","ch":"che","ci":"ciao","gi":"già","h":"hola"},
+ pt:{"ã":"pão","õ":"põe","ç":"praça","lh":"filho","nh":"ninho","ch":"chave","rr":"carro","j":"já","x":"xícara"},
+ ru:{"ъ":"объект","ь":"день","ы":"мы","щ":"щука","ж":"журнал","х":"хорошо","ц":"улица","ч":"час","ш":"школа","ю":"юг","я":"я"},
+ nl:{"ij":"ijs","ui":"huis","eu":"deur","oe":"boek","g":"goed","ch":"acht","sch":"school","aa":"maan","ee":"been","oo":"boom","uu":"muur"},
+ sv:{"å":"år","ä":"ära","ö":"öl","sj":"sju","tj":"tjugo","kj":"kjol","gn":"gnaga","hj":"hjärta","lj":"ljus","dj":"djur"},
+ tr:{"ç":"çay","ğ":"ağ","ı":"ışık","İ":"iyi","ö":"öğle","ş":"şeker","ü":"üzüm","c":"can","j":"jeton"}
+};
+function alphaSpeak(lang,letter){
+  const key=String(letter==null?"":letter).trim();
+  const map=ALPHA_SPEAK[lang];
+  if(map&&map[key])return map[key];
+  return key.split("/")[0].trim()||key;
+}
+const IPA_EXAMPLE={"iː":"sheep","ɪ":"ship","e":"bed","æ":"cat","ɑː":"car","ɒ":"hot","ɔː":"door","ʊ":"book","uː":"food","ʌ":"cup","ɜː":"bird","ə":"about","θ":"think","ð":"this","ʃ":"she","ʒ":"vision","tʃ":"chair","dʒ":"job","ŋ":"sing"};
 async function speak(text,lang,rate){
-  text=String(text==null?"":text).trim();
+  text=String(text==null?"":text).trim().replace(/^~+\s*/,"");
   if(!text)return;
+  if(IPA_EXAMPLE[text])text=IPA_EXAMPLE[text]; /* 只唸音標符號 TTS 會靜默，改唸例字 */
   lang=lang||"en";
   const code=LANGCODE[lang]||(String(lang).indexOf("-")>0?lang:"en-US");
   const seq=++speakSeq;
@@ -4456,8 +4513,249 @@ function renderEnQuiz(){
     $("#enQuizNext").onclick=()=>{enQuizState.idx++;renderEnQuiz();};
   });
 }
+/* ============ 自然發音 PHONICS：26 字母＋拼讀規則＋練習 ============ */
+/* [字母, 名稱音, 字母音說明, 例字, 例字中文] */
+const PH_ALPHA=[
+ ["A","/eɪ/","/æ/ 短短的ㄚ","apple","蘋果"],["B","/biː/","/b/ ㄅ","bus","巴士"],
+ ["C","/siː/","/k/ ㄎ（多數）","coffee","咖啡"],["D","/diː/","/d/ ㄉ","door","門"],
+ ["E","/iː/","/e/ ㄝ","egg","蛋"],["F","/ef/","/f/ 上齒咬下唇","flight","航班"],
+ ["G","/dʒiː/","/g/ ㄍ","gate","登機門"],["H","/eɪtʃ/","/h/ ㄏ","hotel","飯店"],
+ ["I","/aɪ/","/ɪ/ 短短的ㄧ","ticket","票（中間的 i）"],["J","/dʒeɪ/","/dʒ/ ㄐ濁音","job","工作"],
+ ["K","/keɪ/","/k/ ㄎ","key","鑰匙"],["L","/el/","/l/ 舌尖頂上顎","left","左邊"],
+ ["M","/em/","/m/ ㄇ","map","地圖"],["N","/en/","/n/ ㄋ","name","名字"],
+ ["O","/əʊ/","/ɒ/ 短短的ㄛ","hot","熱的"],["P","/piː/","/p/ ㄆ","passport","護照"],
+ ["Q","/kjuː/","/kw/ qu 一起唸","question","問題"],["R","/ɑːr/","/r/ 捲舌ㄖ","right","右邊"],
+ ["S","/es/","/s/ ㄙ","station","車站"],["T","/tiː/","/t/ ㄊ","taxi","計程車"],
+ ["U","/juː/","/ʌ/ 短短的ㄚ","cup","杯子"],["V","/viː/","/v/ 上齒咬下唇振動","visa","簽證"],
+ ["W","/ˈdʌbljuː/","/w/ ㄨ","water","水"],["X","/eks/","/ks/ 克斯","box","盒子"],
+ ["Y","/waɪ/","/j/ ㄧ（字首）","yes","是的"],["Z","/ziː/","/z/ ㄙ濁音","zoo","動物園"]];
+/* [組名, 說明, [[拼法, 音, 提示, [[例字,中文],...]],...]] */
+const PH_RULES=[
+ ["1 · 短母音 Short Vowels","母音被子音「關住」時唸短音，是拼讀的第一步：先唸子音，再接短母音，再接尾子音。c-a-t → cat。",
+  [["a","/æ/","短ㄚ，嘴巴張大",[["cat","貓"],["map","地圖"],["bag","包包"]]],
+   ["e","/e/","ㄝ，短而快",[["bed","床"],["egg","蛋"],["ten","十"]]],
+   ["i","/ɪ/","短ㄧ，不要拉長",[["sit","坐"],["fish","魚"],["ticket","票"]]],
+   ["o","/ɒ/","短ㄛ",[["hot","熱的"],["box","盒子"],["shop","商店"]]],
+   ["u","/ʌ/","短ㄚ，從喉嚨出來",[["cup","杯子"],["bus","巴士"],["lunch","午餐"]]]]],
+ ["2 · 長母音 Long Vowels","長母音就是唸「字母名稱」：a 唸 /eɪ/、e 唸 /iː/、i 唸 /aɪ/、o 唸 /əʊ/、u 唸 /juː/。看到母音組合或字尾 e，多半是長母音。",
+  [["a","/eɪ/","像字母 A 的名字",[["cake","蛋糕"],["rain","雨"],["day","天"]]],
+   ["e","/iː/","像字母 E 的名字",[["see","看見"],["tea","茶"],["me","我"]]],
+   ["i","/aɪ/","像字母 I 的名字",[["bike","腳踏車"],["time","時間"],["five","五"]]],
+   ["o","/əʊ/","像字母 O 的名字",[["home","家"],["boat","船"],["go","去"]]],
+   ["u","/juː/","像字母 U 的名字",[["cute","可愛的"],["music","音樂"],["use","使用"]]]]],
+ ["3 · 子音組合 Consonant Digraphs","兩個子音合起來只唸一個新聲音，不要分開唸。這組在旅遊字裡到處都是：ship、chair、phone、where。",
+  [["sh","/ʃ/","像「噓」的音",[["ship","船"],["fish","魚"],["shop","商店"]]],
+   ["ch","/tʃ/","像「七」短促版",[["chair","椅子"],["lunch","午餐"],["check","檢查／入住"]]],
+   ["th","/θ/","舌尖輕咬，清音",[["think","想"],["bath","洗澡"],["three","三"]]],
+   ["th","/ð/","舌尖輕咬，濁音振動",[["this","這個"],["mother","媽媽"],["the","這／那"]]],
+   ["ph","/f/","唸 f 就好",[["phone","電話"],["photo","照片"],["pharmacy","藥局"]]],
+   ["wh","/w/","多半唸 w",[["what","什麼"],["where","哪裡"],["when","何時"]]],
+   ["ck","/k/","字尾的 k",[["back","回來／背"],["ticket","票"],["black","黑色的"]]],
+   ["ng","/ŋ/","鼻音，舌根頂住",[["sing","唱歌"],["long","長的"],["morning","早上"]]],
+   ["qu","/kw/","q 後面永遠跟 u",[["question","問題"],["quick","快的"],["quiet","安靜的"]]]]],
+ ["4 · 母音組合 Vowel Teams","兩個母音在一起，通常唸第一個母音的長音（When two vowels go walking, the first one does the talking）。",
+  [["ee / ea","/iː/","長ㄧ",[["see","看見"],["tea","茶"],["eat","吃"]]],
+   ["ai / ay","/eɪ/","長 a",[["rain","雨"],["train","火車"],["day","天"]]],
+   ["oa / ow","/əʊ/","長 o",[["boat","船"],["road","路"],["window","窗戶"]]],
+   ["ou / ow","/aʊ/","像「ㄠ」",[["house","房子"],["out","外面"],["cow","牛"]]],
+   ["oi / oy","/ɔɪ/","像「ㄛㄧ」",[["coin","硬幣"],["oil","油"],["boy","男孩"]]],
+   ["oo","/ʊ/","短ㄨ，嘴放鬆",[["book","書"],["good","好的"],["food","食物（長）"]]],
+   ["au / aw","/ɔː/","像「ㄛ」拉長",[["August","八月"],["law","法律"],["saw","看見了"]]]]],
+ ["5 · Magic E（神奇的 e）","字尾不發音的 e 會讓前面的母音變長音：cap（帽子）加 e 變 cape（披風）。點兩邊對照聽，差別很明顯。",
+  [["a_e","/eɪ/","cap → cape",[["cap","帽子"],["cape","披風"],["cake","蛋糕"]]],
+   ["i_e","/aɪ/","kit → kite",[["kit","工具組"],["kite","風箏"],["bike","腳踏車"]]],
+   ["o_e","/əʊ/","hop → hope",[["hop","跳"],["hope","希望"],["home","家"]]],
+   ["u_e","/juː/","cut → cute",[["cut","切"],["cute","可愛的"],["use","使用"]]]]],
+ ["6 · R 控制母音 R-Controlled Vowels","母音後面跟 r，母音就被 r「控制」變成新聲音，不要照短母音唸。car、bird、door 都是這組。",
+  [["ar","/ɑːr/","像「ㄚ」加捲舌",[["car","車"],["park","公園"],["card","卡片"]]],
+   ["er","/ɜːr/","像「ㄜ」加捲舌",[["her","她的"],["teacher","老師"],["water","水"]]],
+   ["ir","/ɜːr/","跟 er 同音",[["bird","鳥"],["girl","女孩"],["first","第一"]]],
+   ["or","/ɔːr/","像「ㄛ」加捲舌",[["door","門"],["morning","早上"],["work","工作（例外唸 ɜː）"]]],
+   ["ur","/ɜːr/","跟 er 同音",[["nurse","護士"],["turn","轉彎"],["Thursday","星期四"]]]]],
+ ["7 · 常見結尾與不發音字母","進階一點的小規則，工作與旅遊文件常出現：station、city、knee。",
+  [["-tion","/ʃən/","唸「申」",[["station","車站"],["information","資訊"],["reservation","訂位"]]],
+   ["c + e/i/y","/s/","c 變軟唸 s",[["city","城市"],["center","中心"],["rice","飯"]]],
+   ["g + e/i/y","/dʒ/","g 變軟唸 ㄐ濁音",[["gym","健身房"],["orange","橘子"],["giant","巨大的"]]],
+   ["kn / wr","不發音","k、w 不唸",[["knee","膝蓋"],["know","知道"],["write","寫"]]],
+   ["-le","/l/","字尾 le 唸 ㄌ",[["table","桌子"],["apple","蘋果"],["people","人們"]]]]]];
+/* 拼讀練習字池 [單字, 中文, 拼讀拆解, 規則標籤] */
+const PH_WORDS=[
+ ["ship","船",["sh","i","p"],"sh"],["fish","魚",["f","i","sh"],"sh"],["chair","椅子",["ch","air"],"ch"],
+ ["lunch","午餐",["l","u","n","ch"],"ch"],["think","想",["th","i","nk"],"th"],["phone","電話",["ph","o","ne"],"ph"],
+ ["where","哪裡",["wh","ere"],"wh"],["back","回來／背",["b","a","ck"],"ck"],["sing","唱歌",["s","i","ng"],"ng"],
+ ["rain","雨",["r","ai","n"],"ai"],["train","火車",["tr","ai","n"],"ai"],["day","天",["d","ay"],"ay"],
+ ["boat","船",["b","oa","t"],"oa"],["window","窗戶",["w","i","n","d","ow"],"ow"],["house","房子",["h","ou","se"],"ou"],
+ ["cow","牛",["c","ow"],"ow"],["coin","硬幣",["c","oi","n"],"oi"],["boy","男孩",["b","oy"],"oy"],
+ ["book","書",["b","oo","k"],"oo"],["food","食物",["f","oo","d"],"oo"],["cake","蛋糕",["c","a","ke"],"magic e"],
+ ["bike","腳踏車",["b","i","ke"],"magic e"],["home","家",["h","o","me"],"magic e"],["cute","可愛的",["c","u","te"],"magic e"],
+ ["car","車",["c","ar"],"ar"],["park","公園",["p","ar","k"],"ar"],["bird","鳥",["b","ir","d"],"ir"],
+ ["girl","女孩",["g","ir","l"],"ir"],["door","門",["d","oor"],"or"],["nurse","護士",["n","ur","se"],"ur"],
+ ["teacher","老師",["t","ea","ch","er"],"er"],["ticket","票",["t","i","ck","e","t"],"ck"],
+ ["station","車站",["st","a","tion"],"-tion"],["hotel","飯店",["h","o","t","e","l"],"短母音"],
+ ["passport","護照",["p","a","ss","p","or","t"],"or"],["water","水",["w","a","t","er"],"er"],
+ ["money","錢",["m","o","n","ey"],"ey"],["airport","機場",["air","p","or","t"],"or"],
+ ["breakfast","早餐",["br","ea","k","f","a","st"],"ea"],["happy","開心的",["h","a","pp","y"],"短母音"],
+ ["market","市場",["m","ar","k","e","t"],"ar"],["office","辦公室",["o","ff","i","ce"],"短母音"],
+ ["meeting","會議",["m","ee","t","i","ng"],"ee"],["family","家人",["f","a","m","i","l","y"],"短母音"],
+ ["cat","貓",["c","a","t"],"短母音"],["bed","床",["b","e","d"],"短母音"],["bus","巴士",["b","u","s"],"短母音"],
+ ["map","地圖",["m","a","p"],"短母音"],["shop","商店",["sh","o","p"],"sh"],["key","鑰匙",["k","ey"],"ey"]];
+let phMode="blend", phCur=null, phQuiz=null;
+function phPickWord(exclude){
+  let w=PH_WORDS[Math.floor(Math.random()*PH_WORDS.length)];
+  let guard=0;
+  while(exclude&&w[0]===exclude&&guard++<20)w=PH_WORDS[Math.floor(Math.random()*PH_WORDS.length)];
+  return w;
+}
+function renderPhonics(){
+  const box=$("#phonicsBox");if(!box)return;
+  box.innerHTML=`
+   <h4 style="margin:16px 0 4px">26 個字母：名稱音＋字母音（點例字聽發音）</h4>
+   <p style="color:var(--muted);margin:0">「名稱」唸字母表的名字，「例字」聽字母音在單字裡的聲音。先把 26 個字母音唸熟，再看下面規則。</p>
+   <div class="ph-alpha-grid">${PH_ALPHA.map((a,i)=>`
+     <div class="ph-alpha"><div class="ph-letter">${a[0]}${a[0].toLowerCase()}</div>
+       <div class="ph-sound">名稱 ${esc(a[1])}</div>
+       <div class="ph-sound" style="color:var(--coral)">字母音 ${esc(a[2])}</div>
+       <div class="ph-ex">${esc(a[3])} · ${esc(a[4])}</div>
+       <div class="ph-btns"><button class="iconbtn" data-ph-name="${i}">🔊 名稱</button>
+       <button class="iconbtn" data-ph-ex="${i}">🔊 例字</button></div></div>`).join("")}
+   </div>
+   <p style="margin:0 0 6px"><button class="btn" id="phAlphaAll">▶ 依序唸 26 個字母名稱</button>
+   <button class="btn" id="phAlphaSoundAll">▶ 依序唸 26 個例字</button></p>
+   <h4 style="margin:20px 0 4px">自然發音規則（點例字聽發音）</h4>
+   <p style="color:var(--muted);margin:0 0 12px">六組核心規則加一組常見結尾，照順序學：短母音 → 長母音 → 子音組合 → 母音組合 → Magic E → R 控制母音。</p>
+   ${PH_RULES.map(g=>`<div class="ph-rule"><h4>${esc(g[0])}</h4><p>${esc(g[1])}</p>
+     <div class="ph-items">${g[2].map(it=>`<div class="ph-item">
+       <span class="ph-pat">${esc(it[0])}</span><span class="ph-ipa">${esc(it[1])}</span>
+       <span class="ph-note">${esc(it[2])}</span>
+       ${it[3].map(e=>`<button class="ph-ex-btn" data-ph-say="${esc(e[0])}">🔊 ${esc(e[0])} <small>${esc(e[1])}</small></button>`).join("")}
+     </div>`).join("")}</div></div>`).join("")}
+   <h4 style="margin:20px 0 4px">拼讀練習</h4>
+   <p style="color:var(--muted);margin:0 0 10px">看字拼讀：照拆解一塊一塊唸再合起來；聽音選字：聽發音選出正確單字；測驗 10 題混合考，答錯自動進不熟複習。</p>
+   <div class="seg" id="phModeSeg" style="margin-bottom:14px">
+     <button data-ph-mode="blend" class="on">看字拼讀</button>
+     <button data-ph-mode="listen">聽音選字</button>
+     <button data-ph-mode="quiz">測驗 10 題</button></div>
+   <div id="phPractice"></div>`;
+  box.querySelectorAll("[data-ph-name]").forEach(b=>b.onclick=()=>{
+    const a=PH_ALPHA[+b.dataset.phName];speak(a[0],"en",0.8);markLearned("ph-alpha:"+a[0]);});
+  box.querySelectorAll("[data-ph-ex]").forEach(b=>b.onclick=()=>{
+    const a=PH_ALPHA[+b.dataset.phEx];speak(a[3],"en",0.85);markLearned("ph-alpha:"+a[0]);});
+  box.querySelectorAll("[data-ph-say]").forEach(b=>b.onclick=()=>speak(b.dataset.phSay,"en",0.85));
+  $("#phAlphaAll").onclick=async()=>{for(const a of PH_ALPHA)await speak(a[0],"en",0.85);};
+  $("#phAlphaSoundAll").onclick=async()=>{for(const a of PH_ALPHA)await speak(a[3],"en",0.9);};
+  box.querySelectorAll("[data-ph-mode]").forEach(b=>b.onclick=()=>{
+    phMode=b.dataset.phMode;
+    box.querySelectorAll("[data-ph-mode]").forEach(x=>x.classList.toggle("on",x===b));
+    if(phMode==="quiz")startPhQuiz();else renderPhPractice();
+  });
+  renderPhPractice();
+}
+function renderPhPractice(){
+  const box=$("#phPractice");if(!box)return;
+  if(phMode==="blend"){
+    phCur=phPickWord(phCur&&phCur[0]);
+    const w=phCur;
+    box.innerHTML=`<div class="card" style="background:var(--panel2)">
+      <div style="text-align:center"><span class="chip">規則：${esc(w[3])}</span></div>
+      <div class="ph-word-big">${esc(w[0])}</div>
+      <div class="ph-chunks">${w[2].map(c=>`<span class="ph-chunk">${esc(c)}</span>`).join("")}</div>
+      <p style="text-align:center;color:var(--muted);font-weight:700;margin:0">先照拆解自己唸唸看，再按慢速對答案。</p>
+      <p style="text-align:center;margin:10px 0"><span class="blur" style="font-weight:800;font-size:1.1rem">${esc(w[1])}</span></p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center">
+        <button class="btn" id="phSlow">🐢 慢速拼讀</button>
+        <button class="btn primary" id="phNormal">▶ 正常速</button>
+        <button class="btn" id="phMark">標記不熟</button>
+        <button class="btn coral" id="phNext">下一個字 →</button></div></div>`;
+    $("#phSlow").onclick=()=>speak(w[0],"en",0.55);
+    $("#phNormal").onclick=()=>{speak(w[0],"en",0.92);markLearned("ph-word:"+w[0]);};
+    $("#phMark").onclick=()=>{addReview("ph-word:"+w[0],{kind:"英文自然發音",title:w[0],sub:w[1]+"（規則："+w[3]+"）",lang:"en",say:w[0]});toast("已加入不熟複習（英文）");};
+    $("#phNext").onclick=renderPhPractice;
+    bindBlur(box);
+  }else if(phMode==="listen"){
+    phCur=phPickWord(phCur&&phCur[0]);
+    const w=phCur;
+    const opts=shuffle([w,...shuffle(PH_WORDS.filter(x=>x[0]!==w[0])).slice(0,3)]);
+    box.innerHTML=`<div class="card" style="background:var(--panel2)">
+      <p style="text-align:center;font-weight:800;margin:0 0 10px">聽發音，選出你聽到的單字</p>
+      <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:12px">
+        <button class="btn primary big-play" id="phListenPlay">🔊 播放</button>
+        <button class="btn" id="phListenSlow">🐢 慢速</button></div>
+      <div>${opts.map(o=>`<button class="opt" data-ph-opt="${esc(o[0])}">${esc(o[0])}</button>`).join("")}</div>
+      <div id="phListenWhy"></div></div>`;
+    $("#phListenPlay").onclick=()=>speak(w[0],"en",0.9);
+    $("#phListenSlow").onclick=()=>speak(w[0],"en",0.6);
+    box.querySelectorAll("[data-ph-opt]").forEach(b=>b.onclick=()=>{
+      const ok=b.dataset.phOpt===w[0];
+      box.querySelectorAll("[data-ph-opt]").forEach(x=>{x.disabled=true;
+        if(x.dataset.phOpt===w[0])x.classList.add("right");else if(x===b)x.classList.add("wrong");});
+      if(ok)markLearned("ph-word:"+w[0]);
+      else addReview("ph-word:"+w[0],{kind:"英文自然發音",title:w[0],sub:w[1]+"（規則："+w[3]+"）",lang:"en",say:w[0]});
+      $("#phListenWhy").innerHTML=`<div class="explain"><b>${ok?"答對了！":"正確答案是 "+esc(w[0])}</b> · ${esc(w[1])} · 拼讀拆解 ${w[2].map(esc).join(" + ")}（規則：${esc(w[3])}）</div>
+        <button class="btn coral" id="phListenNext" style="margin-top:12px">下一題 →</button>`;
+      $("#phListenNext").onclick=renderPhPractice;
+    });
+    speak(w[0],"en",0.9);
+  }
+}
+function startPhQuiz(){
+  const qs=[];
+  for(let i=0;i<10;i++){
+    const type=i%3;
+    if(type===0){ /* 聽音選字 */
+      const w=phPickWord();
+      qs.push({type,q:"聽發音，選出你聽到的單字",say:w[0],a:w[0],word:w,
+        opts:shuffle([w[0],...shuffle(PH_WORDS.filter(x=>x[0]!==w[0])).slice(0,3).map(x=>x[0])])});
+    }else if(type===1){ /* 規則選例字 */
+      const w=phPickWord();
+      const others=shuffle(PH_WORDS.filter(x=>x[3]!==w[3]&&x[0]!==w[0])).slice(0,3);
+      qs.push({type,q:"哪個單字用了「"+w[3]+"」的拼讀規則？",say:null,a:w[0],word:w,
+        opts:shuffle([w[0],...others.map(x=>x[0])])});
+    }else{ /* 字母音選例字 */
+      const a=PH_ALPHA[Math.floor(Math.random()*26)];
+      const others=shuffle(PH_ALPHA.filter(x=>x[0]!==a[0])).slice(0,3);
+      qs.push({type,q:"字母 "+a[0]+" 的字母音 "+a[2]+"，是哪個例字的聲音？",say:a[3],a:a[3],word:[a[3],a[4],[],"字母 "+a[0]],
+        opts:shuffle([a[3],...others.map(x=>x[3])])});
+    }
+  }
+  phQuiz={qs,idx:0,score:0};
+  renderPhQuiz();
+}
+function renderPhQuiz(){
+  const box=$("#phPractice");if(!box||!phQuiz)return;
+  if(phQuiz.idx>=phQuiz.qs.length){
+    box.innerHTML=`<div class="card" style="background:var(--panel2)"><div class="empty">
+      <div class="num" style="font-size:3rem;color:var(--brand)">${phQuiz.score} / 10</div>
+      <p>${phQuiz.score>=8?"拼讀很穩，可以開始背旅遊常用句了！":phQuiz.score>=5?"不錯，答錯的已進不熟複習，複習完再測一次。":"先回上面把字母音和規則唸熟，答錯的已進不熟複習。"}</p>
+      <button class="btn primary" id="phQuizAgain">再測 10 題</button>
+      <button class="btn" id="phQuizReview">去複習英文</button></div></div>`;
+    $("#phQuizAgain").onclick=startPhQuiz;
+    $("#phQuizReview").onclick=()=>{reviewLangVal="en";goto("review");renderReview();};
+    return;
+  }
+  const q=phQuiz.qs[phQuiz.idx];
+  box.innerHTML=`<div class="card" style="background:var(--panel2)">
+    <div style="display:flex;justify-content:space-between;color:var(--muted);font-weight:800">
+      <span>自然發音測驗 第 ${phQuiz.idx+1} / 10 題</span><span>得分 ${phQuiz.score}</span></div>
+    <div class="progress" style="margin:10px 0"><i style="width:${phQuiz.idx*10}%"></i></div>
+    <h3 style="font-size:1.25rem">${esc(q.q)}</h3>
+    ${q.say?`<button class="iconbtn" id="phQuizSay" style="margin:8px 0">🔊 聽發音</button>`:""}
+    <div>${q.opts.map(o=>`<button class="opt" data-ph-qopt="${esc(o)}">${esc(o)}</button>`).join("")}</div>
+    <div id="phQuizWhy"></div></div>`;
+  const sayBtn=$("#phQuizSay");
+  if(sayBtn){sayBtn.onclick=()=>speak(q.say,"en",0.9);if(q.type===0)speak(q.say,"en",0.9);}
+  box.querySelectorAll("[data-ph-qopt]").forEach(b=>b.onclick=()=>{
+    const ok=b.dataset.phQopt===q.a;
+    if(ok)phQuiz.score++;
+    else addReview("ph-word:"+q.word[0],{kind:"英文自然發音",title:q.word[0],sub:q.word[1]+"（規則："+q.word[3]+"）",lang:"en",say:q.word[0]});
+    box.querySelectorAll("[data-ph-qopt]").forEach(x=>{x.disabled=true;
+      if(x.dataset.phQopt===q.a)x.classList.add("right");else if(x===b)x.classList.add("wrong");});
+    $("#phQuizWhy").innerHTML=`<div class="explain"><b>${ok?"答對了！":"正確答案是 "+esc(q.a)}</b> · ${esc(q.word[0])} ${esc(q.word[1])}</div>
+      <button class="btn primary" id="phQuizNext" style="margin-top:12px">${phQuiz.idx===9?"看結果":"下一題"}</button>`;
+    $("#phQuizNext").onclick=()=>{phQuiz.idx++;renderPhQuiz();};
+  });
+}
 $("#enQuizStart").onclick=startEnQuiz;
-deferInit(()=>{renderEnDaily();renderEnWords();renderEnLessons();});
+deferInit(()=>{renderPhonics();renderEnDaily();renderEnWords();renderEnLessons();});
 </script>
 <script>
 "use strict";
@@ -4636,7 +4934,7 @@ function renderMulti(){
      <p style="color:var(--muted);margin:6px 0 12px">${L.intro}</p>
      <h4 style="margin:0 0 4px">字母與發音（點了就唸）</h4>
      <div class="kana-grid" style="grid-template-columns:repeat(auto-fill,minmax(86px,1fr))">
-       ${L.alpha.map(a=>`<button class="kana" data-alpha="${esc(a[0])}"><b style="font-size:1.3rem">${esc(a[0])}</b><small>${esc(a[1])} · ${esc(a[2])}</small></button>`).join("")}
+       ${L.alpha.map(a=>`<button class="kana" data-alpha="${esc(alphaSpeak(multiVal,a[0]))}" aria-label="聽 ${esc(a[0])} 的發音"><b style="font-size:1.3rem">${esc(a[0])}</b><small>🔊 ${esc(a[1])} · ${esc(a[2])}</small></button>`).join("")}
      </div>
      <p style="margin:10px 0 0"><b>文法小提示：</b>${L.tip}</p>
    </div>
@@ -6705,11 +7003,14 @@ const PRON_GUIDE={
   pairs:[["kar","kâr","雪／利潤"],["hala","hâlâ","姑姑／還"],["yaz","yaz","夏天／寫！"]]}
 };
 let pronSentence=null;
+/* 回傳 [顯示, 說明, 實際朗讀文字]：英文音標卡唸例字（ɪ→ship、ʊ→book），
+   其他語言字母卡唸 alphaSpeak 的例字／音節，避免唸符號本身沒聲音。 */
 function pronAlphabet(lang){
-  if(lang==="ja")return KANA_ROWS.flat().filter(Boolean).map(c=>[c[0],c[2]]);
-  if(lang==="en")return [["iː","sheep"],["ɪ","ship"],["e","bed"],["æ","cat"],["ɑː","car"],["ɒ","hot"],["ɔː","door"],["ʊ","book"],["uː","food"],["ʌ","cup"],["ɜː","bird"],["ə","about"],["θ","think"],["ð","this"],["ʃ","she"],["tʃ","chair"],["dʒ","job"],["ŋ","sing"],["r","right"],["l","light"],["v","very"],["w","wary"]];
+  if(lang==="ja")return KANA_ROWS.flat().filter(Boolean).map(c=>[c[0],c[2],c[0]]);
+  if(lang==="en")return [["iː","sheep"],["ɪ","ship"],["e","bed"],["æ","cat"],["ɑː","car"],["ɒ","hot"],["ɔː","door"],["ʊ","book"],["uː","food"],["ʌ","cup"],["ɜː","bird"],["ə","about"],["θ","think"],["ð","this"],["ʃ","she"],["tʃ","chair"],["dʒ","job"],["ŋ","sing"],["r","right"],["l","light"],["v","very"],["w","wary"]]
+    .map(a=>[a[0],a[1],a[1]]);
   const L=MULTI[lang];
-  return L?L.alpha.map(a=>[a[0],a[1]]):[];
+  return L?L.alpha.map(a=>[a[0],a[1],alphaSpeak(lang,a[0])]):[];
 }
 function renderPron(){
   const box=$("#pronBox");if(!box)return;
@@ -6732,10 +7033,11 @@ function renderPron(){
         <span style="color:var(--muted);font-weight:700">${esc(p[2])}</span></div>`).join("")}
     </div>
     <div>
-      <h4 style="margin:0 0 8px">字母／音標（點了聽）</h4>
+      <h4 style="margin:0 0 8px">字母／音標（點卡片唸例字）</h4>
       <div class="kana-grid" style="grid-template-columns:repeat(auto-fill,minmax(72px,1fr))">
-        ${pronAlphabet(lang).map(a=>`<button class="kana" data-pron-alpha="${esc(a[0])}"><b>${esc(a[0])}</b><small>${esc(a[1])}</small></button>`).join("")}
+        ${pronAlphabet(lang).map(a=>`<button class="kana" data-pron-alpha="${esc(a[2])}" aria-label="聽 ${esc(a[2])} 的發音"><b>${esc(a[0])}</b><small>🔊 ${esc(a[1])}</small></button>`).join("")}
       </div>
+      ${lang==="en"?`<p style="margin:12px 0 0"><button class="btn primary" id="pronToPhonics">去英文教室學 26 字母＋自然發音規則 →</button></p>`:""}
       <h4 style="margin:16px 0 8px">單字示範（慢速／正常速）</h4>
       ${demo.map((v,i)=>`<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:8px">
         <b style="min-width:110px">${esc(v.w)}</b><span style="color:var(--muted)">${esc(v.zh)}</span>
@@ -6757,7 +7059,9 @@ function renderPron(){
    </div>`;
   box.querySelectorAll("[data-pron-pair]").forEach(b=>b.onclick=()=>{
     const[i,j]=b.dataset.pronPair.split(":");speak(g.pairs[+i][+j],lang,0.8);});
-  box.querySelectorAll("[data-pron-alpha]").forEach(b=>b.onclick=()=>speak(b.dataset.pronAlpha,lang,0.75));
+  box.querySelectorAll("[data-pron-alpha]").forEach(b=>b.onclick=()=>speak(b.dataset.pronAlpha,lang,0.8));
+  const toPh=$("#pronToPhonics");
+  if(toPh)toPh.onclick=()=>{goto("en");setTimeout(()=>{const c=$("#phonicsCard");if(c)c.scrollIntoView({behavior:"smooth",block:"start"});},80);};
   box.querySelectorAll("[data-pron-demo]").forEach(b=>b.onclick=()=>{
     const[i,rate]=b.dataset.pronDemo.split(":");speak(demo[+i].w,lang,+rate);});
   $("#pronRefresh").onclick=renderPron;
