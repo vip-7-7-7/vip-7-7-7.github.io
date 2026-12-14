@@ -120,6 +120,16 @@ header{position:sticky;top:0;z-index:50;
 .kana small{color:var(--muted);font-weight:700}
 .kana:hover{border-color:var(--brand);background:var(--chip)}
 .kana.empty{visibility:hidden}
+/* 音標／字母卡雙可點區：上方符號唸音素、下方單字唸單字，分開點 */
+.kana-split{padding:0;overflow:hidden}
+.kana-split:hover{background:var(--panel)}
+.kana-sym,.kana-word{display:block;width:100%;border:0;background:none;cursor:pointer;font:inherit;text-align:center}
+.kana-sym{padding:10px 4px 6px}
+.kana-sym b{font-size:1.55rem;display:block;line-height:1.25}
+.kana-sym .kana-hint{font-size:.72rem;color:var(--muted);font-weight:800}
+.kana-word{padding:7px 4px 9px;border-top:1px dashed var(--line);color:var(--muted);font-weight:800;font-size:.92rem}
+.kana-sym:hover,.kana-word:hover{background:var(--chip)}
+.kana-sym:active,.kana-word:active{background:color-mix(in srgb,var(--brand) 14%,transparent)}
 .lesson-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 .vocab-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:10px}
 .vocab{border:1px solid var(--line);background:var(--panel);border-radius:14px;padding:12px;text-align:left}
@@ -523,8 +533,11 @@ footer{border-top:1px solid color-mix(in srgb,var(--line) 80%,transparent)}
 
 /* Phonics 自然發音專區 */
 .ph-alpha-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:10px;margin:12px 0}
-.ph-alpha{border:1px solid color-mix(in srgb,var(--line) 90%,transparent);background:var(--panel);border-radius:16px;padding:12px;text-align:center;
+.ph-alpha{border:1px solid color-mix(in srgb,var(--line) 90%,transparent);background:var(--panel);border-radius:16px;padding:12px;text-align:center;cursor:pointer;
   box-shadow:0 1px 2px rgba(23,26,46,.03),0 8px 22px -14px rgba(35,42,96,.18)}
+.ph-alpha:hover,.ph-item:hover{border-color:color-mix(in srgb,var(--brand) 55%,transparent)}
+.ph-alpha:focus-visible,.ph-item:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+.ph-alpha:active,.ph-item:active{transform:scale(.985)}
 .ph-alpha .ph-letter{font-family:"Baloo 2";font-weight:800;font-size:2rem;line-height:1.1;color:var(--brand)}
 .ph-alpha .ph-sound{font-weight:800;font-size:.92rem}
 .ph-alpha .ph-ex{color:var(--muted);font-weight:700;font-size:.9rem;margin:2px 0 8px}
@@ -534,7 +547,15 @@ footer{border-top:1px solid color-mix(in srgb,var(--line) 80%,transparent)}
 .ph-rule h4{margin:0 0 4px;font-size:1.12rem}
 .ph-rule>p{color:var(--muted);margin:0 0 12px}
 .ph-items{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}
-.ph-item{background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:12px}
+.ph-item{background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:12px;cursor:pointer;position:relative}
+.ph-item .ph-spk{position:absolute;top:10px;right:12px;font-size:1rem;opacity:.75}
+.ph-title-btn{display:inline-flex;align-items:baseline;gap:8px;border:0;background:none;cursor:pointer;font:inherit;padding:2px 6px 2px 0;border-radius:8px;text-align:left}
+.ph-title-btn:hover{background:var(--chip)}
+.ph-title-btn .ph-spk2{font-size:.95rem}
+.ph-alpha .ph-sound{cursor:pointer;border-radius:8px;padding:1px 2px}
+.ph-alpha .ph-sound:hover{background:var(--chip)}
+.ph-alpha .ph-ex{cursor:pointer;border-radius:8px;padding:1px 2px}
+.ph-alpha .ph-ex:hover{background:var(--chip)}
 .ph-item .ph-pat{font-family:"Baloo 2";font-weight:800;font-size:1.35rem;color:var(--coral)}
 .ph-item .ph-ipa{font-weight:800;margin-left:8px}
 .ph-item .ph-note{color:var(--muted);font-weight:700;font-size:.88rem;display:block;margin:2px 0 8px}
@@ -1745,7 +1766,7 @@ const ALPHA_SPEAK={
  de:{"ä":"Mädchen","ö":"schön","ü":"Tür","ß":"Straße","sch":"Schule","ch":"ich","ei":"Ei","ie":"die","eu":"neu","w":"Wasser","v":"Vater","z":"Zeit"},
  id:{"c":"cari","ng":"senang","ny":"nyanyi","sy":"syarat","kh":"khusus","r":"baru","j":"jalan"},
  vi:{"ă":"ăn","â":"ân","ê":"êm","ô":"ô","ơ":"ơ","ư":"ư","đ":"đi","ph":"phở","th":"thơ","tr":"trà","nh":"nhà"},
- it:{"gn":"gnocchi","gli":"figlio","sc":"scena","ch":"che","ci":"ciao","gi":"già","h":"hola"},
+ it:{"gn":"gnocchi","gli":"figlio","sc":"scena","ch":"che","ci":"ciao","gi":"già","h":"hotel"},
  pt:{"ã":"pão","õ":"põe","ç":"praça","lh":"filho","nh":"ninho","ch":"chave","rr":"carro","j":"já","x":"xícara"},
  ru:{"ъ":"объект","ь":"день","ы":"мы","щ":"щука","ж":"журнал","х":"хорошо","ц":"улица","ч":"час","ш":"школа","ю":"юг","я":"я"},
  nl:{"ij":"ijs","ui":"huis","eu":"deur","oe":"boek","g":"goed","ch":"acht","sch":"school","aa":"maan","ee":"been","oo":"boom","uu":"muur"},
@@ -1757,6 +1778,41 @@ function alphaSpeak(lang,letter){
   const map=ALPHA_SPEAK[lang];
   if(map&&map[key])return map[key];
   return key.split("/")[0].trim()||key;
+}
+/* 點「音標符號本身」要唸的音素近似音節：TTS 唸不出 IPA 符號，
+   改唸可發音的拼寫音節（ɪ→ih、θ→thih 清音節、ð→thuh 濁音節、ŋ→ing…），
+   與下方例字分開：音標唸音素、單字唸單字。 */
+const IPA_SOUND={
+ "iː":"ee","ɪ":"ih","e":"eh","æ":"a","ɑː":"ah","ɒ":"o","ɔː":"aw","ʊ":"oo","uː":"ooo",
+ "ʌ":"uh","ɜː":"er","ə":"uh","eɪ":"ay","aɪ":"eye","ɔɪ":"oy","aʊ":"ow","əʊ":"oh","juː":"yoo",
+ "θ":"thih","ð":"thuh","ʃ":"sh","ʒ":"zhuh","tʃ":"ch","dʒ":"juh","ŋ":"ing",
+ "p":"puh","b":"buh","t":"tuh","d":"duh","k":"kuh","g":"guh","f":"fuh","v":"vuh",
+ "s":"ss","z":"zuh","h":"huh","m":"muh","n":"nuh","l":"luh","r":"ruh","w":"wuh","j":"yuh",
+ "kw":"kwuh","ks":"ks","ɑːr":"ar","ɜːr":"er","ɔːr":"or","ʃən":"shun"
+};
+function ipaSound(ipa){
+  const key=String(ipa==null?"":ipa).replace(/\//g,"").trim();
+  return IPA_SOUND[key]||"";
+}
+/* 其他語言字母卡：點字母本身唸的音節（與例字分開）；沒列的字母本身可唸或用例字備援。 */
+const ALPHA_SOUND={
+ es:{"ñ":"ña","ll":"lla","j":"ja","r":"ra","rr":"rra","v":"va"},
+ fr:{"ou":"ou","oi":"oi","an/en":"an","on":"on","in":"in","ch":"cha","j":"ja","r":"ra"},
+ de:{"ß":"ess","sch":"scha","ch":"ich","w":"wa","v":"fa","z":"za"},
+ id:{"c":"ca","ng":"ang","ny":"nya","sy":"sya","kh":"kha","r":"ra","j":"ja"},
+ vi:{"đ":"đa","ph":"pha","th":"tha","tr":"tra","nh":"nha"},
+ it:{"gn":"gna","gli":"glia","sc":"sca","ch":"ca","ci":"cia","gi":"gia"},
+ pt:{"ç":"ça","lh":"lha","nh":"nha","ch":"cha","rr":"rra","j":"ja","x":"xa"},
+ ru:{"щ":"ща","ж":"жа","х":"ха","ц":"ца","ч":"ча","ш":"ша"},
+ nl:{"g":"ga","ch":"ach","sch":"scha"},
+ sv:{"sj":"sja","tj":"tja","kj":"kja","gn":"gna","hj":"ja","lj":"ja","dj":"ja"},
+ tr:{"ç":"ça","ş":"şa","c":"ca","j":"ja"}
+};
+function alphaSound(lang,letter){
+  const key=String(letter==null?"":letter).trim();
+  const map=ALPHA_SOUND[lang];
+  if(map&&map[key])return map[key];
+  return alphaSpeak(lang,letter);
 }
 const IPA_EXAMPLE={"iː":"sheep","ɪ":"ship","e":"bed","æ":"cat","ɑː":"car","ɒ":"hot","ɔː":"door","ʊ":"book","uː":"food","ʌ":"cup","ɜː":"bird","ə":"about","θ":"think","ð":"this","ʃ":"she","ʒ":"vision","tʃ":"chair","dʒ":"job","ŋ":"sing"};
 async function speak(text,lang,rate){
@@ -4606,26 +4662,41 @@ function phPickWord(exclude){
   while(exclude&&w[0]===exclude&&guard++<20)w=PH_WORDS[Math.floor(Math.random()*PH_WORDS.length)];
   return w;
 }
+/* 規則卡的代表例字。Magic E 的第一個例字是短音對照字（cap），
+   要唸第二個（cape）才是該規則的音。 */
+function phRepWord(it){
+  const ex=it[3]||[];
+  if(/_e$/.test(it[0])&&ex[1])return ex[1][0];
+  return ex[0]?ex[0][0]:"";
+}
+/* 點規則卡標題（sh /ʃ/）唸的音素近似音節；不發音字母（kn/wr）改唸代表例字示範。 */
+function phPhoneme(it){return ipaSound(it[1])||phRepWord(it);}
+/* 字母卡「字母音 /æ/ …」裡的音素近似音節。 */
+function phAlphaSound(a){
+  const m=String(a[2]).match(/\/([^/]+)\//);
+  return (m&&ipaSound(m[1]))||a[3];
+}
 function renderPhonics(){
   const box=$("#phonicsBox");if(!box)return;
   box.innerHTML=`
-   <h4 style="margin:16px 0 4px">26 個字母：名稱音＋字母音（點例字聽發音）</h4>
-   <p style="color:var(--muted);margin:0">「名稱」唸字母表的名字，「例字」聽字母音在單字裡的聲音。先把 26 個字母音唸熟，再看下面規則。</p>
+   <h4 style="margin:16px 0 4px">26 個字母：名稱音＋字母音（音標、例字分開點 🔊）</h4>
+   <p style="color:var(--muted);margin:0">點「名稱 /eɪ/」聽字母名、點「字母音 /æ/」聽音素本身、點例字聽單字，三個分開。先把 26 個字母音唸熟，再看下面規則。</p>
    <div class="ph-alpha-grid">${PH_ALPHA.map((a,i)=>`
-     <div class="ph-alpha"><div class="ph-letter">${a[0]}${a[0].toLowerCase()}</div>
-       <div class="ph-sound">名稱 ${esc(a[1])}</div>
-       <div class="ph-sound" style="color:var(--coral)">字母音 ${esc(a[2])}</div>
-       <div class="ph-ex">${esc(a[3])} · ${esc(a[4])}</div>
+     <div class="ph-alpha" data-ph-card-ex="${i}"><div class="ph-letter" data-ph-name="${i}" role="button" tabindex="0" aria-label="唸字母 ${a[0]} 的名稱" title="點了唸字母名稱">${a[0]}${a[0].toLowerCase()} 🔊</div>
+       <div class="ph-sound" data-ph-name="${i}" role="button" tabindex="0" aria-label="唸 ${a[0]} 的名稱音 ${esc(a[1])}" title="點音標聽名稱音">🔊 名稱 ${esc(a[1])}</div>
+       <div class="ph-sound" style="color:var(--coral)" data-ph-sound="${i}" role="button" tabindex="0" aria-label="唸 ${a[0]} 的字母音素" title="點音標聽音素">🔊 字母音 ${esc(a[2])}</div>
+       <div class="ph-ex" data-ph-ex="${i}" role="button" tabindex="0" aria-label="唸例字 ${esc(a[3])}" title="點例字聽單字">🔊 ${esc(a[3])} · ${esc(a[4])}</div>
        <div class="ph-btns"><button class="iconbtn" data-ph-name="${i}">🔊 名稱</button>
        <button class="iconbtn" data-ph-ex="${i}">🔊 例字</button></div></div>`).join("")}
    </div>
    <p style="margin:0 0 6px"><button class="btn" id="phAlphaAll">▶ 依序唸 26 個字母名稱</button>
    <button class="btn" id="phAlphaSoundAll">▶ 依序唸 26 個例字</button></p>
-   <h4 style="margin:20px 0 4px">自然發音規則（點例字聽發音）</h4>
-   <p style="color:var(--muted);margin:0 0 12px">六組核心規則加一組常見結尾，照順序學：短母音 → 長母音 → 子音組合 → 母音組合 → Magic E → R 控制母音。</p>
+   <h4 style="margin:20px 0 4px">自然發音規則（點標題聽音素、點例字聽單字 🔊）</h4>
+   <p style="color:var(--muted);margin:0 0 12px">六組核心規則加一組常見結尾，照順序學：短母音 → 長母音 → 子音組合 → 母音組合 → Magic E → R 控制母音。點標題 sh /ʃ/ 聽音素本身，點下方 ship 聽單字，兩個分開。</p>
    ${PH_RULES.map(g=>`<div class="ph-rule"><h4>${esc(g[0])}</h4><p>${esc(g[1])}</p>
-     <div class="ph-items">${g[2].map(it=>`<div class="ph-item">
-       <span class="ph-pat">${esc(it[0])}</span><span class="ph-ipa">${esc(it[1])}</span>
+     <div class="ph-items">${g[2].map(it=>`<div class="ph-item" data-ph-card-say="${esc(phPhoneme(it))}">
+       <button class="ph-title-btn" data-ph-phoneme="${esc(phPhoneme(it))}" aria-label="聽 ${esc(it[0])} ${esc(it[1])} 的音素發音" title="點標題聽音素">
+       <span class="ph-pat">${esc(it[0])}</span><span class="ph-ipa">${esc(it[1])}</span><span class="ph-spk2" aria-hidden="true">🔊</span></button>
        <span class="ph-note">${esc(it[2])}</span>
        ${it[3].map(e=>`<button class="ph-ex-btn" data-ph-say="${esc(e[0])}">🔊 ${esc(e[0])} <small>${esc(e[1])}</small></button>`).join("")}
      </div>`).join("")}</div></div>`).join("")}
@@ -4636,11 +4707,32 @@ function renderPhonics(){
      <button data-ph-mode="listen">聽音選字</button>
      <button data-ph-mode="quiz">測驗 10 題</button></div>
    <div id="phPractice"></div>`;
-  box.querySelectorAll("[data-ph-name]").forEach(b=>b.onclick=()=>{
-    const a=PH_ALPHA[+b.dataset.phName];speak(a[0],"en",0.8);markLearned("ph-alpha:"+a[0]);});
-  box.querySelectorAll("[data-ph-ex]").forEach(b=>b.onclick=()=>{
-    const a=PH_ALPHA[+b.dataset.phEx];speak(a[3],"en",0.85);markLearned("ph-alpha:"+a[0]);});
-  box.querySelectorAll("[data-ph-say]").forEach(b=>b.onclick=()=>speak(b.dataset.phSay,"en",0.85));
+  /* 字母卡三區分開：名稱音標唸字母名、字母音標唸音素、例字唸單字（按鈕保留）。 */
+  const phZone=(sel,fn)=>box.querySelectorAll(sel).forEach(el=>{
+    el.onclick=e=>{e.stopPropagation();fn(el);};
+    el.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();e.stopPropagation();fn(el);}};
+  });
+  phZone("[data-ph-name]",el=>{
+    const a=PH_ALPHA[+el.dataset.phName];speak(a[0],"en",0.8);markLearned("ph-alpha:"+a[0]);});
+  phZone("[data-ph-sound]",el=>{
+    const a=PH_ALPHA[+el.dataset.phSound];speak(phAlphaSound(a),"en",0.7);markLearned("ph-alpha:"+a[0]);});
+  phZone("[data-ph-ex]",el=>{
+    const a=PH_ALPHA[+el.dataset.phEx];speak(a[3],"en",0.85);markLearned("ph-alpha:"+a[0]);});
+  /* 規則卡兩區分開：標題唸音素近似音節、例字按鈕唸單字；
+     卡面空白處點了也唸音素。無裝置語音時 speak() 自動改走線上備援。 */
+  box.querySelectorAll("[data-ph-say]").forEach(b=>b.onclick=e=>{e.stopPropagation();speak(b.dataset.phSay,"en",0.85);});
+  box.querySelectorAll("[data-ph-phoneme]").forEach(b=>b.onclick=e=>{
+    e.stopPropagation();speak(b.dataset.phPhoneme,"en",0.7);});
+  box.querySelectorAll("[data-ph-card-say]").forEach(card=>{
+    card.onclick=e=>{if(e.target.closest("button"))return;
+      if(card.dataset.phCardSay)speak(card.dataset.phCardSay,"en",0.7);};
+  });
+  /* 字母卡空白處點了唸例字；三個標示區各自唸，不重複觸發。 */
+  box.querySelectorAll("[data-ph-card-ex]").forEach(card=>{
+    const a=PH_ALPHA[+card.dataset.phCardEx];
+    card.onclick=e=>{if(e.target.closest("button,[data-ph-name],[data-ph-sound],[data-ph-ex]"))return;
+      speak(a[3],"en",0.85);markLearned("ph-alpha:"+a[0]);};
+  });
   $("#phAlphaAll").onclick=async()=>{for(const a of PH_ALPHA)await speak(a[0],"en",0.85);};
   $("#phAlphaSoundAll").onclick=async()=>{for(const a of PH_ALPHA)await speak(a[3],"en",0.9);};
   box.querySelectorAll("[data-ph-mode]").forEach(b=>b.onclick=()=>{
@@ -4932,9 +5024,12 @@ function renderMulti(){
    <div class="card" style="margin-bottom:16px">
      <h3>${L.name} · ${esc(L.hello)}</h3>
      <p style="color:var(--muted);margin:6px 0 12px">${L.intro}</p>
-     <h4 style="margin:0 0 4px">字母與發音（點了就唸）</h4>
+     <h4 style="margin:0 0 4px">字母與發音（點字母聽音素、點下方聽例字）</h4>
      <div class="kana-grid" style="grid-template-columns:repeat(auto-fill,minmax(86px,1fr))">
-       ${L.alpha.map(a=>`<button class="kana" data-alpha="${esc(alphaSpeak(multiVal,a[0]))}" aria-label="聽 ${esc(a[0])} 的發音"><b style="font-size:1.3rem">${esc(a[0])}</b><small>🔊 ${esc(a[1])} · ${esc(a[2])}</small></button>`).join("")}
+       ${L.alpha.map(a=>`<div class="kana kana-split">
+         <button class="kana-sym" data-alpha-sym="${esc(alphaSound(multiVal,a[0]))}" aria-label="聽 ${esc(a[0])} 的音素發音" title="點字母聽音素"><b style="font-size:1.3rem">${esc(a[0])}</b><span class="kana-hint">🔊 音素</span></button>
+         <button class="kana-word" data-alpha="${esc(alphaSpeak(multiVal,a[0]))}" aria-label="聽 ${esc(a[0])} 的例字發音" title="點下方聽例字">🔊 ${esc(a[1])} · ${esc(a[2])}</button>
+       </div>`).join("")}
      </div>
      <p style="margin:10px 0 0"><b>文法小提示：</b>${L.tip}</p>
    </div>
@@ -4945,7 +5040,8 @@ function renderMulti(){
      <div class="card"><h3>${L.name}小測驗</h3><div id="multiQuiz" style="margin-top:10px"></div></div>
    </div>`;
   const lists={greet:L.greet,phrase:L.phrases,num:L.nums,daily};
-  $$("#multiBody [data-alpha]").forEach(b=>b.onclick=()=>speak(b.dataset.alpha,multiVal,0.8));
+  $$("#multiBody [data-alpha-sym]").forEach(b=>b.onclick=()=>speak(b.dataset.alphaSym,multiVal,0.7));
+  $$("#multiBody [data-alpha]").forEach(b=>b.onclick=()=>speak(b.dataset.alpha,multiVal,0.85));
   $$("#multiBody [data-m-say]").forEach(b=>b.onclick=()=>{
     const[t,i]=b.dataset.mSay.split(":");const raw=lists[t][+i];
     speak((raw&&raw.item?raw.item:raw)[0],multiVal,0.9);markLearned("multi:"+multiVal+":"+t+":"+i);});
@@ -7003,14 +7099,14 @@ const PRON_GUIDE={
   pairs:[["kar","kâr","雪／利潤"],["hala","hâlâ","姑姑／還"],["yaz","yaz","夏天／寫！"]]}
 };
 let pronSentence=null;
-/* 回傳 [顯示, 說明, 實際朗讀文字]：英文音標卡唸例字（ɪ→ship、ʊ→book），
-   其他語言字母卡唸 alphaSpeak 的例字／音節，避免唸符號本身沒聲音。 */
+/* 回傳 [顯示, 說明, 例字朗讀, 音素朗讀]：點音標／字母本身唸音素近似音節
+   （ɪ→ih、θ→thih），點下方單字唸單字（ship、think），兩區分開。 */
 function pronAlphabet(lang){
-  if(lang==="ja")return KANA_ROWS.flat().filter(Boolean).map(c=>[c[0],c[2],c[0]]);
+  if(lang==="ja")return KANA_ROWS.flat().filter(Boolean).map(c=>[c[0],c[2],c[0],c[0]]);
   if(lang==="en")return [["iː","sheep"],["ɪ","ship"],["e","bed"],["æ","cat"],["ɑː","car"],["ɒ","hot"],["ɔː","door"],["ʊ","book"],["uː","food"],["ʌ","cup"],["ɜː","bird"],["ə","about"],["θ","think"],["ð","this"],["ʃ","she"],["tʃ","chair"],["dʒ","job"],["ŋ","sing"],["r","right"],["l","light"],["v","very"],["w","wary"]]
-    .map(a=>[a[0],a[1],a[1]]);
+    .map(a=>[a[0],a[1],a[1],ipaSound(a[0])||a[1]]);
   const L=MULTI[lang];
-  return L?L.alpha.map(a=>[a[0],a[1],alphaSpeak(lang,a[0])]):[];
+  return L?L.alpha.map(a=>[a[0],a[1],alphaSpeak(lang,a[0]),alphaSound(lang,a[0])]):[];
 }
 function renderPron(){
   const box=$("#pronBox");if(!box)return;
@@ -7033,9 +7129,12 @@ function renderPron(){
         <span style="color:var(--muted);font-weight:700">${esc(p[2])}</span></div>`).join("")}
     </div>
     <div>
-      <h4 style="margin:0 0 8px">字母／音標（點卡片唸例字）</h4>
+      <h4 style="margin:0 0 8px">字母／音標（點音標聽音素、點單字聽單字）</h4>
       <div class="kana-grid" style="grid-template-columns:repeat(auto-fill,minmax(72px,1fr))">
-        ${pronAlphabet(lang).map(a=>`<button class="kana" data-pron-alpha="${esc(a[2])}" aria-label="聽 ${esc(a[2])} 的發音"><b>${esc(a[0])}</b><small>🔊 ${esc(a[1])}</small></button>`).join("")}
+        ${pronAlphabet(lang).map(a=>`<div class="kana kana-split">
+          <button class="kana-sym" data-pron-sym="${esc(a[3])}" aria-label="聽 ${esc(a[0])} 的音素發音" title="點音標聽音素"><b>${esc(a[0])}</b><span class="kana-hint">🔊 音素</span></button>
+          <button class="kana-word" data-pron-alpha="${esc(a[2])}" aria-label="聽單字 ${esc(a[1])} 的發音" title="點單字聽單字">🔊 ${esc(a[1])}</button>
+        </div>`).join("")}
       </div>
       ${lang==="en"?`<p style="margin:12px 0 0"><button class="btn primary" id="pronToPhonics">去英文教室學 26 字母＋自然發音規則 →</button></p>`:""}
       <h4 style="margin:16px 0 8px">單字示範（慢速／正常速）</h4>
@@ -7059,7 +7158,8 @@ function renderPron(){
    </div>`;
   box.querySelectorAll("[data-pron-pair]").forEach(b=>b.onclick=()=>{
     const[i,j]=b.dataset.pronPair.split(":");speak(g.pairs[+i][+j],lang,0.8);});
-  box.querySelectorAll("[data-pron-alpha]").forEach(b=>b.onclick=()=>speak(b.dataset.pronAlpha,lang,0.8));
+  box.querySelectorAll("[data-pron-sym]").forEach(b=>b.onclick=()=>speak(b.dataset.pronSym,lang,0.7));
+  box.querySelectorAll("[data-pron-alpha]").forEach(b=>b.onclick=()=>speak(b.dataset.pronAlpha,lang,0.85));
   const toPh=$("#pronToPhonics");
   if(toPh)toPh.onclick=()=>{goto("en");setTimeout(()=>{const c=$("#phonicsCard");if(c)c.scrollIntoView({behavior:"smooth",block:"start"});},80);};
   box.querySelectorAll("[data-pron-demo]").forEach(b=>b.onclick=()=>{
