@@ -12,6 +12,9 @@
 <meta name="color-scheme" content="light dark" />
 <meta name="referrer" content="strict-origin-when-cross-origin" />
 <link rel="icon" href="data:," />
+<script>/* 深色／淺色偏好在畫面繪製前先套用，避免閃爍；紀錄存在瀏覽器 localStorage */
+try{var __t=JSON.parse(localStorage.getItem("lingualab-progress-v1")||"null");
+if(__t&&(__t.theme==="dark"||__t.theme==="light"))document.documentElement.dataset.theme=__t.theme;}catch(e){}</script>
 <title>語言學習網站</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@700;900&display=swap" rel="stylesheet">
@@ -27,6 +30,35 @@
     --line:#2a2f4a; --brand:#8b96ff; --brand-ink:#11142a; --chip:#252a47; --blur-bg:#252a47; --gold:#d3af6e;
     --shadow:0 1px 2px rgba(0,0,0,.3),0 16px 36px -14px rgba(0,0,0,.55); }
 }
+/* 使用者手動選的深色／淺色（存在本機紀錄，優先於系統設定） */
+:root[data-theme="dark"]{color-scheme:dark;--bg:#0d0f1c;--panel:#171a2e;--panel2:#1e2238;--ink:#eef0fa;--muted:#a3aac4;
+  --line:#2a2f4a;--brand:#8b96ff;--brand-ink:#11142a;--chip:#252a47;--blur-bg:#252a47;--gold:#d3af6e;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 16px 36px -14px rgba(0,0,0,.55)}
+:root[data-theme="light"]{color-scheme:light;--bg:#f2f3f8;--panel:#ffffff;--panel2:#f6f7fc;--ink:#171a2e;--muted:#626a84;
+  --line:#e1e4f0;--brand:#3340b8;--brand-ink:#ffffff;--chip:#eceefb;--blur-bg:#e2e6f5;--gold:#b98f45;
+  --shadow:0 1px 2px rgba(23,26,46,.04),0 12px 32px -12px rgba(35,42,96,.16)}
+:root[data-theme="dark"] .part.pre{background:#2c3775;color:#cdd6ff}
+:root[data-theme="dark"] .part.root{background:#6e3524;color:#ffd9c9}
+:root[data-theme="dark"] .part.suf{background:#175c40;color:#c2f0da}
+:root[data-theme="dark"] .markbtn{color:var(--amber)}
+:root[data-theme="light"] .part.pre{background:#dbe4ff;color:#26348f}
+:root[data-theme="light"] .part.root{background:#ffe3d9;color:#9c3418}
+:root[data-theme="light"] .part.suf{background:#d3f2e4;color:#0b6b4a}
+:root[data-theme="light"] .markbtn{color:#9c6a00}
+/* 本機紀錄卡＋清除確認視窗 */
+.records-card{margin-top:18px}
+.records-card p{color:var(--muted);margin:6px 0 0}
+.records-stats{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 4px}
+.records-actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px}
+.records-actions .spacer{flex:1}
+.btn.danger{border-color:color-mix(in srgb,var(--coral) 55%,var(--line));color:var(--coral);background:color-mix(in srgb,var(--coral) 8%,var(--panel))}
+.modal-back{position:fixed;inset:0;z-index:200;background:rgba(10,12,28,.55);display:flex;align-items:center;justify-content:center;padding:20px}
+.modal-back[hidden]{display:none!important}
+.modal-box{background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow);
+  max-width:440px;width:100%;padding:24px}
+.modal-box h3{font-size:1.3rem;margin-bottom:8px}
+.modal-box p{color:var(--muted);margin:0}
+.modal-btns{display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end;margin-top:20px}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 html{scroll-behavior:smooth}
@@ -598,10 +630,26 @@ footer{border-top:1px solid color-mix(in srgb,var(--line) 80%,transparent)}
       <p>語言分開學，不混在一起：先選一種語言，再進它自己的教室。在語言教室先選一種語言，只顯示該語言：日文 0 基礎到 JLPT N5–N1、英文入門到進階，韓文、西班牙文、法文、德文、印尼文、泰文、越南文、義大利文、葡萄牙文、俄文、阿拉伯文、荷蘭文、瑞典文、土耳其文各自獨立成區；每日單字、測驗與複習都能依語言篩選。</p>
     </div>
     <div class="statrow">
-      <div class="stat"><b class="num" id="stLearned">0</b><span>本次已學項目</span></div>
+      <div class="stat"><b class="num" id="stLearned">0</b><span>累計已學項目</span></div>
       <div class="stat"><b class="num" id="stReview">0</b><span>不熟待複習</span></div>
       <div class="stat"><b class="num" id="stQuiz">—</b><span>語言測驗最佳</span></div>
       <div class="stat"><b class="num" id="stSong">0</b><span>歌詞已學句數</span></div>
+    </div>
+  </div>
+
+  <div class="card records-card" id="recordsCard">
+    <h3>我的學習紀錄（自動保存）</h3>
+    <p>不熟複習／單字本、學習統計、翻譯歷史和你的設定（語言、等級、數量、深色模式）都會即時存在<b>自己這台裝置的瀏覽器</b>裡，重新整理或重新開啟都會自動還原，不會消失。每台裝置、每個瀏覽器的紀錄各自獨立；<b>GitHub 版和 Cloudflare 版是不同網址，紀錄不會互通</b>，建議固定用其中一個網址學習，紀錄才會累積在同一個地方。</p>
+    <div class="records-stats" id="recStats"></div>
+    <div class="records-actions">
+      <span style="font-weight:800">外觀：</span>
+      <div class="seg" id="themeSeg" role="group" aria-label="選擇深色或淺色模式">
+        <button type="button" data-theme-pick="system">跟隨系統</button>
+        <button type="button" data-theme-pick="light">淺色</button>
+        <button type="button" data-theme-pick="dark">深色</button>
+      </div>
+      <span class="spacer"></span>
+      <button class="btn danger" id="clearRecords" type="button">清除全部紀錄</button>
     </div>
   </div>
 
@@ -1338,8 +1386,18 @@ footer{border-top:1px solid color-mix(in srgb,var(--line) 80%,transparent)}
   <a href="https://github.com/JamesAC42/hanbok" target="_blank" rel="noopener">hanbok</a> ·
   <a href="https://github.com/zavanton123/idiomiko" target="_blank" rel="noopener">idiomiko</a> ·
   <a href="https://github.com/NTCloudy/jp-song-karaoke" target="_blank" rel="noopener">jp-song-karaoke</a>
-  。同步歌詞即時向公開資料庫 <a href="https://lrclib.net" target="_blank" rel="noopener">LRCLIB</a> 查詢；發音優先使用瀏覽器內建語音，裝置缺少該語言語音時改用線上語音播放；跟讀評分需要 Chrome / Edge 並允許麥克風；學習進度只保留在這次開啟期間。
+  。同步歌詞即時向公開資料庫 <a href="https://lrclib.net" target="_blank" rel="noopener">LRCLIB</a> 查詢；發音優先使用瀏覽器內建語音，裝置缺少該語言語音時改用線上語音播放；跟讀評分需要 Chrome / Edge 並允許麥克風；學習紀錄（不熟複習、單字本、統計、翻譯歷史與設定）保存在自己瀏覽器的本機儲存（localStorage），重新整理後自動還原；每台裝置各自獨立，GitHub 版與 Cloudflare 版網址不同、紀錄不互通，建議固定用一個網址學習。
 </footer>
+</div>
+<div class="modal-back" id="clearModal" hidden role="dialog" aria-modal="true" aria-labelledby="clearModalTitle">
+  <div class="modal-box">
+    <h3 id="clearModalTitle">清除全部紀錄？</h3>
+    <p>不熟複習／單字本、學習統計、翻譯歷史和所有設定都會被清掉，畫面同步歸零，而且無法復原。確定要清除嗎？</p>
+    <div class="modal-btns">
+      <button class="btn" id="clearCancel" type="button">取消</button>
+      <button class="btn danger" id="clearConfirm" type="button">確定清除全部紀錄</button>
+    </div>
+  </div>
 </div>
 <div class="toast" id="toast"></div>
 <script>
@@ -1350,7 +1408,64 @@ let toastTimer;
 function toast(msg){const t=$("#toast");t.textContent=msg;t.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove("show"),2600);}
 
 /* shared session state */
-const S={learned:new Set(),review:new Map(),quizBest:null,songDone:new Set(),taskDone:0,taskGoal:12};
+const S={learned:new Set(),review:new Map(),quizBest:null,songDone:new Set(),taskDone:0,taskGoal:12,
+  stats:{correct:0,wrong:0,streak:0,bestStreak:0}};
+/* ===== 本機紀錄保存（localStorage）=====
+   不熟複習／單字本（含歌詞學堂加入的）、已學項目、測驗最佳、歌詞已學句數、
+   今日翻卡、答對／答錯／連勝統計，加上翻譯歷史與使用者設定（由最後一段
+   script 透過 window.__collectExtra 提供），每次新增、移除、答題或改設定
+   都即時保存；重新整理／重新開啟時在這裡先還原核心狀態，設定與翻譯歷史
+   由最後一段 script 還原到各模組。紀錄只存在自己瀏覽器、每台裝置獨立，
+   GitHub 版與 Cloudflare 版網址不同、紀錄不互通。 */
+const LS_KEY="lingualab-progress-v1";
+let __savedState=null;
+try{__savedState=JSON.parse(localStorage.getItem(LS_KEY)||"null");}catch(e){__savedState=null;}
+if(__savedState&&typeof __savedState==="object"){
+  try{
+    if(Array.isArray(__savedState.learned))S.learned=new Set(__savedState.learned.filter(x=>typeof x==="string"));
+    if(Array.isArray(__savedState.review))S.review=new Map(__savedState.review.filter(
+      e=>Array.isArray(e)&&typeof e[0]==="string"&&e[1]&&typeof e[1]==="object"&&e[1].title));
+    if(typeof __savedState.quizBest==="number")S.quizBest=__savedState.quizBest;
+    if(Array.isArray(__savedState.songDone))S.songDone=new Set(__savedState.songDone.filter(x=>typeof x==="string"));
+    if(typeof __savedState.taskDone==="number"&&__savedState.taskDone>=0)S.taskDone=Math.floor(__savedState.taskDone);
+    if(typeof __savedState.taskGoal==="number"&&__savedState.taskGoal>0)S.taskGoal=Math.floor(__savedState.taskGoal);
+    if(__savedState.stats&&typeof __savedState.stats==="object")
+      ["correct","wrong","streak","bestStreak"].forEach(k=>{
+        if(typeof __savedState.stats[k]==="number"&&__savedState.stats[k]>=0)
+          S.stats[k]=Math.floor(__savedState.stats[k]);});
+  }catch(e){}
+}
+window.__savedState=__savedState;
+let __lsSuppress=false,__lsTimer=null;
+function lsSave(){
+  if(__lsSuppress)return;
+  try{
+    const extra=(typeof window.__collectExtra==="function")?window.__collectExtra():{};
+    localStorage.setItem(LS_KEY,JSON.stringify(Object.assign({
+      v:1,learned:[...S.learned],review:[...S.review.entries()],
+      quizBest:S.quizBest,songDone:[...S.songDone],
+      taskDone:S.taskDone,taskGoal:S.taskGoal,stats:S.stats},extra,{savedAt:Date.now()})));
+  }catch(e){/* 儲存空間不足或瀏覽器擋下時不中斷學習 */}
+}
+function lsSaveSoon(){clearTimeout(__lsTimer);__lsTimer=setTimeout(lsSave,120);}
+window.__lsSave=lsSave;window.__lsSaveSoon=lsSaveSoon;
+window.__lsSuppressSave=ms=>{__lsSuppress=true;clearTimeout(__lsTimer);
+  setTimeout(()=>{__lsSuppress=false;},ms||600);};
+/* 答題統計：各測驗答完一題就記一次，連勝與最佳連勝一起保存 */
+function recordAnswer(ok){
+  if(ok){S.stats.correct++;S.stats.streak++;
+    if(S.stats.streak>S.stats.bestStreak)S.stats.bestStreak=S.stats.streak;}
+  else{S.stats.wrong++;S.stats.streak=0;}
+  if(typeof window.__updateRecordsUI==="function")window.__updateRecordsUI();
+  lsSaveSoon();
+}
+/* 任何點擊／改設定／輸入後都即時保存，涵蓋各模組的新增、移除與設定變更；
+   離開頁面或切到背景時再立刻存一次，翻譯等非同步完成也會另外觸發保存。 */
+document.addEventListener("click",lsSaveSoon);
+document.addEventListener("change",lsSaveSoon);
+document.addEventListener("input",lsSaveSoon);
+document.addEventListener("visibilitychange",()=>{if(document.hidden)lsSave();});
+window.addEventListener("beforeunload",lsSave);
 /* 非目前頁面的初始化延到瀏覽器閒置時逐一執行，避免載入時主執行緒被
    各頁的大量渲染塞滿，導致使用者點了導覽或卡片卻沒反應。進到該頁時
    goto() 會立刻補上該頁的初始化，不必等閒置排程。 */
@@ -1605,9 +1720,11 @@ function refreshStats(){
   $("#stSong").textContent=S.songDone.size;
   $("#reviewCount").textContent=S.review.size?`(${S.review.size})`:"";
   $("#streakLabel").textContent=S.taskDone>=S.taskGoal?"今日任務完成 🎉":(S.taskDone?`今日已翻 ${S.taskDone} 張`:"");
+  if(typeof window.__updateRecordsUI==="function")window.__updateRecordsUI();
+  lsSaveSoon();
 }
 function markLearned(key){S.learned.add(key);refreshStats();}
-function addReview(key,item){if(!S.review.has(key)){S.review.set(key,item);refreshStats();renderReview();}}
+function addReview(key,item){if(!S.review.has(key)){S.review.set(key,item);refreshStats();renderReview();}lsSaveSoon();}
 
 /* speech: pick a matching device voice (the voice list loads asynchronously);
    if the device has no voice for the language — common for Thai, Vietnamese,
@@ -2313,6 +2430,7 @@ $("#sceneQuizStart").onclick=()=>{
 };
 $("#sceneQuizHear").onclick=()=>sceneQuiz.target&&speak(wordOf(sceneQuiz.target,sceneLang),sceneLang,1);
 function answerSceneQuiz(it,btn){
+  recordAnswer(it.key===sceneQuiz.target.key);
   if(it.key===sceneQuiz.target.key){
     sceneQuiz.score+=10+sceneQuiz.streak*2;sceneQuiz.streak++;
     btn.classList.add("hit");markLearned("scene:"+it.key);
@@ -2639,6 +2757,7 @@ function renderQuizQ(){
   $("#quizSay").onclick=()=>speak(q.say,q.lang,0.95);
   $$("#quizOpts .opt").forEach(b=>b.onclick=()=>{
     const right=b.dataset.o===q.a;
+    recordAnswer(right);
     if(right)quizState.score++;
     else addReview(q.review.key,q.review.item);
     $$("#quizOpts .opt").forEach(x=>{x.disabled=true;
@@ -3660,6 +3779,7 @@ function flip(){flipped=true;renderFlash();}
 $("#srsBtns").addEventListener("click",e=>{
   const b=e.target.closest("button[data-rate]");if(!b)return;
   const c=curCard(), rate=b.dataset.rate;
+  recordAnswer(rate!=="again");
   S.taskDone++;markLearned("card:"+c.lang+":"+c.w);
   if(rate==="again"){
     addReview("card:"+c.lang+":"+c.w,{kind:COACH_LANG_NAMES[c.lang]+"單字卡",title:c.w,sub:c.zh,lang:c.lang,say:c.w});
@@ -3927,7 +4047,7 @@ $("#kanaQuizBtn").onclick=()=>{
     const ok=b.dataset.kq===kanaQuiz[0];
     const m=$("#kanaQuizMsg");
     m.textContent=ok?`答對了！${kanaQuiz[0]} = ${kanaQuiz[2]}`:`再想想，${kanaQuiz[2]} 是「${kanaType==="hira"?kanaQuiz[0]:kanaQuiz[1]}」`;
-    m.className="feedback "+(ok?"ok":"no");
+    m.className="feedback "+(ok?"ok":"no");recordAnswer(ok);
     speak(kanaQuiz[0],"ja",0.85);
     if(ok)markLearned("kana:"+kanaQuiz[0]);
     else addReview("kana:"+kanaQuiz[0],{kind:"五十音",title:kanaQuiz[0]+" / "+kanaQuiz[1],sub:kanaQuiz[2],lang:"ja",say:kanaQuiz[0]});
@@ -4162,7 +4282,7 @@ function renderKanjiQuiz(){
     const ok=b.dataset.kj===t[1];const m=$("#kanjiMsg");
     $$("#kanjiQuiz [data-kj]").forEach(x=>x.disabled=true);
     m.textContent=ok?`答對了！${t[0]} = ${t[1]}`:`正確讀音是「${t[1]}」，已收進錯題複習。`;
-    m.className="feedback "+(ok?"ok":"no");speak(t[0],"ja",0.9);
+    m.className="feedback "+(ok?"ok":"no");recordAnswer(ok);speak(t[0],"ja",0.9);
     if(ok)markLearned("kanji:"+jpLevel+":"+t[0]);
     else addReview("kanji:"+jpLevel+":"+t[0],{kind:jpLevel+" 漢字讀音",title:t[0],sub:t[1]+" · "+t[2],lang:"ja",say:t[0]});
   });
@@ -4185,7 +4305,7 @@ function renderLevelReading(){
     $$("#levelRead [data-read-opt]").forEach(x=>{x.disabled=true;
       if(x.dataset.readOpt===r.a)x.classList.add("right");else if(x===b)x.classList.add("wrong");});
     m.textContent=(ok?"答對了！":"正確答案是「"+r.a+"」。")+r.why;
-    m.className="feedback "+(ok?"ok":"no");
+    m.className="feedback "+(ok?"ok":"no");recordAnswer(ok);
     if(ok)markLearned("reading:"+jpLevel);
     else addReview("reading:"+jpLevel,{kind:jpLevel+" 閱讀",title:r.title,sub:r.why,lang:"ja",say:r.text});
   });
@@ -4217,7 +4337,7 @@ function renderTravel(){
       const heard=await recognize("ja");
       const ok=norm(heard[0]||"").length>2;
       m.textContent=`機器聽到：「${heard[0]}」${ok?"，唸得很清楚！":""}`;
-      m.className="feedback "+(ok?"ok":"no");
+      m.className="feedback "+(ok?"ok":"no");recordAnswer(ok);
       if(ok)markLearned("travel:"+travelVal+":"+i);
     }catch(e){m.textContent="跟讀需要 Chrome / Edge 並允許麥克風。";m.className="feedback no";}
   });
@@ -4366,6 +4486,7 @@ function renderMock(){
   const mp=$("#mockPlay");if(mp)mp.onclick=()=>speak(q.audio,"ja",0.92);
   $$("#mockBox [data-mock]").forEach(b=>b.onclick=()=>{
     const ok=b.dataset.mock===q.a;
+    recordAnswer(ok);
     if(!mockState.byType[q.type])mockState.byType[q.type]=[0,0];
     mockState.byType[q.type][1]++;
     if(ok){mockState.score++;mockState.byType[q.type][0]++;}
@@ -4559,6 +4680,7 @@ function renderEnQuiz(){
   $("#enQuizSay").onclick=()=>speak(q.word[0],"en",0.92);
   $$("#enQuizBox [data-en-opt]").forEach(b=>b.onclick=()=>{
     const ok=b.dataset.enOpt===q.a;
+    recordAnswer(ok);
     if(ok)enQuizState.score++;
     else addReview("card:"+q.word[0],{kind:"英文單字",title:q.word[0],sub:q.word[2],lang:"en",say:q.word[0]});
     $$("#enQuizBox [data-en-opt]").forEach(x=>{x.disabled=true;
@@ -4778,6 +4900,7 @@ function renderPhPractice(){
     $("#phListenSlow").onclick=()=>speak(w[0],"en",0.6);
     box.querySelectorAll("[data-ph-opt]").forEach(b=>b.onclick=()=>{
       const ok=b.dataset.phOpt===w[0];
+    recordAnswer(ok);
       box.querySelectorAll("[data-ph-opt]").forEach(x=>{x.disabled=true;
         if(x.dataset.phOpt===w[0])x.classList.add("right");else if(x===b)x.classList.add("wrong");});
       if(ok)markLearned("ph-word:"+w[0]);
@@ -4837,6 +4960,7 @@ function renderPhQuiz(){
   if(sayBtn){sayBtn.onclick=()=>speak(q.say,"en",0.9);if(q.type===0)speak(q.say,"en",0.9);}
   box.querySelectorAll("[data-ph-qopt]").forEach(b=>b.onclick=()=>{
     const ok=b.dataset.phQopt===q.a;
+    recordAnswer(ok);
     if(ok)phQuiz.score++;
     else addReview("ph-word:"+q.word[0],{kind:"英文自然發音",title:q.word[0],sub:q.word[1]+"（規則："+q.word[3]+"）",lang:"en",say:q.word[0]});
     box.querySelectorAll("[data-ph-qopt]").forEach(x=>{x.disabled=true;
@@ -5069,7 +5193,7 @@ function renderMultiQuiz(){
   $$("#multiQuiz [data-mq]").forEach(b=>b.onclick=()=>{
     const ok=b.dataset.mq===t[2];const m=$("#mqMsg");
     m.textContent=ok?"答對了！":"正確答案是「"+t[2]+"」，已收進單字本。";
-    m.className="feedback "+(ok?"ok":"no");
+    m.className="feedback "+(ok?"ok":"no");recordAnswer(ok);
     $$("#multiQuiz [data-mq]").forEach(x=>{x.disabled=true;
       if(x.dataset.mq===t[2])x.classList.add("right");else if(x===b)x.classList.add("wrong");});
     if(ok)markLearned("multiquiz:"+multiVal+":"+t[0]);
@@ -5239,7 +5363,7 @@ function renderListen(){
     else{st.streak=0;addReview("skill:"+lang+":"+target.w,
       {kind:SKILL_LANG_NAMES[lang]+"聽力單字",title:target.w,sub:target.zh,lang,say:target.w});}
     m.textContent=(ok?"答對了！":"答錯了。")+`${target.w}${target.r?"（"+target.r+"）":""} = ${target.zh}`;
-    m.className="feedback "+(ok?"ok":"no");
+    m.className="feedback "+(ok?"ok":"no");recordAnswer(ok);
     $$("#listenBox [data-listen]").forEach(x=>{x.disabled=true;
       if(x.dataset.listen===target.zh)x.classList.add("right");else if(x===b)x.classList.add("wrong");});
   });
@@ -5291,7 +5415,7 @@ function renderDict(){
     else{st.streak=0;addReview("dict:"+cur.text,{kind:"聽寫",title:cur.text,sub:cur.zh,lang:dictLangVal,say:cur.text});}
     m.innerHTML=ok?`完全正確！「${esc(cur.text)}」— ${esc(cur.zh)}`:
       `還差一點。正確是「${esc(cur.text)}」${cur.r?"（"+esc(cur.r)+"）":""}— ${esc(cur.zh)}`;
-    m.className="feedback "+(ok?"ok":"no");
+    m.className="feedback "+(ok?"ok":"no");recordAnswer(ok);
   };
   $("#dictCheck").onclick=check;
   $("#dictInput").addEventListener("keydown",e=>{if(e.key==="Enter")check();});
@@ -5387,7 +5511,7 @@ function renderSpell(){
       {kind:SKILL_LANG_NAMES[lang]+"拼字",title:cur.w,sub:cur.zh,lang,say:cur.w});}
     m.innerHTML=ok?`拼對了！<b>${esc(cur.w)}</b> = ${esc(cur.zh)}`:
       `正確拼法是 <b>${esc(cur.w)}</b>，已收進單字本。`;
-    m.className="feedback "+(ok?"ok":"no");
+    m.className="feedback "+(ok?"ok":"no");recordAnswer(ok);
   };
   $("#spellCheck").onclick=check;
   $("#spellInput").addEventListener("keydown",e=>{if(e.key==="Enter")check();});
@@ -5500,7 +5624,7 @@ function renderBuild(){
     else{st.streak=0;addReview("build:"+skillLangVal+":"+sentence,
       {kind:SKILL_LANG_NAMES[skillLangVal]+"組句",title:sentence,sub:buildCur.zh,lang:skillLangVal,say:sentence});}
     m.innerHTML=ok?`組對了！「${esc(sentence)}」`:`正確順序：「${esc(buildCur.tokens.join(" "))}」`;
-    m.className="feedback "+(ok?"ok":"no");
+    m.className="feedback "+(ok?"ok":"no");recordAnswer(ok);
     speak(sentence,skillLangVal,0.92);
   };
 }
@@ -5704,7 +5828,7 @@ function renderRead(){
       if(x.dataset.rqOpt===q.a)x.classList.add("right");else if(x===b)x.classList.add("wrong");});
     const m=$("#rqMsg");
     m.textContent=(ok?"答對了！":"正確答案是「"+q.a+"」。")+q.why;
-    m.className="feedback "+(ok?"ok":"no");
+    m.className="feedback "+(ok?"ok":"no");recordAnswer(ok);
   });
 }
 $("#readAloud").onclick=()=>{
@@ -5805,7 +5929,7 @@ function renderSprint(){
     $$("#sprintBox [data-sp-opt]").forEach(b=>b.onclick=()=>{
       const ok=b.dataset.spOpt===s.zh;const m=$("#spMsg");
       m.textContent=ok?`答對了！「${s.text}」= ${s.zh}`:`正確答案是「${s.zh}」。原句：${s.text}`;
-      m.className="feedback "+(ok?"ok":"no");
+      m.className="feedback "+(ok?"ok":"no");recordAnswer(ok);
       $$("#sprintBox [data-sp-opt]").forEach(x=>{x.disabled=true;
         if(x.dataset.spOpt===s.zh)x.classList.add("right");else if(x===b)x.classList.add("wrong");});
       if(ok)markLearned("sprint:"+lang+":listen:"+s.text.slice(0,20));
@@ -5832,7 +5956,7 @@ function renderSprint(){
     $$("#sprintBox [data-sp-opt]").forEach(b=>b.onclick=()=>{
       const ok=b.dataset.spOpt===kind;const m=$("#spMsg");
       m.textContent=ok?`答對了！${why}原句意思：${s.zh}`:`正確答案是「${kind}」。${why}原句意思：${s.zh}`;
-      m.className="feedback "+(ok?"ok":"no");
+      m.className="feedback "+(ok?"ok":"no");recordAnswer(ok);
       $$("#sprintBox [data-sp-opt]").forEach(x=>{x.disabled=true;
         if(x.dataset.spOpt===kind)x.classList.add("right");else if(x===b)x.classList.add("wrong");});
       if(ok)markLearned("sprint:"+lang+":read:"+s.text.slice(0,20));
@@ -6506,6 +6630,8 @@ function finishExam(){
     if(!ok){const rk="exam:"+exam.id+":"+q.q.slice(0,16);
       if(!S.review.has(rk))S.review.set(rk,{kind:exam.name+"錯題",title:q.q.slice(0,30),sub:q.why,lang:q.lang||exam.lang,say:q.audio||q.a});}
   });
+  for(let i=0;i<score;i++)recordAnswer(true);
+  for(let i=score;i<qs.length;i++)recordAnswer(false);
   refreshStats();renderReview();
   const pct=Math.round(score/qs.length*100);
   const verdict=pct>=85?"表現優秀，可以挑戰更高一級了！":
@@ -6786,7 +6912,7 @@ function renderGameChoice(){
       if(x.dataset.gameOpt===answer)x.classList.add("right");else if(x===b)x.classList.add("wrong");});
     const m=$("#gameMsg");
     m.textContent=(ok?"答對了！":"答錯了。")+`${target.w} = ${target.zh}`;
-    m.className="feedback "+(ok?"ok":"no");
+    m.className="feedback "+(ok?"ok":"no");recordAnswer(ok);
     setTimeout(()=>{if(gameState===st&&!st.done){st.idx++;st.curOpts=null;renderGameChoice();}},
       st.type==="timed"?450:900);
   });
@@ -6823,7 +6949,7 @@ function renderGameSpell(){
     else{gameMiss();gameWrong(cur,"拼字挑戰");}
     m.innerHTML=ok?`拼對了！<b>${esc(cur.w)}</b> = ${esc(cur.zh)}`:
       `正確拼法是 <b>${esc(cur.w)}</b>，已加入不熟複習。`;
-    m.className="feedback "+(ok?"ok":"no");
+    m.className="feedback "+(ok?"ok":"no");recordAnswer(ok);
     setTimeout(()=>{if(gameState===st&&!st.done)next();},1100);
   };
   $("#gameSpellCheck").onclick=check;
@@ -6877,7 +7003,7 @@ function renderGameBuild(){
       addReview("game-build:"+gameLang+":"+sentence.slice(0,16),
         {kind:LANG_NAMES[gameLang]+"遊戲・組句",title:sentence,sub:cur.zh,lang:gameLang,say:sentence});}
     m.innerHTML=ok?`組對了！「${esc(sentence)}」`:`正確順序：「${esc(cur.tokens.join(" "))}」，已加入不熟複習。`;
-    m.className="feedback "+(ok?"ok":"no");
+    m.className="feedback "+(ok?"ok":"no");recordAnswer(ok);
     speak(sentence,gameLang,0.92);
     setTimeout(()=>{if(gameState===st&&!st.done)next();},1300);
   };
@@ -7256,7 +7382,7 @@ function renderPath(){
   const learned=S.learned.size,review=S.review.size;
   const badge=learned>=100?"🏆 學習大師":learned>=50?"🥇 進階學員":learned>=20?"🥈 穩定進步":learned>=5?"🥉 已經上路":"🌱 剛開始";
   box.innerHTML=`<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px">
-     <span class="chip">本次已學 ${learned} 項</span>
+     <span class="chip">累計已學 ${learned} 項</span>
      <span class="chip">不熟待複習 ${review} 項</span>
      <span class="chip">${badge}</span>
      <span style="color:var(--muted);font-weight:700">沿著小單元一路闖關，答錯會自動進不熟複習。</span></div>
@@ -7410,6 +7536,7 @@ async function trTranslate(){
     trSetStatus("翻譯完成（"+via+"）。可以聽發音、複製，或加入不熟複習。");
     trHistory=[trLast].concat(trHistory.filter(h=>!(h.src===src&&h.tgt===tgt&&h.srcText===text))).slice(0,8);
     trRenderHistory();
+    if(typeof window.__lsSaveSoon==="function")window.__lsSaveSoon();
   }catch(e){
     trLast=null;
     trShowResult("這次翻不出來，請再試一次。",false);
@@ -7498,5 +7625,218 @@ function initTranslate(){
 }
 deferInit(()=>{initTranslate();});
 </script>
+<script>
+"use strict";
+/* ===== 本機紀錄：設定／翻譯歷史的保存、還原與清除 =====
+   核心狀態（不熟複習、單字本、統計）在第一段 script 已還原到 S；
+   這裡負責使用者設定（語言、等級、數量、深色模式等）、翻譯歷史、
+   教練造句筆記與閱讀分數的收集與還原，並把還原結果顯示到各模組。 */
+(function(){
+  const LANGS16=["ja","en","ko","es","fr","de","id","th","vi","it","pt","ru","ar","nl","sv","tr"];
+  const saved=(window.__savedState&&typeof window.__savedState==="object")?window.__savedState:null;
+  let themePref=(saved&&["system","light","dark"].includes(saved.theme))?saved.theme:"system";
+
+  function applyTheme(){
+    if(themePref==="dark"||themePref==="light")document.documentElement.dataset.theme=themePref;
+    else delete document.documentElement.dataset.theme;
+    $$("#themeSeg button").forEach(b=>{
+      const on=b.dataset.themePick===themePref;
+      b.classList.toggle("on",on);b.setAttribute("aria-pressed",on);});
+  }
+  function updateRecordsUI(){
+    const box=$("#recStats");if(!box)return;
+    const st=S.stats||{correct:0,wrong:0,streak:0,bestStreak:0};
+    box.innerHTML=
+      `<span class="chip">累計已學 ${S.learned.size} 項</span>`+
+      `<span class="chip">不熟複習／單字本 ${S.review.size} 項</span>`+
+      `<span class="chip">答對 ${st.correct} · 答錯 ${st.wrong}</span>`+
+      `<span class="chip">目前連勝 ${st.streak} · 最佳連勝 ${st.bestStreak}</span>`+
+      `<span class="chip">語言測驗最佳 ${S.quizBest==null?"—":S.quizBest+" 分"}</span>`+
+      `<span class="chip">歌詞已學 ${S.songDone.size} 句</span>`+
+      `<span class="chip">今日翻卡 ${Math.min(S.taskDone,S.taskGoal)} / ${S.taskGoal}</span>`+
+      `<span class="chip">翻譯歷史 ${typeof trHistory!=="undefined"?trHistory.length:0} 筆</span>`;
+  }
+  window.__updateRecordsUI=updateRecordsUI;
+
+  window.__collectExtra=function(){
+    const srcSel=$("#trSrcLang"),tgtSel=$("#trTgtLang");
+    return {
+      theme:themePref,
+      settings:{
+        classroomLang,sceneLang,bridgeLangVal,bridgeTabVal,quizLangVal,customLangVal,
+        curSongId:curSong?curSong.id:null,
+        coachLangVal,coachLevel:level,masked,
+        reviewLangVal,reviewCount,kanaType,track,jpLevel,lessonCatVal,vocabCatVal,travelVal,
+        enLevelVal,multiVal,dualShowZh,
+        skillLangVal,skillCount,skillLevelIdx,readVal,sprintVal,
+        examLangFilterVal,gameLang,gameLevelIdx,gameCount,
+        vocabCatId,vocabCount,storyCount,storySpeed,dailyCount,examCount,
+        trSrc:(srcSel&&srcSel.value)?srcSel.value:"zh",
+        trTgt:(tgtSel&&tgtSel.value)?tgtSel.value:"ja"
+      },
+      trHistory:trHistory,trLast:trLast,notes:notes,readScore:readScore
+    };
+  };
+
+  const num=(v,min)=> (typeof v==="number"&&Number.isFinite(v)&&v>=min)?Math.floor(v):null;
+  const oneOf=(v,list,fb)=> list.includes(v)?v:fb;
+  function applySettings(st){
+    if(!st||typeof st!=="object")return;
+    classroomLang=oneOf(st.classroomLang,LANGS16,classroomLang);
+    sceneLang=oneOf(st.sceneLang,LANGS16,sceneLang);
+    bridgeLangVal=oneOf(st.bridgeLangVal,LANGS16,bridgeLangVal);
+    bridgeTabVal=oneOf(st.bridgeTabVal,["words","patterns","quiz"],bridgeTabVal);
+    quizLangVal=oneOf(st.quizLangVal,["all",...LANGS16],quizLangVal);
+    customLangVal=oneOf(st.customLangVal,LANGS16,customLangVal);
+    if(st.curSongId){const sng=SONGS.find(x=>x.id===st.curSongId);if(sng)curSong=sng;}
+    coachLangVal=oneOf(st.coachLangVal,LANGS16,coachLangVal);
+    level=oneOf(st.coachLevel,["all","入門","基礎","中階","進階"],level);
+    if(typeof st.masked==="boolean")masked=st.masked;
+    reviewLangVal=oneOf(st.reviewLangVal,["all",...LANGS16],reviewLangVal);
+    if(num(st.reviewCount,1)!==null)reviewCount=num(st.reviewCount,1);
+    kanaType=oneOf(st.kanaType,["hira","kata"],kanaType);
+    jpLevel=oneOf(st.jpLevel,["N5","N4","N3","N2","N1"],jpLevel);
+    track=oneOf(st.track,["zero","N5","N4","N3","N2","N1"],track);
+    if(typeof st.lessonCatVal==="string"&&st.lessonCatVal)lessonCatVal=st.lessonCatVal;
+    if(typeof st.vocabCatVal==="string"&&st.vocabCatVal)vocabCatVal=st.vocabCatVal;
+    if(typeof st.travelVal==="string"&&st.travelVal)travelVal=st.travelVal;
+    if(typeof st.enLevelVal==="string"&&st.enLevelVal)enLevelVal=st.enLevelVal;
+    multiVal=oneOf(st.multiVal,LANGS16.filter(l=>l!=="ja"&&l!=="en"),multiVal);
+    if(typeof st.dualShowZh==="boolean")dualShowZh=st.dualShowZh;
+    skillLangVal=oneOf(st.skillLangVal,LANGS16,skillLangVal);
+    if(num(st.skillCount,1)!==null)skillCount=num(st.skillCount,1);
+    skillLevelIdx=(st.skillLevelIdx===null||num(st.skillLevelIdx,0)!==null)?st.skillLevelIdx:skillLevelIdx;
+    if(typeof st.readVal==="string"&&st.readVal)readVal=st.readVal;
+    if(typeof st.sprintVal==="string"&&st.sprintVal)sprintVal=st.sprintVal;
+    examLangFilterVal=oneOf(st.examLangFilterVal,["all",...LANGS16],examLangFilterVal);
+    gameLang=oneOf(st.gameLang,LANGS16,gameLang);
+    gameLevelIdx=(st.gameLevelIdx===null||num(st.gameLevelIdx,0)!==null)?st.gameLevelIdx:gameLevelIdx;
+    if(num(st.gameCount,1)!==null)gameCount=num(st.gameCount,1);
+    if(typeof st.vocabCatId==="string"&&st.vocabCatId)vocabCatId=st.vocabCatId;
+    if(num(st.vocabCount,1)!==null)vocabCount=num(st.vocabCount,1);
+    if(num(st.storyCount,1)!==null)storyCount=num(st.storyCount,1);
+    if(typeof st.storySpeed==="number"&&st.storySpeed>0)storySpeed=st.storySpeed;
+    if(num(st.dailyCount,1)!==null)dailyCount=num(st.dailyCount,1);
+    if(num(st.examCount,1)!==null)examCount=num(st.examCount,1);
+  }
+
+  function rerenderAll(){
+    const run=fn=>{try{fn();}catch(e){}};
+    run(applyTheme);
+    run(()=>{renderDailyCountSegs();renderExamCountSegs();updateMockStartLabel();});
+    run(()=>selectClassLang(classroomLang));
+    if(classroomLang==="ja"||classroomLang==="en")run(()=>renderMulti());
+    run(()=>{$$("#sceneLang button").forEach(b=>b.classList.toggle("on",b.dataset.lang===sceneLang));
+      renderHouse();renderItem();renderDlg();});
+    run(()=>{renderBridge();setQuizLang(quizLangVal);});
+    run(()=>{$$("#customLang button").forEach(b=>b.classList.toggle("on",b.dataset.lang===customLangVal));
+      renderSongPick();renderSong();});
+    run(()=>{$$("#coachLang button").forEach(b=>b.classList.toggle("on",b.dataset.clang===coachLangVal));
+      $$("#levelPick button").forEach(b=>b.classList.toggle("on",b.dataset.level===level));
+      $("#maskToggle").textContent="中文遮罩："+(masked?"開":"關");
+      buildDeck();renderFlash();});
+    run(()=>{$$("#kanaType button").forEach(b=>b.classList.toggle("on",b.dataset.k===kanaType));renderKana();});
+    run(()=>{setTrack(track==="zero"?"zero":jpLevel);});
+    run(()=>{renderLessons();renderTravel();});
+    run(()=>{renderEnDaily();renderEnWords();});
+    run(()=>setSkillLang(skillLangVal));
+    run(()=>renderGames());
+    run(()=>renderVocabBank(true));
+    run(()=>{$$("#examLangFilter button").forEach(b=>b.classList.toggle("on",b.dataset.examLang===examLangFilterVal));
+      renderExamPick();});
+    run(()=>renderReview());
+    run(()=>renderPath());
+    run(()=>refreshStats());
+    run(updateRecordsUI);
+  }
+
+  function restoreTranslate(st){
+    try{
+      initTranslate();
+      const srcSel=$("#trSrcLang"),tgtSel=$("#trTgtLang");
+      if(st&&st.trSrc&&TR_NAME[st.trSrc])srcSel.value=st.trSrc;
+      if(st&&st.trTgt&&TR_NAME[st.trTgt])tgtSel.value=st.trTgt;
+      trRenderHistory();
+      if(trLast&&trLast.result){
+        $("#trInput").value=trLast.srcText||"";
+        trShowResult(trLast.result,false);
+        trSetStatus("已還原上次翻譯："+TR_NAME[trLast.src]+" → "+TR_NAME[trLast.tgt]);
+      }
+    }catch(e){}
+  }
+
+  /* 還原：設定、翻譯歷史、筆記、閱讀分數 */
+  if(saved){
+    applySettings(saved.settings);
+    if(Array.isArray(saved.trHistory))
+      trHistory=saved.trHistory.filter(h=>h&&h.src&&h.tgt&&h.srcText&&h.result).slice(0,8);
+    if(saved.trLast&&saved.trLast.result)trLast=saved.trLast;
+    if(saved.notes&&typeof saved.notes==="object")Object.assign(notes,saved.notes);
+    if(saved.readScore&&typeof saved.readScore==="object")readScore=saved.readScore;
+  }
+  rerenderAll();
+  restoreTranslate(saved?saved.settings:null);
+  updateRecordsUI();
+
+  /* 外觀切換即時保存 */
+  const themeSeg=$("#themeSeg");
+  if(themeSeg)themeSeg.addEventListener("click",e=>{
+    const b=e.target.closest("button[data-theme-pick]");if(!b)return;
+    themePref=b.dataset.themePick;applyTheme();
+    if(typeof window.__lsSaveSoon==="function")window.__lsSaveSoon();
+    toast(themePref==="dark"?"已切換深色模式（會記住）":
+          themePref==="light"?"已切換淺色模式（會記住）":"外觀跟隨系統（會記住）");
+  });
+
+  /* 清除全部紀錄：先跳確認視窗，確認後清掉本機紀錄並同步歸零畫面 */
+  const modal=$("#clearModal");
+  function closeModal(){if(modal)modal.hidden=true;}
+  const clearBtn=$("#clearRecords");
+  if(clearBtn&&modal){
+    clearBtn.onclick=()=>{modal.hidden=false;
+      const c=$("#clearCancel");if(c)c.focus();};
+    $("#clearCancel").onclick=closeModal;
+    modal.addEventListener("click",e=>{if(e.target===modal)closeModal();});
+    document.addEventListener("keydown",e=>{
+      if(e.key==="Escape"&&!modal.hidden)closeModal();});
+    $("#clearConfirm").onclick=()=>{
+      closeModal();
+      if(typeof window.__lsSuppressSave==="function")window.__lsSuppressSave(800);
+      try{localStorage.removeItem("lingualab-progress-v1");}catch(e){}
+      S.learned.clear();S.review.clear();S.quizBest=null;S.songDone.clear();
+      S.taskDone=0;S.taskGoal=12;
+      S.stats={correct:0,wrong:0,streak:0,bestStreak:0};
+      trHistory=[];trLast=null;
+      Object.keys(notes).forEach(k=>delete notes[k]);
+      readScore={};
+      themePref="system";
+      applySettings({
+        classroomLang:"ja",sceneLang:"ja",bridgeLangVal:"ja",bridgeTabVal:"words",
+        quizLangVal:"all",customLangVal:"ja",curSongId:SONGS[0].id,
+        coachLangVal:"en",coachLevel:"all",masked:true,
+        reviewLangVal:"all",reviewCount:10,kanaType:"hira",track:"zero",jpLevel:"N5",
+        lessonCatVal:"全部",travelVal:"機場",enLevelVal:"全部",multiVal:"ko",dualShowZh:true,
+        skillLangVal:"ja",skillCount:10,skillLevelIdx:null,readVal:"ja1",sprintVal:"listen",
+        examLangFilterVal:"all",gameLang:"ja",gameLevelIdx:null,gameCount:10,
+        vocabCatId:"toeic",vocabCount:20,storyCount:8,storySpeed:0.85,
+        dailyCount:5,examCount:50});
+      try{vocabCatVal=Object.keys(N5_VOCAB)[0];}catch(e){}
+      reviewFlash.active=false;
+      try{renderReviewFlash();}catch(e){}
+      rerenderAll();
+      try{
+        const srcSel=$("#trSrcLang"),tgtSel=$("#trTgtLang");
+        if(srcSel)srcSel.value="zh";if(tgtSel)tgtSel.value="ja";
+        $("#trInput").value="";
+        trShowResult("譯文會出現在這裡",true);trSetStatus("");
+        trRenderHistory();
+      }catch(e){}
+      updateRecordsUI();
+      toast("已清除全部紀錄，畫面已歸零");
+    };
+  }
+})();
+</script>
 </body>
 </html>
+
