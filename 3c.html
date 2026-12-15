@@ -1,0 +1,841 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>3C 故障檢查大全</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#e9efec; --card:#ffffff; --card2:#f2f6f4; --ink:#12211c; --muted:#5a6d66;
+  --line:#d3ddd8; --teal:#0e7c66; --teal-dark:#0a5c4d; --amber:#b45309; --amber-bg:#fef3c7;
+  --red:#b91c1c; --red-bg:#fee2e2; --blue:#1d4ed8; --pcb:#0d3b2e; --pcb-line:#1a6b52;
+  --chip:#e0ece7; --shadow:0 2px 14px rgba(10,40,30,.08);
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#0b1411;--card:#15211c;--card2:#1a2922;--ink:#e6f0ec;--muted:#9db3aa;--line:#2a3d35;
+  --teal:#2fbf9f;--teal-dark:#2fbf9f;--amber:#fbbf24;--amber-bg:#3a2c08;--red:#f87171;--red-bg:#3d1515;
+  --blue:#93c5fd;--chip:#1e332a;--shadow:0 2px 14px rgba(0,0,0,.35);}
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Sans TC",system-ui,sans-serif;line-height:1.65;
+ padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));}
+button,[role="button"],select,summary,input{min-height:40px}
+button{font-family:inherit;cursor:pointer}
+.mono{font-family:"JetBrains Mono",monospace}
+.wrap{max-width:1080px;margin:0 auto;padding:0 16px 64px}
+/* hero */
+.hero{background:var(--pcb);color:#eafff6;border-radius:0 0 28px 28px;padding:34px 20px 26px;position:relative;overflow:hidden}
+.hero::before{content:"";position:absolute;inset:0;opacity:.35;
+ background:
+  linear-gradient(90deg,transparent 49px,var(--pcb-line) 50px,transparent 51px),
+  linear-gradient(transparent 49px,var(--pcb-line) 50px,transparent 51px);
+ background-size:50px 50px;}
+.hero-in{position:relative;max-width:1048px;margin:0 auto}
+.hero .tag{display:inline-block;background:#f59e0b;color:#1c1200;font-weight:900;font-size:13px;padding:3px 12px;border-radius:999px;letter-spacing:.08em}
+.hero h1{font-size:clamp(30px,6vw,52px);line-height:1.15;margin:14px 0 8px;font-weight:900}
+.hero p{margin:0;color:#bfe6d8;max-width:640px;font-size:16px}
+.hero-stats{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
+.hero-stats div{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);border-radius:14px;padding:10px 16px}
+.hero-stats b{font-family:"JetBrains Mono",monospace;font-size:22px;display:block;line-height:1.1}
+.hero-stats span{font-size:12px;color:#bfe6d8}
+.searchbar{margin-top:20px;display:flex;gap:8px;max-width:620px}
+.searchbar input{flex:1;border:none;border-radius:12px;padding:0 16px;font-size:16px;font-family:inherit;min-width:0}
+.searchbar button{background:#f59e0b;border:none;border-radius:12px;padding:0 20px;font-weight:900;font-size:15px;color:#1c1200}
+/* nav */
+nav.toc{background:var(--bg);padding:10px 0 6px}
+@media(min-width:761px){nav.toc{position:sticky;top:0;z-index:50}}
+section{scroll-margin-top:76px}
+nav.toc .row{display:flex;gap:8px;flex-wrap:wrap;padding-bottom:6px}
+nav.toc a{flex:none;text-decoration:none;color:var(--ink);background:var(--card);border:1px solid var(--line);
+ padding:8px 14px;border-radius:999px;font-size:14px;font-weight:700;min-height:40px;display:inline-flex;align-items:center}
+nav.toc a:hover{border-color:var(--teal);color:var(--teal-dark)}
+section{margin-top:38px}
+h2{font-size:clamp(23px,4vw,32px);font-weight:900;margin:0 0 6px;line-height:1.3}
+h2 .no{font-family:"JetBrains Mono",monospace;color:var(--teal);font-size:.65em;vertical-align:.35em;margin-right:8px}
+.lede{color:var(--muted);margin:0 0 18px;max-width:760px}
+h3{font-size:19px;font-weight:900;margin:26px 0 10px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px;box-shadow:var(--shadow)}
+.grid{display:grid;gap:14px}
+.g2{grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
+.g3{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+.g4{grid-template-columns:repeat(auto-fit,minmax(160px,1fr))}
+/* safety */
+.safety{background:var(--red-bg);border:2px solid var(--red);border-radius:18px;padding:20px}
+.safety h2{color:var(--red)}
+.safety ul{margin:8px 0 0;padding-left:22px}
+.safety li{margin:5px 0}
+.warn{background:var(--amber-bg);border:1px solid var(--amber);border-radius:14px;padding:14px 16px;margin:14px 0}
+.warn b{color:var(--amber)}
+/* pills / tabs */
+.pills{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
+.pill{border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:8px 16px;font-size:15px;font-weight:700}
+.pill.on{background:var(--teal);border-color:var(--teal);color:#fff}
+@media (prefers-color-scheme:dark){.pill.on{color:#06231b}}
+/* wizard */
+.wiz-step{font-family:"JetBrains Mono",monospace;font-size:13px;color:var(--teal);font-weight:700;letter-spacing:.1em}
+.result{border:2px solid var(--teal);border-radius:18px;padding:20px;background:var(--card);margin-top:16px}
+.result h3{margin-top:0}
+ol.steps{padding-left:26px;margin:10px 0}
+ol.steps li{margin:8px 0}
+ol.steps li::marker{font-family:"JetBrains Mono",monospace;font-weight:700;color:var(--teal)}
+.meta{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.meta span{background:var(--chip);border-radius:999px;padding:3px 12px;font-size:13px;font-weight:700}
+.meta span.danger{background:var(--red-bg);color:var(--red)}
+/* fault cards */
+.fault{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;box-shadow:var(--shadow)}
+.fault h3{margin:0 0 4px;font-size:17px}
+.fault .dev{font-size:12px;font-weight:900;color:var(--teal);letter-spacing:.06em}
+.fault p{margin:6px 0;color:var(--muted);font-size:14.5px}
+.fault details{margin-top:8px}
+.fault summary{font-weight:800;color:var(--teal-dark);cursor:pointer;display:flex;align-items:center}
+.fault ol{padding-left:24px;margin:8px 0}
+.fault ol li{margin:6px 0;font-size:15px}
+.causes{font-size:14px;background:var(--card2);border-radius:10px;padding:10px 14px;margin-top:10px}
+/* tables */
+.tbl{width:100%;border-collapse:collapse;background:var(--card);border-radius:14px;overflow:hidden;box-shadow:var(--shadow)}
+.tbl th,.tbl td{padding:11px 14px;text-align:left;border-bottom:1px solid var(--line);font-size:15px;vertical-align:top}
+.tbl th{background:var(--pcb);color:#eafff6;font-weight:800}
+.tbl tr:last-child td{border-bottom:none}
+.tbl td:first-child{font-weight:700;white-space:nowrap}
+@media(max-width:640px){.tbl td:first-child{white-space:normal}.tbl th,.tbl td{padding:9px 10px;font-size:14px}}
+/* sense cards */
+.sense{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;text-align:left;box-shadow:var(--shadow)}
+.sense .big{font-size:34px;font-weight:900;color:var(--teal);line-height:1}
+.sense h3{margin:8px 0 4px;font-size:17px}
+.sense p{margin:0;color:var(--muted);font-size:14.5px}
+/* accordion */
+details.acc{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:4px 20px;margin-bottom:12px;box-shadow:var(--shadow)}
+details.acc summary{font-weight:900;font-size:17px;cursor:pointer;padding:14px 0;display:flex;align-items:center;gap:8px}
+details.acc .body{padding-bottom:16px}
+details.acc ol,details.acc ul{padding-left:24px}
+details.acc li{margin:7px 0}
+/* multimeter */
+.meter-wrap{display:grid;grid-template-columns:300px 1fr;gap:22px;align-items:start}
+@media(max-width:760px){.meter-wrap{grid-template-columns:1fr;justify-items:center}}
+.meter{background:#1f2937;border-radius:26px;padding:18px 16px 22px;width:280px;color:#fff;box-shadow:0 10px 30px rgba(0,0,0,.3)}
+.meter .brand{font-family:"JetBrains Mono",monospace;font-size:12px;letter-spacing:.15em;color:#fbbf24;text-align:center}
+.lcd{background:#c8d6b8;color:#1a2b12;border-radius:10px;padding:14px 16px;margin:12px 0;text-align:right;border:3px inset #9db38a}
+.lcd .val{font-family:"JetBrains Mono",monospace;font-size:40px;font-weight:700;line-height:1}
+.lcd .unit{font-family:"JetBrains Mono",monospace;font-size:15px;font-weight:700}
+.dial{width:190px;height:190px;border-radius:50%;background:#111827;margin:14px auto;position:relative;border:4px solid #374151}
+.dial .pointer{position:absolute;left:50%;top:50%;width:6px;height:78px;background:#f59e0b;border-radius:3px;transform-origin:50% 0;transition:transform .45s cubic-bezier(.3,1.4,.5,1)}
+.dial .hub{position:absolute;left:50%;top:50%;width:44px;height:44px;border-radius:50%;background:#374151;transform:translate(-50%,-50%);border:3px solid #4b5563}
+.jacks{display:flex;justify-content:space-around;margin-top:8px;font-family:"JetBrains Mono",monospace;font-size:11px;text-align:center}
+.jack{width:26px;height:26px;border-radius:50%;margin:0 auto 4px;border:3px solid #4b5563}
+.jack.black{background:#000}.jack.red{background:#dc2626}.jack.grey{background:#6b7280}
+.mode-btns{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.mode-btn{border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;padding:8px 14px;font-weight:800;font-size:15px}
+.mode-btn.on{background:#f59e0b;border-color:#f59e0b;color:#1c1200}
+/* resistor calc */
+.bands{display:flex;gap:14px;flex-wrap:wrap;margin:16px 0}
+.band label{display:block;font-size:13px;font-weight:800;color:var(--muted);margin-bottom:5px}
+.band select{font-size:15px;font-family:inherit;padding:6px 10px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:var(--ink)}
+.resistor-vis{display:flex;align-items:center;gap:0;margin:18px 0}
+.resistor-vis .lead{height:4px;background:#9ca3af;flex:1;min-width:24px}
+.resistor-vis .body{background:#d9b382;border-radius:26px;padding:16px 30px;display:flex;gap:14px;border:2px solid #b98f56}
+.resistor-vis .stripe{width:14px;height:52px;border-radius:3px}
+.big-read{font-family:"JetBrains Mono",monospace;font-size:clamp(26px,5vw,38px);font-weight:700;color:var(--teal-dark)}
+/* components */
+.comp{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;box-shadow:var(--shadow);text-align:left;width:100%;color:var(--ink)}
+.comp:hover{border-color:var(--teal)}
+.comp svg{width:100%;height:74px}
+.comp h3{margin:8px 0 2px;font-size:16.5px}
+.comp .en{font-family:"JetBrains Mono",monospace;font-size:11.5px;color:var(--muted);letter-spacing:.04em}
+.comp p{margin:6px 0 0;font-size:14px;color:var(--muted)}
+dialog{border:none;border-radius:20px;padding:0;max-width:min(620px,92vw);background:var(--card);color:var(--ink);box-shadow:0 24px 60px rgba(0,0,0,.4)}
+dialog::backdrop{background:rgba(0,0,0,.55)}
+.dlg-in{padding:24px}
+.dlg-in svg{width:100%;height:110px}
+.dlg-in h3{margin:10px 0 2px;font-size:22px}
+.dlg-in dt{font-weight:900;margin-top:14px;color:var(--teal-dark)}
+.dlg-in dd{margin:3px 0 0}
+.close-btn{width:100%;margin-top:20px;background:var(--teal);color:#fff;border:none;border-radius:12px;font-size:16px;font-weight:900;padding:12px}
+@media (prefers-color-scheme:dark){.close-btn{color:#06231b}}
+/* repair */
+.repair-meta{display:flex;gap:8px;flex-wrap:wrap;margin:2px 0 12px}
+.repair-meta span{background:var(--chip);border-radius:999px;padding:3px 12px;font-size:13px;font-weight:700}
+.repair-meta span.danger{background:var(--red-bg);color:var(--red)}
+.repair-sub{font-weight:900;color:var(--teal-dark);margin:16px 0 6px;font-size:15.5px}
+.testbox{background:var(--card2);border-radius:12px;padding:12px 16px;margin-top:14px}
+.testbox p{margin:4px 0}
+details.acc summary .sum-dev{font-size:12px;font-weight:900;color:var(--teal);letter-spacing:.06em;flex:none}
+.repair-link{display:inline-flex;align-items:center;min-height:40px;font-weight:800;color:var(--teal-dark)}
+/* flow */
+.flow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:16px 0}
+.flow .node{background:var(--pcb);color:#eafff6;border-radius:12px;padding:10px 16px;font-weight:800;font-size:15px}
+.flow .arrow{color:var(--teal);font-weight:900;font-size:18px}
+footer{margin-top:52px;color:var(--muted);font-size:14px;border-top:1px solid var(--line);padding-top:18px}
+.empty{color:var(--muted);padding:22px;text-align:center}
+.kbd{font-family:"JetBrains Mono",monospace;background:var(--chip);border-radius:6px;padding:1px 8px;font-size:13.5px;font-weight:700}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="hero-in">
+    <span class="tag">維修工作台 · REPAIR BENCH</span>
+    <h1>3C 故障檢查大全</h1>
+    <p>電腦、手機、遊戲機、家電壞了先別急著送修。從基礎檢測、拆解手法、實際維修步驟、三用電表測量，到電子元件認識，一步一步自己找出問題、動手修好它。</p>
+    <div class="hero-stats">
+      <div><b id="statFaults">–</b><span>常見故障案例</span></div>
+      <div><b id="statRepairs">–</b><span>維修步驟教學</span></div>
+      <div><b id="statComps">–</b><span>電子元件圖鑑</span></div>
+      <div><b>7</b><span>電表測量模式</span></div>
+      <div><b>5</b><span>感官檢測法</span></div>
+    </div>
+    <form class="searchbar" id="heroSearch">
+      <input id="heroQ" type="search" placeholder="搜尋症狀：例如「不開機」「電池膨脹」「沒聲音」" aria-label="搜尋故障症狀">
+      <button type="submit">找故障</button>
+    </form>
+  </div>
+</header>
+
+<div class="wrap">
+<nav class="toc" aria-label="章節目錄"><div class="row">
+  <a href="#safety">⚠ 安全守則</a><a href="#wizard">快速診斷</a><a href="#basic">基礎檢測</a>
+  <a href="#faults">各裝置故障</a><a href="#teardown">拆解教學</a><a href="#repair">維修步驟</a><a href="#meter">三用電表</a>
+  <a href="#components">電子元件圖鑑</a><a href="#tools">工具與保養</a>
+</div></nav>
+
+<section id="safety" class="safety">
+  <h2>先看安全，再動手</h2>
+  <p style="margin:0">維修的第一課不是技術，是安全。下面任何一條沒把握，就停手找專業維修。</p>
+  <ul>
+    <li><b>斷電再拆：</b>拆任何電器前先拔插頭、拔電池。台灣市電 110V（冷氣、烘衣機等可能是 220V），足以致命。</li>
+    <li><b>電容會蓄電：</b>電源供應器、微波爐、舊電視、閃光燈拔電後，電容仍可能存有高壓。微波爐與 CRT 電視<b>不要自行拆</b>。</li>
+    <li><b>鋰電池膨脹、破損、發燙：</b>立刻停止使用、遠離易燃物，不要戳、不要壓、不要充電，送回收或維修站處理。</li>
+    <li><b>量市電要謹慎：</b>三用電表量插座前確認檔位在 AC 電壓、表筆插對孔；檔位錯誤（例如電阻檔量市電）會燒表甚至爆炸。</li>
+    <li><b>保固內先送修：</b>自行拆機會讓保固失效；防水手機拆過就不再防水。先確認保固狀態再決定。</li>
+    <li><b>備份資料：</b>手機、電腦維修前先備份，換主機板、刷機、格式化都可能讓資料消失。</li>
+  </ul>
+</section>
+
+<section id="wizard">
+  <h2><span class="no">01</span>快速診斷精靈</h2>
+  <p class="lede">選你的裝置和症狀，馬上得到一份由淺入深的檢查順序。原則永遠是：先查電源、再查連接、最後才拆機。</p>
+  <div class="card">
+    <div class="wiz-step">STEP 1 — 選裝置</div>
+    <div class="pills" id="wizDevices"></div>
+    <div class="wiz-step">STEP 2 — 選症狀</div>
+    <div class="pills" id="wizSymptoms"></div>
+    <div id="wizResult"></div>
+  </div>
+</section>
+
+<section id="basic">
+  <h2><span class="no">02</span>基礎檢測：五感 + 電源鏈</h2>
+  <p class="lede">老技師拿到故障機，第一件事不是拆，而是「看、聽、聞、摸、測」。八成故障在這一步就能縮小範圍。</p>
+  <div class="grid g4" id="senses"></div>
+
+  <h3>電源鏈檢查法（所有「不開機」通用）</h3>
+  <p>電從牆壁一路送到晶片，任何一環斷掉就開不了機。由外而內逐段確認，不要跳步：</p>
+  <div class="flow">
+    <span class="node">插座有電？</span><span class="arrow">→</span>
+    <span class="node">電源線 / 變壓器</span><span class="arrow">→</span>
+    <span class="node">充電孔 / 開關</span><span class="arrow">→</span>
+    <span class="node">電池</span><span class="arrow">→</span>
+    <span class="node">主機板供電</span><span class="arrow">→</span>
+    <span class="node">晶片啟動</span>
+  </div>
+  <div class="grid g2">
+    <div class="card">
+      <h3 style="margin-top:0">交叉測試法</h3>
+      <p>懷疑哪個零件，就拿一個<b>確定正常</b>的同類零件交換：換充電線、換變壓器、換插座、換螢幕線、把記憶體換槽。故障跟著零件走，就是它壞；故障留在原地，就是主機的問題。這是最便宜也最可靠的診斷法。</p>
+    </div>
+    <div class="card">
+      <h3 style="margin-top:0">最小系統法（電腦專用）</h3>
+      <p>拔到只剩「主機板 + CPU + 一條記憶體 + 電源」，能開機再逐一加回顯卡、硬碟、其他記憶體。加到哪個就壞，就是哪個出問題。手機、遊戲機同理：先移除外接裝置、記憶卡、保護殼再測。</p>
+    </div>
+    <div class="card">
+      <h3 style="margin-top:0">軟體還是硬體？</h3>
+      <p>能進 BIOS / Recovery / 安全模式，通常是軟體問題；連 Logo 都看不到、完全無反應，多半是硬體。更新後才壞、裝了某個 App 才壞，先想軟體；摔過、進水、雷擊後才壞，先想硬體。</p>
+    </div>
+    <div class="card">
+      <h3 style="margin-top:0">記錄症狀</h3>
+      <p>什麼時候開始？之前發生什麼事（更新、摔落、停電）？是完全沒反應還是有燈號？有沒有嗶嗶聲、錯誤碼？把這些記下來，自己查或送修都快很多。燈號與嗶聲就是機器在「說話」。</p>
+    </div>
+  </div>
+
+  <h3>常見電壓速查（量測時對照）</h3>
+  <table class="tbl">
+    <tr><th>位置</th><th>正常值</th><th>備註</th></tr>
+    <tr><td>台灣插座</td><td class="mono">AC 110V（±10%）</td><td>冷氣專用迴路可能 AC 220V</td></tr>
+    <tr><td>USB-A / USB-C 充電</td><td class="mono">DC 5V</td><td>快充協商後可升至 9V / 12V / 20V</td></tr>
+    <tr><td>手機鋰電池</td><td class="mono">DC 3.7–4.35V</td><td>低於 3.0V 可能已過放保護</td></tr>
+    <tr><td>筆電變壓器</td><td class="mono">DC 19–20V</td><td>USB-C 筆電多為 20V PD</td></tr>
+    <tr><td>桌機電源供應器</td><td class="mono">3.3V / 5V / 12V</td><td>誤差 ±5% 內正常；紫線 5VSB 待機</td></tr>
+    <tr><td>主機板鈕扣電池</td><td class="mono">DC 3V（CR2032）</td><td>低於 2.7V 建議更換，會造成時間跑掉</td></tr>
+    <tr><td>汽車電瓶</td><td class="mono">DC 12.6V</td><td>發動後發電機充電約 13.8–14.4V</td></tr>
+  </table>
+</section>
+
+<section id="faults">
+  <h2><span class="no">03</span>各裝置常見故障大全</h2>
+  <p class="lede">點裝置分類，或直接搜尋症狀。每個案例都附可能原因與由淺入深的檢查步驟，展開就能照著做。</p>
+  <div class="pills" id="faultTabs"></div>
+  <div style="display:flex;gap:8px;max-width:520px">
+    <input id="faultQ" type="search" placeholder="搜尋：不開機、過熱、沒聲音、充電…" aria-label="搜尋故障"
+      style="flex:1;min-width:0;border:1.5px solid var(--line);border-radius:12px;padding:0 14px;font-size:15px;font-family:inherit;background:var(--card);color:var(--ink)">
+  </div>
+  <p id="faultCount" style="color:var(--muted);font-size:14px"></p>
+  <div class="grid g2" id="faultGrid"></div>
+</section>
+
+<section id="teardown">
+  <h2><span class="no">04</span>拆解教學：拆法與手法</h2>
+  <p class="lede">拆得開不難，拆完裝得回去、還不留痕跡才是功夫。先掌握通用原則，再看各裝置的拆法。</p>
+
+  <div class="grid g3">
+    <div class="card"><h3 style="margin-top:0">螺絲管理</h3><p>拆下來的螺絲<b>依位置排好</b>，或貼在紙上畫位置圖、拍照記錄。長短螺絲裝錯孔會頂穿主機板或螢幕——這是新手最常見的二次傷害。</p></div>
+    <div class="card"><h3 style="margin-top:0">防靜電</h3><p>摸金屬水龍頭或機殼放電再碰主機板；穿棉質衣物、避免地毯上作業。靜電看不見，卻能打壞晶片。有防靜電手環更好。</p></div>
+    <div class="card"><h3 style="margin-top:0">排線與接頭</h3><p>排線插座多有小卡扣：先掀開卡扣再抽排線，<b>不要硬拉</b>。同軸天線頭垂直往上拔。記住每個接頭的方向，拍照再拔。</p></div>
+    <div class="card"><h3 style="margin-top:0">卡扣與膠</h3><p>塑膠卡扣用撬棒沿縫滑動逐個鬆開，聽到輕響再前進。背膠（手機螢幕/背蓋）需加熱約 70–80°C 軟化，再用吸盤 + 薄撬片慢慢切，<b>不要用金屬刀片</b>。</p></div>
+    <div class="card"><h3 style="margin-top:0">電池先斷開</h3><p>開蓋後第一件事：<b>斷開電池排線</b>，再碰其他零件。帶電拆裝一短路就燒主機板。膨脹電池不要撬，用酒精滴入背膠軟化後慢慢拉出。</p></div>
+    <div class="card"><h3 style="margin-top:0">散熱膏與墊片</h3><p>拆過散熱器就要<b>重塗散熱膏</b>（米粒大小、十字或薄塗）。導熱墊片記住厚度和位置，破損就換新，厚度不同會壓壞晶片或接觸不良。</p></div>
+  </div>
+
+  <h3>螺絲頭認識（選錯起子會滑牙）</h3>
+  <table class="tbl">
+    <tr><th>螺絲頭</th><th>常見於</th><th>工具</th></tr>
+    <tr><td>十字 Phillips</td><td>桌機、家電、筆電</td><td>PH0 / PH1 / PH2</td></tr>
+    <tr><td>五角 Pentalobe</td><td>iPhone 底部兩顆</td><td>P2（0.8mm）</td></tr>
+    <tr><td>三點 Y 型 Tri-point</td><td>iPhone 內部、Switch</td><td>Y000 / Y00</td></tr>
+    <tr><td>六角星 Torx</td><td>筆電、遊戲機、硬碟</td><td>T5 / T6 / T8 / T10</td></tr>
+    <tr><td>內六角 Hex</td><td>腳踏車、部分機殼</td><td>H1.5–H4</td></tr>
+    <tr><td>一字 / 三角</td><td>老家電、玩具、防拆</td><td>對應尺寸，三角需專用</td></tr>
+  </table>
+  <div class="warn"><b>滑牙了怎麼辦？</b>先換大一號或新起子用力下壓慢轉；墊一小片橡皮筋增加摩擦；還是不行用螺絲取出器。千萬別越轉越圓。</div>
+
+  <h3>各裝置拆法步驟</h3>
+  <div id="teardownList"></div>
+</section>
+
+<section id="repair">
+  <h2><span class="no">05</span>維修步驟大全：確認故障後，實際怎麼修</h2>
+  <p class="lede">前面章節教你「找出壞在哪」，這一章教你「把它修好」。每個維修都照同一個節奏走：準備工具與零件 → 斷電拆解 → 更換或修復 → 先裸測再組裝 → 完工測試。點開任一項，就能照步驟一步一步做。</p>
+
+  <div class="flow">
+    <span class="node">1 備份 + 斷電</span><span class="arrow">→</span>
+    <span class="node">2 確認故障零件</span><span class="arrow">→</span>
+    <span class="node">3 備齊工具與零件</span><span class="arrow">→</span>
+    <span class="node">4 拍照拆解</span><span class="arrow">→</span>
+    <span class="node">5 更換 / 修復</span><span class="arrow">→</span>
+    <span class="node">6 裸測功能</span><span class="arrow">→</span>
+    <span class="node">7 組裝回原</span><span class="arrow">→</span>
+    <span class="node">8 完整測試</span>
+  </div>
+
+  <div class="grid g3">
+    <div class="card"><h3 style="margin-top:0">維修前</h3><p>先備份資料、確認保固；零件<b>對型號再買</b>（拍下機身標籤與舊零件編號）。桌面清空、光線充足，準備分格盒放螺絲。沒把握的步驟先看完該項全部步驟再動手。</p></div>
+    <div class="card"><h3 style="margin-top:0">維修中</h3><p>每拆一層拍一張照；螺絲依位置排好；排線先掀卡扣再抽。<b>換上新零件先不要封蓋</b>，接電裸測主要功能正常了，才組裝回去——封好才發現沒裝好最浪費時間。</p></div>
+    <div class="card"><h3 style="margin-top:0">維修後</h3><p>不只測修好的那個功能：喇叭、相機、充電、按鍵、Wi-Fi 都快速跑一遍。觀察 10 分鐘有無異常發熱或異味。舊電池、壞零件依規定回收，不要丟一般垃圾。</p></div>
+  </div>
+
+  <h3>選裝置，看維修步驟</h3>
+  <div class="pills" id="repairTabs"></div>
+  <div style="display:flex;gap:8px;max-width:520px">
+    <input id="repairQ" type="search" placeholder="搜尋維修：換電池、換螢幕、電容、搖桿…" aria-label="搜尋維修步驟"
+      style="flex:1;min-width:0;border:1.5px solid var(--line);border-radius:12px;padding:0 14px;font-size:15px;font-family:inherit;background:var(--card);color:var(--ink)">
+  </div>
+  <p id="repairCount" style="color:var(--muted);font-size:14px"></p>
+  <div id="repairList"></div>
+  <div class="warn"><b>什麼時候該停手送修？</b>需要焊接晶片、主機板短路找不到點、膨脹電池、涉及市電高壓（微波爐、電視背光驅動、冷氣冷媒），或零件比整台殘值還貴時，送修或換新通常更划算。自己修的價值在「簡單零件自己換」，不在硬拚高風險維修。</div>
+</section>
+
+<section id="meter">
+  <h2><span class="no">06</span>三用電表測量實作</h2>
+  <p class="lede">三用電表（萬用表）是維修的眼睛。點下面的檔位，看它量什麼、表筆怎麼插、正常讀數長怎樣。口訣：<b>黑筆永遠插 COM，紅筆量電壓/電阻插 VΩ，量電流才換 mA/A 孔。</b></p>
+  <div class="card">
+    <div class="meter-wrap">
+      <div class="meter" aria-hidden="true">
+        <div class="brand">DIGITAL MULTIMETER</div>
+        <div class="lcd"><span class="val" id="lcdVal">0.00</span> <span class="unit" id="lcdUnit">V ⎓</span></div>
+        <div class="dial"><div class="pointer" id="dialPointer"></div><div class="hub"></div></div>
+        <div class="jacks">
+          <div><div class="jack grey"></div>10A</div>
+          <div><div class="jack grey"></div>mA</div>
+          <div><div class="jack black"></div>COM</div>
+          <div><div class="jack red"></div>VΩ</div>
+        </div>
+      </div>
+      <div>
+        <div class="mode-btns" id="modeBtns"></div>
+        <div id="modeDetail"></div>
+      </div>
+    </div>
+  </div>
+
+  <h3>量測前檢查清單</h3>
+  <div class="grid g3">
+    <div class="card"><h3 style="margin-top:0">1. 先量已知電源</h3><p>量一顆確定有電的電池（例如 1.5V 乾電池）確認電表和表筆正常，避免「電表沒電誤判機器壞」。</p></div>
+    <div class="card"><h3 style="margin-top:0">2. 檔位由大到小</h3><p>不確定電壓大小時，先轉最高檔再往下調，保護電表。自動量程的數位表可省略，但檔位種類不能錯。</p></div>
+    <div class="card"><h3 style="margin-top:0">3. 量電阻必斷電</h3><p>電阻、導通、二極體檔<b>只能量斷電的電路</b>，帶電量測會燒表且讀數無意義。電容先放電再量。</p></div>
+  </div>
+
+  <h3>電阻色碼計算器</h3>
+  <p class="lede">電阻身上的色環就是它的阻值。選四個色環的顏色，馬上算出阻值與誤差——量測前先知道「應該是多少」，才知道它有沒有壞。</p>
+  <div class="card">
+    <div class="resistor-vis"><div class="lead"></div><div class="body" id="resBody"></div><div class="lead"></div></div>
+    <div class="bands" id="bandSelects"></div>
+    <div class="big-read" id="resResult"></div>
+    <p style="color:var(--muted);margin:6px 0 0" id="resNote"></p>
+    <p style="margin:14px 0 0;font-size:14.5px">口訣：<b>黑棕紅橙黃綠藍紫灰白</b> = 0–9；金 = ×0.1、±5%，銀 = ×0.01、±10%。貼片電阻看數字：<span class="kbd">103</span> = 10×10³ = 10kΩ，<span class="kbd">472</span> = 4.7kΩ，<span class="kbd">0</span> 或 <span class="kbd">000</span> 是跳線（保險絲狀的 0Ω）。</p>
+  </div>
+
+  <h3>進階：主機板短路判斷（維修店基本功）</h3>
+  <div class="card">
+    <ol class="steps">
+      <li>斷電、拔電池，電表轉<b>二極體/導通檔</b>。</li>
+      <li>紅筆接地（螺絲孔、USB 外殼），黑筆量電源輸入端（充電孔正極、電池座正極）。</li>
+      <li>讀數 <span class="kbd">0.3–0.7V</span> 左右屬正常（經過二極體/晶片）；<span class="kbd">0.000</span> 且蜂鳴長響 = <b>對地短路</b>，多半是電容或電源晶片擊穿。</li>
+      <li>短路時不要再通電嘗試，會越燒越大。進階維修會用可調電源限流送電、摸發熱元件或用熱像儀找短路點——這一步建議交給專業。</li>
+    </ol>
+  </div>
+</section>
+
+<section id="components">
+  <h2><span class="no">07</span>電子元件認識圖鑑</h2>
+  <p class="lede">打開任何一塊主機板，上面就是這些零件在排列組合。點任一元件，看它的外觀標示、功能、怎麼用三用電表測、壞掉長什麼樣。</p>
+  <div class="pills" id="compCats"></div>
+  <div class="grid g3" id="compGrid"></div>
+</section>
+
+<section id="tools">
+  <h2><span class="no">08</span>工具清單與日常保養</h2>
+  <div class="grid g2">
+    <div class="card">
+      <h3 style="margin-top:0">入門工具包（先買這些）</h3>
+      <ul style="padding-left:22px;margin:8px 0">
+        <li><b>精密螺絲起子組</b>：含十字、五角、Y 型、Torx，磁性批頭更好用</li>
+        <li><b>三用電表</b>：自動量程、含導通蜂鳴與電容檔，CAT III 等級較安全</li>
+        <li><b>撬棒 + 撬片 + 吸盤</b>：塑膠材質，不刮傷機殼</li>
+        <li><b>鑷子</b>：彎頭 + 直頭，夾螺絲和排線</li>
+        <li><b>熱風槍或吹風機</b>：軟化背膠（控制溫度，別烤壞螢幕）</li>
+        <li><b>異丙醇（IPA 99%）+ 軟刷</b>：清潔主機板、去氧化、除膠</li>
+        <li><b>散熱膏、導熱墊片</b>：拆散熱器必備</li>
+        <li><b>磁性螺絲墊 / 分格盒</b>：螺絲不亂跑</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3 style="margin-top:0">進階工具（想深入再買）</h3>
+      <ul style="padding-left:22px;margin:8px 0">
+        <li><b>恆溫烙鐵 + 錫絲 + 吸錫帶</b>：換電容、補焊點</li>
+        <li><b>熱風拆焊台</b>：拆貼片元件、晶片</li>
+        <li><b>可調直流電源供應器</b>：限流送電找短路、模擬電池</li>
+        <li><b>放大鏡 / 顯微鏡</b>：看焊點、燒痕、腐蝕</li>
+        <li><b>USB 電壓電流表</b>：看手機充電電流判斷主機板狀態</li>
+        <li><b>電池檢測儀、電容 ESR 表</b>：精準判斷老化程度</li>
+      </ul>
+    </div>
+  </div>
+
+  <h3>讓機器少壞一點的保養習慣</h3>
+  <div class="grid g3">
+    <div class="sense"><div class="big">熱</div><h3>散熱就是壽命</h3><p>半年清一次風扇灰塵、保持出風口暢通。長期高溫是電容、電池、焊點老化的頭號原因。</p></div>
+    <div class="sense"><div class="big">電</div><h3>電源要乾淨</h3><p>用原廠或合格充電器；重要設備加突波保護延長線。雷雨天拔插頭最保險。</p></div>
+    <div class="sense"><div class="big">水</div><h3>潮濕是隱形殺手</h3><p>台灣潮濕，久放的電器定期通電防潮；進水立刻斷電、不要開機測試、不要用吹風機熱風猛吹。</p></div>
+    <div class="sense"><div class="big">充</div><h3>電池別長期滿電</h3><p>鋰電池長期存放保持 50–80% 電量；邊充邊玩大型遊戲的高溫最傷電池。</p></div>
+    <div class="sense"><div class="big">備</div><h3>資料先備份</h3><p>硬碟、手機隨時可能無預警故障。重要資料至少兩份、一份在雲端或外接碟。</p></div>
+    <div class="sense"><div class="big">更</div><h3>更新前想一想</h3><p>系統更新前備份、插著電更新；韌體更新中斷可能變磚。老設備大版本更新前先看評價。</p></div>
+  </div>
+</section>
+
+<footer>
+  <p>本大全提供的是基礎檢測與維修知識，幫助你判斷問題、做簡單處理。涉及市電高壓、微波爐、膨脹電池、主機板晶片級維修時，請交給專業維修人員。自行拆機可能影響保固與防水，動手前請先確認。</p>
+  <p>檢查口訣複習：<b>先電源、再連接、後拆機；看聽聞摸測，交叉換件最可靠。</b></p>
+</footer>
+</div>
+
+<dialog id="compDlg"><div class="dlg-in" id="compDlgIn"></div></dialog>
+
+<script>
+/* ============ 資料：五感檢測 ============ */
+var SENSES=[
+ {g:"看",t:"看外觀與燈號",d:"裂痕、膨脹、燒焦、鏽蝕、漏液、電容凸頂。電源燈、充電燈、錯誤碼燈號閃幾下，都是線索。"},
+ {g:"聽",t:"聽聲音",d:"嗶嗶聲次數（電腦 POST 碼）、風扇異音、硬碟喀喀聲、電流滋滋聲、繼電器喀噠聲。完全沒聲也要記錄。"},
+ {g:"聞",t:"聞味道",d:"燒焦味、塑膠熔化味、電容漏液的酸味。聞到焦味立刻斷電，不要再通電測試。"},
+ {g:"摸",t:"摸溫度與震動",d:"哪裡異常發燙（晶片、電池、變壓器）？風扇有沒有轉？硬碟有沒有震動？小心燙傷，快速輕觸。"},
+ {g:"測",t:"量測驗證",d:"最後才拿三用電表量電壓、導通、阻值，用數字驗證你的猜測，而不是亂換零件碰運氣。"}
+];
+document.getElementById('senses').innerHTML=SENSES.map(function(s){
+ return '<div class="sense"><div class="big">'+s.g+'</div><h3>'+s.t+'</h3><p>'+s.d+'</p></div>';
+}).join('');
+
+/* ============ 資料：故障案例 ============ */
+var DEVICES=["電腦","手機平板","遊戲機","家電","網路周邊"];
+var FAULTS=[
+ /* 電腦 */
+ {d:"電腦",t:"按下電源完全沒反應",s:"不開機 沒反應 無燈號",c:"插座/延長線沒電、電源供應器故障、開機鍵或主機板短路、筆電電池過放。",lv:"入門",time:"15 分鐘",steps:["換一個確定有電的插座，拔掉延長線直插牆壁","桌機看電源供應器後方開關是否在 I（開）的位置，聞有無焦味","筆電拔掉變壓器、長按電源鍵 20 秒放電，再插電充電 30 分鐘後開機","交叉測試：換一顆變壓器/電源線試試","桌機拔掉所有外接裝置，只留主機板+CPU+一條記憶體最小系統測試","仍無反應且有焦味或滋滋聲：電源供應器或主機板故障，送修"]},
+ {d:"電腦",t:"有電、風扇轉，但螢幕沒畫面",s:"黑屏 無畫面 風扇轉 不開機",c:"記憶體接觸不良（最常見）、顯卡/螢幕線問題、主機板或 CPU 故障。",lv:"入門",time:"20 分鐘",steps:["確認螢幕電源燈亮、訊號線插緊、輸入來源選對（HDMI/DP）","聽嗶嗶聲：長嗶或連續短嗶多為記憶體問題","關機斷電，拔下記憶體用橡皮擦輕擦金手指，換一個插槽插回，聽到卡扣聲","有獨立顯卡的，螢幕線要插顯卡不要插主機板","清 CMOS：拔主機板鈕扣電池 1 分鐘再裝回（或短接 CLR_CMOS）","只插一條記憶體逐槽測試，找出壞槽或壞記憶體"]},
+ {d:"電腦",t:"開機藍屏 / 一直重開機",s:"藍屏 BSOD 重開機 當機 錯誤碼",c:"記憶體故障、硬碟壞軌、驅動衝突、過熱、電源不穩。",lv:"中階",time:"30–60 分鐘",steps:["記下藍屏錯誤碼（如 MEMORY_MANAGEMENT、CRITICAL_PROCESS_DIED）","進安全模式：能進去多半是驅動/軟體問題，移除最近裝的驅動或更新","跑記憶體檢測（Windows 記憶體診斷或 MemTest86）","檢查硬碟健康度（CrystalDiskInfo 看 SMART，黃色警告就快備份換碟）","看 CPU 溫度，待機超過 60°C、負載破 95°C 要清灰換散熱膏","以上正常仍藍屏：交叉測試電源供應器"]},
+ {d:"電腦",t:"越來越慢、風扇狂轉很吵",s:"變慢 卡頓 過熱 風扇吵 溫度高",c:"灰塵堵塞散熱、散熱膏乾掉、背景程式、硬碟老化（傳統 HDD）、記憶體不足。",lv:"入門",time:"30 分鐘",steps:["工作管理員看 CPU/記憶體/磁碟誰被吃滿","清風扇與散熱鰭片灰塵（斷電、用刷子+吹氣，固定風扇葉片別讓它狂轉）","筆電底部墊高或用散熱墊；桌機確認風道方向","傳統硬碟換 SSD 是老電腦最有感的升級","散熱膏超過 3–5 年建議重塗（拆散熱器前先看教學）","移除開機自動啟動的無用程式"]},
+ {d:"電腦",t:"筆電充不進電 / 電量不增反減",s:"充電 充不進電 電池 筆電",c:"變壓器功率不足或故障、充電孔鬆動、電池老化、主機板充電電路故障。",lv:"入門",time:"20 分鐘",steps:["確認用原廠或足瓦的變壓器（瓦數不足會邊用邊掉電）","搖晃充電頭看是否接觸不良，檢查充電孔有無異物或歪針","關機充電看電量是否上升，區分系統誤判","Windows 執行 powercfg /batteryreport 看電池健康度，低於 70% 建議換電池","換一顆變壓器交叉測試","仍不行：充電孔或主機板問題，送修"]},
+ {d:"電腦",t:"USB 裝置抓不到 / 沒聲音 / 網路斷斷續續",s:"USB 沒聲音 音效 網路 驅動",c:"驅動問題、連接埠接觸不良、裝置本身故障、省電設定。",lv:"入門",time:"15 分鐘",steps:["換一個 USB 孔、換一條線，插主機板後方孔優先","裝置管理員看有無驚嘆號，重新安裝驅動","沒聲音：確認輸出裝置選對（HDMI 螢幕喇叭常被誤選）、插頭插對孔（綠色）","網路：重開數據機/路由器，換網路線，更新網卡驅動","把裝置插到另一台電腦交叉測試"]},
+ /* 手機平板 */
+ {d:"手機平板",t:"手機完全不開機、充電沒反應",s:"不開機 黑屏 充電沒反應 死機",c:"電池過放、充電線/頭故障、充電孔髒污、主機板短路（進水摔落後）。",lv:"入門",time:"30 分鐘",steps:["換一條確定正常的線和充電頭，插牆壁插座不要插電腦","清充電孔棉絮（斷電、用木牙籤輕挑，不要用金屬針）","插著充 30 分鐘以上再開機，過放電池需要喚醒時間","強制重啟：iPhone 音量上、下、長按側邊鍵；iPhone 以外多為電源+音量下長按 10–20 秒","充電時摸機身：完全冰冷且無圖示，可能是充電孔或主機板問題","進水或摔過才變這樣：不要再充電，儘快送修（通電會加速腐蝕）"]},
+ {d:"手機平板",t:"電池膨脹、螢幕被頂起",s:"電池膨脹 鼓包 螢幕翹起",c:"鋰電池老化產氣，常見於使用 2 年以上、長期高溫或邊充邊玩。",lv:"危險",time:"立即處理",danger:true,steps:["立刻停止使用、不要充電、不要按壓螢幕試圖壓平","把手機放在遠離易燃物的空曠處","不要自行戳破或拆膨脹電池，有起火風險","盡快送原廠或維修站換電池，並告知電池已膨脹","舊電池務必回收，不要丟一般垃圾"]},
+ {d:"手機平板",t:"充電很慢 / 邊充邊掉電",s:"充電慢 掉電 發熱 充電",c:"線材老化、充電頭瓦數不足、背景程式耗電、電池老化、充電孔接觸不良。",lv:"入門",time:"15 分鐘",steps:["換原廠或認證快充線與頭，確認瓦數足夠","清充電孔棉絮，接觸不良會降速充電","看電池健康度（iPhone 設定內建；Android 用 AccuBattery 等）","關閉邊充邊玩大型遊戲，高溫會讓系統降速充電保護電池","用 USB 電壓電流表量：正常快充應有 9V 以上或電流 1.5A 以上","健康度低於 80% 就換電池"]},
+ {d:"手機平板",t:"螢幕觸控失靈 / 自己亂跳",s:"觸控 失靈 亂跳 鬼觸 螢幕",c:"保護貼/殼干擾、充電器漏電干擾、螢幕排線鬆脫、進水或摔傷、螢幕老化。",lv:"入門",time:"15 分鐘",steps:["撕掉保護貼、拆掉保護殼再測","拔掉充電線測：插著亂跳多為劣質充電器干擾，換原廠","重開機，更新系統","畫面有線條、黑斑、局部無反應：螢幕本體損傷需更換","摔過之後才發生：可能是排線鬆脫，送修檢查"]},
+ {d:"手機平板",t:"手機進水了",s:"進水 泡水 落水",c:"水進入機身造成短路與腐蝕，通電測試是最大傷害。",lv:"緊急",time:"立即處理",danger:true,steps:["立刻關機（還開著的話），不要按任何鍵測試","不要充電！不要用吹風機熱風、不要放米缸（效果差又有粉塵）","擦乾外表，取出 SIM 卡，放在乾燥通風處","有防水等級也不代表進水沒事，膠條老化後防水會失效","24 小時內送修拆機清洗主機板，越早處理救回率越高","資料重要且開不了機：找有資料救援能力的維修店"]},
+ {d:"手機平板",t:"沒訊號 / Wi-Fi 連不上 / 沒聲音",s:"訊號 WiFi 網路 喇叭 沒聲音",c:"飛航模式誤觸、SIM 卡接觸、系統設定、喇叭孔堵塞、天線或晶片故障。",lv:"入門",time:"15 分鐘",steps:["開關飛航模式一次，重新插拔 SIM 卡","還原網路設定（會清除 Wi-Fi 密碼，先記下）","喇叭小聲：清喇叭孔灰塵（軟刷輕刷），確認沒被保護殼擋住","聽筒沒聲音但擴音正常：聽筒故障或排線問題","更新系統後才發生：等修正版或還原設定"]},
+ /* 遊戲機 */
+ {d:"遊戲機",t:"主機不開機 / 電源燈閃爍",s:"不開機 電源燈 PS5 Switch Xbox 閃爍",c:"電源線/變壓器故障、過熱保護、主機板短路、HDMI 晶片損傷（PS 系列常見）。",lv:"入門",time:"20 分鐘",steps:["換插座、確認電源線插到底，拔掉所有外接裝置","Switch：長按電源鍵 12 秒強制關機，再充電 30 分鐘開機","PS5 藍燈閃爍不開機：拔電源線靜置 20 分鐘再插回","摸主機是否異常發燙，清理進出風口灰塵","換一條 HDMI 線和電視孔，排除顯示問題誤判不開機","雷擊或停電後發生：電源供應器可能損傷，送修"]},
+ {d:"遊戲機",t:"搖桿飄移（沒碰角色自己動）",s:"搖桿 飄移 手把 JoyCon 類比",c:"類比搖桿電位器磨損/入塵，Switch Joy-Con 與 PS 手把常見。",lv:"入門",time:"15 分鐘",steps:["先在主機設定裡做搖桿校準與死區調整","掀起搖桿底座橡膠裙邊，噴少量電子接點清潔劑，轉動搖桿數十圈","用棉花棒沾異丙醇清潔搖桿周圍","仍飄移：搖桿模組需更換（Joy-Con 可自行換模組，成本低）","保固內直接送原廠，飄移多數可免費處理"]},
+ {d:"遊戲機",t:"玩到一半自動關機 / 過熱警告",s:"過熱 自動關機 當機 溫度",c:"散熱孔堵塞、風扇灰塵、散熱膏/液態金屬老化、放置空間不通風。",lv:"入門",time:"30 分鐘",steps:["主機四周留至少 10 公分空間，不要塞在密閉電視櫃","清理進出風口與風扇灰塵（外殼多可徒手拆下清）","確認風扇有轉、聲音是否異常","PS5 直立/橫放都可，但確保底座裝正確不擋風口","清灰後仍過熱關機：散熱膏或液金問題，送修處理"]},
+ {d:"遊戲機",t:"讀不到遊戲片 / 光碟機異音",s:"讀不到 光碟 遊戲片 光碟機",c:"光碟刮傷髒污、雷射頭老化/入塵、光碟機馬達故障。",lv:"入門",time:"15 分鐘",steps:["檢查光碟有無刮痕，用軟布由中心向外擦拭","換另一片遊戲測試，區分片子還是主機問題","數位版遊戲能玩、光碟不行：光碟機問題","不要用清潔光碟亂刷雷射頭，可能越弄越糟","雷射頭老化需更換光碟機模組，送修"]},
+ {d:"遊戲機",t:"連不上網路 / 下載超慢",s:"網路 連線 下載 NAT WiFi",c:"Wi-Fi 訊號弱、NAT 類型限制、DNS 問題、路由器設定。",lv:"入門",time:"15 分鐘",steps:["能拉網路線就拉線，穩定度完勝 Wi-Fi","重開路由器與主機，確認其他裝置網路正常","改 DNS 為 8.8.8.8 或 1.1.1.1 試試","NAT 類型嚴格：路由器開 UPnP 或設定連接埠轉發","下載慢但測速正常：伺服器尖峰時段，避開熱門時間"]},
+ /* 家電 */
+ {d:"家電",t:"電器完全沒反應（通用）",s:"不動 沒反應 不開機 家電",c:"插座沒電、保險絲燒斷、電源線斷裂、開關故障、溫度保險絲熔斷。",lv:"入門",time:"20 分鐘",steps:["先用手機充電器測插座有沒有電，檢查無熔絲開關是否跳脫","檢查電源線有無破損、插頭有無燒黑（有就不要再用）","聞焦味、看有無燒痕","三用電表導通檔量電源線兩端是否導通（斷電量）","電鍋、吹風機等發熱電器不動：常是溫度保險絲熔斷，需拆機更換同規格","涉及市電內部維修沒把握就送修"]},
+ {d:"家電",t:"冰箱不冷 / 冷凍不結冰",s:"冰箱 不冷 冷凍 壓縮機",c:"門封條漏氣、冷凝器積灰、風扇故障、冷媒外漏、壓縮機故障。",lv:"中階",time:"30 分鐘",steps:["檢查門是否關緊、封條有無變形（夾一張紙抽出看鬆緊）","聽壓縮機有沒有運轉聲、摸冰箱兩側是否微溫散熱","清冰箱背後/底部冷凝器灰塵，確保散熱空間","冷凍有霜但冷藏不冷：風扇或風道結冰堵塞，斷電除霜 8 小時再試","壓縮機完全不動或一直運轉不停：繼電器、冷媒或壓縮機問題，找原廠技師"]},
+ {d:"家電",t:"洗衣機不排水 / 震動很大 / 漏水",s:"洗衣機 排水 漏水 震動 脫水",c:"排水濾網堵塞、排水管折到、衣物不平衡、進水管老化、門封圈破損。",lv:"入門",time:"30 分鐘",steps:["清排水濾網（機身下方小蓋，準備毛巾接水）","檢查排水管有無折彎、高度是否正確","震動大：調整機腳水平、衣物分散、取出運輸螺栓（新機）","漏水先分清位置：進水管接頭、門邊、機底，擦乾後運轉觀察","錯誤碼記下來查說明書，多數排水錯誤是濾網或水位感測問題"]},
+ {d:"家電",t:"冷氣不冷 / 漏水 / 有霉味",s:"冷氣 不冷 漏水 霉味 空調",c:"濾網堵塞、冷媒不足、排水管堵塞、室外機散熱不良。",lv:"入門",time:"30 分鐘",steps:["先清濾網（最常見原因），確認遙控設定在冷氣模式、溫度夠低","室外機風扇有無轉、周圍有無遮擋積灰","室內機漏水：多為排水管堵塞或保溫不良","出風有涼意但不夠冷、管路結霜：可能冷媒不足，需技師測壓補漏","霉味：開送風乾燥 30 分鐘，定期清洗蒸發器"]},
+ {d:"家電",t:"電視沒畫面有聲音 / 沒聲音有畫面",s:"電視 黑屏 沒畫面 沒聲音 背光",c:"背光故障（手電筒照看得到淡淡畫面）、訊號源選錯、喇叭或音訊設定、主機板故障。",lv:"入門",time:"15 分鐘",steps:["確認訊號源（HDMI 1/2）選對，換一條 HDMI 線","黑屏但有聲音：用手電筒斜照螢幕，看得到淡淡影像就是背光壞了","沒聲音：確認音量、靜音、輸出裝置設定","拔電源靜置 5 分鐘再插回（重置）","畫面有直線/橫線：面板或排線問題，評估維修價值"]},
+ {d:"家電",t:"電風扇不轉 / 轉很慢 / 異音",s:"電風扇 不轉 馬達 電容",c:"啟動電容老化（最常見）、軸承缺油卡住、開關故障、灰塵纏繞。",lv:"中階",time:"30 分鐘",steps:["斷電後手撥扇葉：轉不順是軸承問題，清潔上油","手撥能轉但通電不自己啟動：啟動電容老化","三用電表電容檔量電容（先放電），數值低於標示 20% 就換同規格","換電容注意耐壓與容量相同，拆前拍照記接線","馬達燒焦味或線圈短路：整台換新較划算"]},
+ /* 網路周邊 */
+ {d:"網路周邊",t:"全家網路斷線",s:"網路 斷線 WiFi 路由器 數據機",c:"數據機/路由器當機、線路問題、電信業者故障、過熱。",lv:"入門",time:"15 分鐘",steps:["看數據機燈號：PON/DSL 燈異常多為線路問題","重開順序：先關路由器和數據機，等 30 秒，先開數據機等燈號穩定再開路由器","有線連電腦測試，區分 Wi-Fi 問題還是外線問題","摸路由器是否過熱，移到通風處","仍斷線：打電信業者客服查線路與區域故障"]},
+ {d:"網路周邊",t:"印表機印不出來 / 卡紙",s:"印表機 卡紙 印不出來 墨水",c:"連線問題、驅動、紙張受潮、滾輪老化、墨水/碳粉用完。",lv:"入門",time:"20 分鐘",steps:["確認電源、紙張、墨水量，螢幕有無錯誤訊息","卡紙：斷電，沿出紙方向慢慢拉出，不要硬扯碎紙","重開印表機與電腦，清除列印佇列卡住的工作","Wi-Fi 印表機確認連到同一個網路，IP 有無跑掉","列印有白線：執行噴頭清潔（噴墨）或搖勻碳粉匣（雷射）"]},
+ {d:"網路周邊",t:"藍牙耳機單邊沒聲 / 連不上",s:"藍牙 耳機 單邊 連不上 AirPods",c:"配對紀錄衝突、單邊沒電、充電接點髒污、耳垢堵塞出音孔。",lv:"入門",time:"15 分鐘",steps:["把耳機放回充電盒確認兩邊都有在充電（接點擦乾淨）","手機藍牙設定「忘記此裝置」後重新配對","清出音孔耳垢（軟刷輕刷，不要捅）","重置耳機（依廠牌長按盒子按鈕等）","單邊完全無聲且充不進電：電池或主機板故障"]},
+ {d:"網路周邊",t:"行動電源充不進去 / 充手機沒反應",s:"行動電源 充電 電池",c:"電池過放保護、充電孔故障、線材問題、電池老化膨脹。",lv:"入門",time:"20 分鐘",steps:["換線換充電頭，插著充 1 小時看指示燈","按電源鍵喚醒，有些過放需長充才恢復","摸外殼有無膨脹變形：有就停用回收，不要拆","量輸出電壓：USB 應為 5V 左右，無輸出是電路板問題","使用多年容量明顯變小：電池老化，換新較安全"]}
+];
+
+/* ============ 資料：拆解教學 ============ */
+var TEARDOWNS=[
+ {t:"桌上型電腦",tool:"十字起子 PH2、防靜電手環（或先摸機殼）",steps:["關機、拔電源線，長按電源鍵 5 秒放掉殘電","拆側板螺絲（通常後方 2 顆手轉螺絲），側板向後滑開","先拍照記錄所有線材位置，再動手拔","拔線順序：電源線 → SATA 線 → 前面板線（電源鍵/燈號最容易裝錯，務必拍照）","拆顯卡：先鬆 PCIe 卡扣再垂直拔出，不要硬搖","拆主機板：先拆所有擴充卡與線材，再拆固定螺絲（注意銅柱位置）","組裝反序進行，開機前再檢查一遍電源線（主機板 24pin、CPU 8pin 最常忘插）"]},
+ {t:"筆記型電腦",tool:"精密十字 PH0/PH1、Torx T5、塑膠撬棒、鑷子",steps:["關機、拔變壓器；內置電池機種開蓋後第一件事斷開電池排線","拆底蓋所有螺絲（注意長短不同，依位置排好；有些藏在腳墊或貼紙下）","用撬棒沿底蓋縫隙滑動鬆開卡扣，不要硬掰一角","清風扇：固定扇葉再吹氣/刷灰，避免扇葉狂轉產生反電動勢","換記憶體/SSD：記憶體兩側卡扣外推會彈起 30 度，斜插斜拔","拆散熱器前先確認螺絲編號順序（多有 1-2-3-4 標示），對角均勻鬆開","回裝散熱器前清掉舊散熱膏、重塗新膏，螺絲對角分段鎖緊"]},
+ {t:"手機 / 平板",tool:"五角/Y型/十字精密起子、吸盤、薄撬片、熱風槍、鑷子",steps:["關機、取出 SIM 卡。先確認保固，拆了就失效且失去防水","iPhone：拆底部兩顆五角螺絲，加熱螢幕邊緣軟化膠，吸盤拉起縫隙，撬片沿邊切膠（注意排線在右側/上方，別切太深）","Android 多由背蓋拆：加熱背蓋、撬片切膠、注意指紋排線","開蓋後立刻斷開電池排線，再拆其他排線（先掀卡扣再抽）","電池背膠：拉膠條要低角度慢拉，斷了就滴異丙醇軟化，不要金屬撬電池","螢幕/背蓋回裝前清掉舊膠、貼新防水膠，壓合後靜置","裝回前先接電池開機測試觸控、相機、喇叭，正常再封蓋"]},
+ {t:"遊戲機（PS5 / Switch / Xbox）",tool:"Torx T8/T10 安全起子、十字、Y 型（Switch）、撬棒",steps:["PS5 外殼可徒手拆：提起一角向外滑，清灰不用拆螺絲；深入拆需 T8 安全 Torx（中間有凸點）","Switch 拆背蓋：Y 型螺絲（外殼）+ 十字（內部），注意散熱片與排線","Xbox Series X：背部螺絲藏在貼紙下，拆了保固貼紙即失效","清風扇與散熱鰭片是多數過熱問題的解法，不必拆到主機板","手把拆解：先拆電池再碰主機板，搖桿模組多為焊接或排線式","液態金屬散熱的機種（PS5）不要自行拆散熱器，液金外漏會短路"]},
+ {t:"家電（電風扇 / 電鍋 / 吹風機等）",tool:"十字/一字起子、三用電表、絕緣手套",steps:["拔插頭！發熱電器等完全冷卻再拆","拍照記錄接線，特別是開關與馬達的線色位置","電風扇換啟動電容：先放電（絕緣起子短接兩腳），換同容量同耐壓","電鍋不加熱：量加熱盤阻值（應導通）、溫度保險絲是否熔斷（導通檔量）","吹風機：清進風口毛絮多能解決過熱跳停；雲母片加熱絲斷裂需整組換","回裝前檢查絕緣：裸線不可碰金屬外殼，接地線要鎖回","微波爐、CRT 電視、冷氣冷媒系統：不要自行拆，交給專業"]},
+ {t:"路由器 / 印表機 / 小型周邊",tool:"十字起子、撬棒",steps:["多數外殼是卡扣+少數螺絲，螺絲常藏在腳墊或標籤下","路由器拆開多為清灰、換天線、查電容凸頂；變壓器故障比主機常見，先換變壓器","印表機卡紙先斷電再清，不要帶電拉紙","噴墨印表機久放噴頭堵塞：用原廠清潔程序，勿自行拆噴頭泡水（除非已無保固且有經驗）","小型電器變壓器（電源磚）多為超音波熔接封死，不建議拆，整顆換新"]}
+];
+
+/* ============ 資料：三用電表檔位 ============ */
+var MODES=[
+ {id:"dcv",name:"DC 直流電壓 V⎓",angle:-70,val:"5.02",unit:"V ⎓",what:"量電池、USB、變壓器輸出、主機板供電——維修最常用檔位。",how:["紅筆插 VΩ 孔、黑筆插 COM 孔","轉到 V⎓（直流）檔，自動量程免選大小","紅筆碰正極、黑筆碰負極（或接地），並聯量測——不要串聯","讀數負號代表表筆接反，不會壞，交換即可"],ok:"USB 5V、手機電池 3.7–4.35V、筆電變壓器 19–20V。誤差 ±5% 內正常，0V 代表沒電或斷路。",warn:"量電壓是並聯；千萬不要把電表串進電路量電壓。"},
+ {id:"acv",name:"AC 交流電壓 V~",angle:-35,val:"110.4",unit:"V ~",what:"量插座市電、變壓器輸入端。",how:["紅筆 VΩ、黑筆 COM，轉到 V~ 檔（量程選 200V 以上）","兩支表筆分別插入插座兩孔（不分正負）","手只握表筆絕緣柄，身體不要碰接地金屬","量完先拔表筆再轉檔"],ok:"台灣插座約 110V（99–121V 正常）。0V 是插座沒電或無熔絲開關跳脫。",warn:"市電危險！檔位或插孔錯誤可能燒表、跳電。沒把握不要量市電。"},
+ {id:"ohm",name:"電阻 Ω",angle:0,val:"9.98",unit:"kΩ",what:"量電阻值、加熱絲、馬達線圈、保險絲好壞。",how:["被測電路必須斷電！拔插頭、拔電池","紅筆 VΩ、黑筆 COM，轉 Ω 檔","表筆碰元件兩端（最好焊下一端，避免並聯電路影響）","先短接兩支表筆看歸零，確認表筆正常"],ok:"讀數接近標示值（±5–10%）正常；顯示 OL = 斷路（燒斷）；接近 0 = 短路。加熱盤、保險絲應導通有低阻值。",warn:"帶電量電阻會燒表。電路板上直接量常受並聯元件影響，讀數偏低不一定壞。"},
+ {id:"cont",name:"導通蜂鳴 •)))",angle:35,val:"0.4",unit:"Ω •)))",what:"查線路通不通：電源線斷線、保險絲、開關、焊點、排線。",how:["斷電狀態下量測","轉到蜂鳴檔，表筆碰線路兩端","有嗶聲 = 導通；無聲 = 斷路","也可量開關：按下應嗶、放開應斷"],ok:"嗶聲 + 低阻值（<10Ω）= 導通良好。保險絲不嗶就是燒了。",warn:"主機板電源端對地量測若長嗶且 0Ω，代表短路，不要通電。"},
+ {id:"diode",name:"二極體檔",angle:70,val:"0.562",unit:"V",what:"測二極體、LED、三極體接面、主機板對地壓降判短路。",how:["斷電量測，轉二極體檔","紅筆碰陽極、黑筆碰陰極（有色環端）","正向應有壓降讀數，反向顯示 OL","LED 正向會微亮"],ok:"矽二極體 0.5–0.7V、蕭特基 0.2–0.4V、LED 1.8–3.2V。雙向都 0 = 擊穿短路；雙向 OL = 斷路。",warn:"在電路板上量會受其他元件影響，懷疑時焊下一腳再量。"},
+ {id:"cap",name:"電容檔",angle:105,val:"98.6",unit:"µF",what:"測電容容量是否衰減，判斷老化凸頂電容。",how:["斷電並先放電：用電阻或絕緣起子短接兩腳（大電容小心火花）","轉電容檔，表筆碰兩腳（電解電容分正負）","等讀數穩定，容量大需要幾秒","最好焊下量測，板上量不準"],ok:"讀數在標示 ±20% 內正常；明顯偏低或 OL = 老化失效。外觀凸頂、漏液直接換，不用量。",warn:"未放電的電容會打壞電表。電源供應器大電容放電要特別小心。"},
+ {id:"amp",name:"電流檔 A",angle:140,val:"1.48",unit:"A ⎓",what:"量充電電流、待機電流，判斷主機板有無工作（維修店常用）。",how:["紅筆改插 mA 或 10A 孔（量完記得插回 VΩ！）","電表串聯進電路：斷開一條線，讓電流流過電表","先用大檔位（10A）再往下調","量完立刻把紅筆插回 VΩ 孔"],ok:"手機充電 0.5–3A；待機漏電流異常大代表主機板短路或漏電。",warn:"最危險的檔位：電流檔等於短路線，誤用來量電壓會直接短路燒表。非必要可用 USB 電流表代替。"}
+];
+
+/* ============ 資料：電子元件 ============ */
+function svg(inner){return '<svg viewBox="0 0 200 80" role="img" aria-hidden="true">'+inner+'</svg>';}
+var W='stroke="var(--muted)" stroke-width="3" fill="none" stroke-linecap="round"';
+var COMPONENTS=[
+ {n:"電阻",en:"RESISTOR",cat:"被動元件",look:"圓柱體帶色環，或貼片上印數字（103=10kΩ）。",fn:"限制電流、分壓。電路裡數量最多的元件。",test:"斷電用電阻檔量，應接近色環/標示值。",bad:"燒焦變黑、阻值變大或斷路（OL）。多因過電流燒毀，換之前先找原因。",svg:svg('<path d="M10 40 H55 M145 40 H190" '+W+'/><rect x="55" y="24" width="90" height="32" rx="16" fill="#d9b382" stroke="#b98f56" stroke-width="2"/><rect x="75" y="24" width="10" height="32" fill="#92400e"/><rect x="95" y="24" width="10" height="32" fill="#111"/><rect x="115" y="24" width="10" height="32" fill="#dc2626"/>')},
+ {n:"電解電容",en:"ELECTROLYTIC CAPACITOR",cat:"被動元件",look:"圓柱罐體，頂部有十字/ K 型防爆紋，側邊銀色條標負極，印容量與耐壓（如 1000µF 16V）。",fn:"濾波、穩壓、儲能。電源電路的要角。",test:"看外觀先：凸頂、漏液直接換。電容檔量容量，低於標示 20% 換新。",bad:"凸頂、漏液、容量衰減——老電器故障頭號元兇。更換注意正負極與耐壓不可低於原規格。",svg:svg('<path d="M85 80 V58 M115 80 V58" '+W+'/><rect x="65" y="8" width="70" height="52" rx="6" fill="#1e3a5f"/><rect x="118" y="8" width="17" height="52" fill="#cbd5e1"/><path d="M78 16 L96 34 M96 16 L78 34" stroke="#93c5fd" stroke-width="3"/>')},
+ {n:"陶瓷/貼片電容",en:"CERAMIC CAPACITOR",cat:"被動元件",look:"小黃豆狀（陶瓷）或米粒大小貼片（MLCC），多半沒印字，靠位置與電路圖判斷。",fn:"高頻濾波、去耦，每顆晶片旁邊都有一排。",test:"電容檔量容量；短路時對地量測會 0Ω——主機板短路常見兇手。",bad:"擊穿短路（造成整板不開機）、裂紋。維修店用熱像儀找發燙的那顆。",svg:svg('<path d="M75 80 V52 M125 80 V52" '+W+'/><ellipse cx="100" cy="36" rx="34" ry="20" fill="#d97706"/><rect x="30" y="26" width="26" height="16" rx="3" fill="#b45309"/><rect x="144" y="26" width="26" height="16" rx="3" fill="#b45309"/>')},
+ {n:"電感 / 線圈",en:"INDUCTOR",cat:"被動元件",look:"銅線繞在磁芯上，或貼片方塊印數字（如 2R2=2.2µH）。主機板供電區一排方塊就是它。",fn:"儲能、濾波，配合電容做 DC-DC 電壓轉換。",test:"導通檔量兩端應導通（低阻值）；斷路即損壞。",bad:"燒黑、異音（嘯叫）、焊點裂。本身很少壞，壞多半是周邊短路連帶。",svg:svg('<path d="M10 40 H35 M165 40 H190" '+W+'/><path d="M35 40 a13 13 0 0 1 26 0 a13 13 0 0 1 26 0 a13 13 0 0 1 26 0 a13 13 0 0 1 26 0 a13 13 0 0 1 26 0" stroke="#b45309" stroke-width="5" fill="none"/>')},
+ {n:"二極體",en:"DIODE",cat:"半導體",look:"黑色小圓柱，一端有銀色環（陰極），或貼片印字。",fn:"只讓電流單向通過：整流、防逆接、保護。",test:"二極體檔：正向 0.5–0.7V，反向 OL。雙向 0=擊穿，雙向 OL=斷路。",bad:"擊穿短路最常見，會造成電源短路不開機。",svg:svg('<path d="M10 40 H70 M130 40 H190" '+W+'/><rect x="70" y="28" width="60" height="24" rx="4" fill="#111827"/><rect x="116" y="28" width="10" height="24" fill="#e5e7eb"/>')},
+ {n:"LED 發光二極體",en:"LED",cat:"半導體",look:"透明/彩色膠體，長腳正極、短腳負極；貼片有極性標記。",fn:"發光指示、背光、照明。",test:"二極體檔正向會微亮，壓降 1.8–3.2V（顏色不同）。",bad:"不亮、變暗、閃爍。背光 LED 串聯壞一顆整串不亮（電視黑屏常見）。",svg:svg('<path d="M85 80 V52 M115 80 V44" '+W+'/><path d="M72 52 a28 28 0 0 1 56 0 Z" fill="#f59e0b" opacity=".85"/><path d="M130 18 l14-12 M142 30 l16-6 M120 10 l6-14" stroke="#f59e0b" stroke-width="4" stroke-linecap="round"/>')},
+ {n:"電晶體（三極體）",en:"TRANSISTOR / BJT",cat:"半導體",look:"黑色半圓或方塊，三隻腳（B/C/E），印型號如 2N3904、S8050。",fn:"放大訊號、當電子開關控制大電流。",test:"二極體檔量 B-E、B-C 兩組接面，正向約 0.6–0.7V。",bad:"擊穿短路、漏電發燙。查型號規格再換，腳位順序各型號不同。",svg:svg('<path d="M75 80 V56 M100 80 V56 M125 80 V56" '+W+'/><path d="M58 56 V22 a42 20 0 0 1 84 0 V56 Z" fill="#1f2937"/><text x="100" y="44" text-anchor="middle" fill="#e5e7eb" font-size="13" font-family="monospace">S8050</text>')},
+ {n:"MOSFET 場效電晶體",en:"MOSFET",cat:"半導體",look:"貼片方塊或帶散熱片三腳（G/D/S），主機板供電區、顯卡、充電電路大量使用。",fn:"高效電子開關，控制 CPU/GPU/充電的大電流供電。",test:"二極體檔量 D-S 應有體二極體壓降約 0.4–0.6V，短路即擊穿。",bad:"擊穿短路造成不開機、供電異常發燙。換時注意型號與耐壓耐流。",svg:svg('<path d="M70 80 V58 M100 80 V58 M130 80 V58" '+W+'/><rect x="52" y="14" width="96" height="46" rx="6" fill="#111827"/><rect x="88" y="4" width="24" height="14" rx="3" fill="#9ca3af"/><circle cx="100" cy="11" r="4" fill="#374151"/>')},
+ {n:"IC 積體電路（晶片）",en:"INTEGRATED CIRCUIT",cat:"半導體",look:"黑色方塊多腳，印型號。腳位有圓點標記第 1 腳。CPU、記憶體、電源管理晶片都是。",fn:"運算、控制、電源管理——設備的大腦與管家。",test:"量供電腳電壓是否正常、摸溫度、看有無燒痕鼓包。晶片級判斷多需電路圖。",bad:"燒穿小洞、異常發燙、供電對地短路。更換需熱風台與植錫技術，屬專業維修。",svg:svg('<g stroke="#9ca3af" stroke-width="4"><path d="M55 18 H38 M55 34 H38 M55 50 H38 M55 66 H38 M145 18 H162 M145 34 H162 M145 50 H162 M145 66 H162"/></g><rect x="55" y="8" width="90" height="66" rx="6" fill="#111827"/><circle cx="70" cy="22" r="5" fill="#e5e7eb"/><text x="104" y="48" text-anchor="middle" fill="#e5e7eb" font-size="14" font-family="monospace">IC</text>')},
+ {n:"保險絲",en:"FUSE",cat:"保護元件",look:"玻璃管內細絲，或貼片印 F 開頭編號，電路板電源入口附近。",fn:"過電流時熔斷，保護後面電路與人身安全。",test:"導通檔量：嗶=正常，不嗶=燒斷。玻璃管可目視細絲是否斷。",bad:"燒斷代表後方有短路或過載。換同規格（電流/電壓）前先找原因，換大規格等於沒保護。",svg:svg('<path d="M10 40 H45 M155 40 H190" '+W+'/><rect x="45" y="26" width="110" height="28" rx="14" fill="#bae6fd" opacity=".7" stroke="#7dd3fc" stroke-width="2"/><path d="M45 40 H90 l10-8 10 16 10-8 h35" stroke="#b45309" stroke-width="3" fill="none"/><rect x="45" y="26" width="16" height="28" fill="#9ca3af"/><rect x="139" y="26" width="16" height="28" fill="#9ca3af"/>')},
+ {n:"繼電器",en:"RELAY",cat:"控制元件",look:"藍色/黑色方塊盒，印線圈電壓（如 12V）與接點容量，家電、汽車常見。",fn:"用小電流控制大電流開關，動作時有「喀噠」聲。",test:"線圈腳量阻值應有數十至數百 Ω；通電聽喀噠聲、量接點是否導通。",bad:"接點黏死（一直通）或燒蝕不通、線圈斷路。冰箱壓縮機不啟動常查它。",svg:svg('<path d="M70 80 V62 M95 80 V62 M120 80 V62 M145 80 V62" '+W+'/><rect x="55" y="12" width="105" height="52" rx="6" fill="#1d4ed8"/><text x="107" y="44" text-anchor="middle" fill="#fff" font-size="14" font-family="monospace">12V RELAY</text>')},
+ {n:"變壓器",en:"TRANSFORMER",cat:"被動元件",look:"鐵芯纏銅線的大方塊，或電源供應器裡的黃色膠帶包覆元件。",fn:"交流電壓升降（110V→低壓），隔離市電。",test:"斷電量初級/次級線圈阻值應導通；通電量次級交流電壓。",bad:"燒焦味、線圈斷路或短路、異常發燙嗡嗡聲。市電側維修務必謹慎。",svg:svg('<rect x="60" y="10" width="80" height="60" rx="6" fill="none" stroke="#6b7280" stroke-width="6"/><path d="M60 22 a9 9 0 0 1 0 18 a9 9 0 0 1 0 18" stroke="#b45309" stroke-width="4" fill="none"/><path d="M140 22 a9 9 0 0 0 0 18 a9 9 0 0 0 0 18" stroke="#b45309" stroke-width="4" fill="none"/><path d="M30 28 H52 M30 52 H52 M148 28 H172 M148 52 H172" '+W+'/>')},
+ {n:"晶振（石英振盪器）",en:"CRYSTAL OSCILLATOR",cat:"被動元件",look:"銀色金屬小罐/貼片，印頻率如 32.768kHz、25MHz。",fn:"提供精準時鐘訊號，CPU 與時鐘靠它計時。",test:"需示波器看波形；三用電表只能量周邊電壓。無時鐘=不開機。",bad:"摔落震裂、停振造成不開機或時間不準。主機板時鐘不走常換 32.768kHz 那顆。",svg:svg('<path d="M80 80 V58 M120 80 V58" '+W+'/><rect x="58" y="14" width="84" height="46" rx="20" fill="#cbd5e1" stroke="#94a3b8" stroke-width="2"/><text x="100" y="43" text-anchor="middle" fill="#334155" font-size="13" font-family="monospace">32.768k</text>')},
+ {n:"光耦合器",en:"OPTOCOUPLER",cat:"控制元件",look:"黑色 4–8 腳 IC，常在電源供應器高低壓交界處。",fn:"用光傳訊號，隔離市電側與低壓側，兼顧控制與安全。",test:"二極體檔量輸入側 LED 壓降約 1.1V；輸出側需通電測試。",bad:"老化造成電源供應器輸出不穩、打嗝（反覆啟動）。",svg:svg('<g stroke="#9ca3af" stroke-width="4"><path d="M62 26 H42 M62 54 H42 M138 26 H158 M138 54 H158"/></g><rect x="62" y="12" width="76" height="56" rx="6" fill="#1f2937"/><path d="M84 26 v28 M92 32 l14 8 M92 48 l14-8" stroke="#fbbf24" stroke-width="3" fill="none"/>')},
+ {n:"穩壓 IC / LDO",en:"VOLTAGE REGULATOR",cat:"半導體",look:"三腳或貼片，印 7805、AMS1117-3.3 等型號，數字就是輸出電壓。",fn:"把較高電壓穩成固定低壓（5V、3.3V、1.8V）供晶片使用。",test:"通電量輸出腳電壓，應等於標示值；輸入正常輸出 0V 即損壞或後端短路。",bad:"過熱燒毀、輸出電壓漂移造成當機重開。換前先查後端有無短路。",svg:svg('<path d="M72 80 V58 M100 80 V58 M128 80 V58" '+W+'/><rect x="54" y="16" width="92" height="44" rx="6" fill="#111827"/><text x="100" y="44" text-anchor="middle" fill="#e5e7eb" font-size="13" font-family="monospace">1117-3.3</text>')},
+ {n:"壓敏電阻 / 突波保護",en:"VARISTOR (MOV)",cat:"保護元件",look:"藍色圓餅，電源入口、延長線內常見，印 471KD 等字樣。",fn:"電壓突波（雷擊）時導通吸收，保護後方電路，犧牲自己。",test:"電阻檔量應為高阻值（近乎不導通）；短路或燒黑即已犧牲。",bad:"雷擊後燒黑爆裂、造成保險絲燒斷。換新時規格要對（台灣 110V 用 471 或 391 系列）。",svg:svg('<path d="M82 80 V56 M118 80 V56" '+W+'/><circle cx="100" cy="34" r="26" fill="#2563eb"/><text x="100" y="40" text-anchor="middle" fill="#fff" font-size="13" font-family="monospace">MOV</text>')},
+ {n:"蜂鳴器 / 喇叭",en:"BUZZER / SPEAKER",cat:"輸出元件",look:"圓形小盒（蜂鳴器）或紙盆磁鐵（喇叭），標 + 號為正極。",fn:"發聲：開機嗶聲、警示、音效輸出。",test:"電阻檔量線圈阻值（喇叭約 4–32Ω）；輕觸電池應有喀聲。",bad:"無聲、破音、音圈燒斷。手機聽筒小聲先清出音孔再判壞。",svg:svg('<path d="M40 28 v24 h22 l34 26 V2 L62 28 Z" fill="#374151"/><path d="M118 26 a20 20 0 0 1 0 28 M132 16 a34 34 0 0 1 0 48" stroke="#0e7c66" stroke-width="5" fill="none" stroke-linecap="round"/>')},
+ {n:"感測器（溫度/霍爾等）",en:"SENSOR",cat:"控制元件",look:"小黑塊或金屬探頭，貼在散熱片、馬達、電池旁。",fn:"回報溫度、轉速、位置、電量，讓系統自我保護與調節。",test:"溫度感測（NTC）量阻值隨溫度變化；霍爾感測需通電量輸出跳變。",bad:"讀值異常造成風扇狂轉、誤判過熱關機、電量亂跳。",svg:svg('<path d="M72 80 V56 M100 80 V56 M128 80 V56" '+W+'/><rect x="56" y="18" width="88" height="40" rx="18" fill="#0e7c66"/><path d="M78 44 q8-16 16 0 q8 16 16 0" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round"/>')}
+];
+
+/* ============ 資料：維修步驟 ============ */
+var REPAIRS=[
+ {d:"電腦",t:"更換 / 加裝記憶體與 SSD",s:"記憶體 SSD 硬碟 升級 RAM",lv:"入門",time:"20–40 分鐘",
+  tool:"十字起子、撬棒（筆電）",part:"同規格記憶體（DDR4/DDR5 看清楚）或 SSD（SATA / M.2 NVMe 先確認介面與長度）",
+  steps:["備份資料，關機、拔電源；筆電開底蓋後先斷開電池排線","拍照記錄原有記憶體與硬碟位置、螺絲位置","記憶體：兩側卡扣向外推，記憶體彈起約 30 度後斜著抽出；新記憶體缺口對準插槽，斜插到底再下壓至卡扣扣上","桌機記憶體垂直下壓，兩端卡扣自動扣合；雙通道插在同色插槽（通常 2、4 槽）","M.2 SSD：斜插進插槽、壓平、鎖上尾端小螺絲（不要鎖太緊）；SATA SSD 換上原硬碟位置，接回電源線與資料線","先不封蓋，接電開機進 BIOS 確認抓到新容量","進系統後：新 SSD 到「磁碟管理」初始化並格式化；記憶體在工作管理員確認容量正確"],
+  test:"開機正常、容量顯示正確；跑一次記憶體診斷或拷貝大檔案，確認不藍屏、不掉碟。",
+  pit:"規格買錯最常見：DDR4 與 DDR5 不能混插、M.2 有 SATA 與 NVMe 之分。買前拍下舊零件標籤對照。"},
+ {d:"電腦",t:"清風扇 + 重塗散熱膏（過熱、風扇吵）",s:"散熱膏 清灰 風扇 過熱 筆電 桌機",lv:"中階",time:"40–60 分鐘",
+  tool:"精密起子、軟刷、吹氣罐、異丙醇、無塵布",part:"散熱膏（導熱係數 8 W/mK 以上即可）、導熱墊片（破損才換，厚度要相同）",
+  steps:["關機斷電，筆電斷開電池排線；拆底蓋或側板並拍照","先清灰：固定扇葉（用手或膠帶）再用刷子與吹氣清風扇和散熱鰭片，不要讓扇葉被氣流狂轉","拆散熱器：依螺絲編號對角分段鬆開（1→2→3→4 循環），整組平穩拿起，不要左右扭","用異丙醇擦掉晶片與散熱器底座的舊散熱膏，直到乾淨見金屬面；檢查導熱墊片有無破損移位","新散熱膏擠米粒到豌豆大小在晶片中央（或薄塗一層），不要塗太多溢出到主機板","散熱器對準孔位放下，螺絲對角分段鎖緊（不要一次鎖死一顆）","接回風扇排線、封蓋前先開機確認風扇有轉、能進系統"],
+  test:"待機溫度明顯下降（筆電約 45–60°C）、負載不再撞溫度牆降頻、風扇聲變小。",
+  pit:"散熱膏不是越多越好；導熱墊片厚度換錯會讓散熱器壓不平。液態金屬機種不要自行拆散熱器。"},
+ {d:"電腦",t:"更換桌機電源供應器",s:"電源供應器 PSU 不開機 桌機",lv:"入門",time:"30–45 分鐘",
+  tool:"十字起子、束線帶、拍照手機",part:"足瓦電源供應器（看顯卡需求，留 30% 餘裕；認明 80 PLUS 標章）",
+  steps:["關機、拔電源線，長按電源鍵 5 秒放電；打開側板拍照記錄每一條電源線插在哪","逐一拔線：主機板 24pin、CPU 8pin（左上）、顯卡 6/8pin、硬碟 SATA 電源、風扇等","拆機殼後方 4 顆螺絲，整顆電源供應器向內抽出（注意不要砸到主機板）","新電源先確認風扇朝向（朝下吸風或朝內，依機殼設計），鎖上 4 顆螺絲","依照片接回所有線：24pin 與 CPU 8pin 按到卡扣聲；模組化電源只用它附的線，不可混用舊線","整線避開風扇，先不裝側板開機測試","確認能進系統、風扇運轉正常後再裝回側板"],
+  test:"開機穩定、玩遊戲或跑負載 15 分鐘不重開機、無異味異音。",
+  pit:"模組化電源的線材各廠腳位不同，混用會燒硬碟。CPU 8pin 與顯卡 8pin 外觀像但不可互插。"},
+ {d:"電腦",t:"更換筆電內置電池",s:"筆電 電池 換電池 膨脹 續航",lv:"入門",time:"20–40 分鐘",
+  tool:"精密起子、撬棒、鑷子",part:"同型號電池（對照電池編號或筆電型號購買）",
+  steps:["備份、關機、拔變壓器；拆底蓋所有螺絲（長短分開排好）","開蓋後第一件事：斷開電池排線，再碰其他零件","拆電池固定螺絲；背膠固定的用異丙醇滴入膠縫軟化，慢慢撬起（不要用金屬工具戳電池）","舊電池若膨脹：不要撬壓，整台送修或先諮詢維修站","新電池放入定位，鎖回螺絲，最後才接上電池排線","封蓋前插變壓器開機，確認系統抓到電池、能充電","封蓋後完整充放電一次校正電量顯示"],
+  test:"充電百分比正常上升、拔電能使用、機身不異常發熱、底蓋平整無頂起。",
+  pit:"電池排線沒斷開就拆零件容易短路；新電池先核對電壓與接頭，型號差一個字可能不合。"},
+ {d:"手機平板",t:"更換手機電池",s:"手機 電池 換電池 續航 膨脹",lv:"中階",time:"40–70 分鐘",
+  tool:"五角/Y型/十字精密起子、吸盤、薄撬片、熱風槍或加熱墊、鑷子",part:"同型號電池、防水膠/背膠、螢幕膠（依拆法）",
+  steps:["備份資料、關機、取出 SIM 卡；確認保固已過期，拆機後失去防水","依機型拆螢幕或背蓋：加熱邊緣約 70–80°C 軟化膠，吸盤拉縫、撬片沿邊切膠（注意排線位置，勿切太深）","開蓋後先斷開電池排線，再拆蓋住排線的金屬壓片","電池背膠：拉膠條低角度慢拉；拉斷就滴異丙醇軟化，塑膠撬棒慢慢撬起，絕不用金屬工具戳電池","新電池先接排線裸測：開機、看電量、試充電，正常再貼膠固定","貼新防水膠、壓合螢幕或背蓋，鎖回螺絲（長短不可裝錯）","開機完整測試：充電、觸控、相機、喇叭、訊號"],
+  test:"電量顯示正常、充電不發燙、螢幕/背蓋平整貼合、所有功能正常。",
+  pit:"長螺絲裝錯孔會頂穿主機板或螢幕；電池膨脹時不要硬拆。換完前幾次充電留意異常發熱。",danger:true},
+ {d:"手機平板",t:"更換手機螢幕總成（破裂/觸控失靈）",s:"螢幕 破裂 觸控 換螢幕 總成",lv:"中階",time:"50–90 分鐘",
+  tool:"精密起子、吸盤、撬片、熱風槍、鑷子",part:"同型號螢幕總成（含框較好裝）、防水膠；先確認是 LCD 還是 OLED 版本",
+  steps:["備份、關機、取 SIM；碎玻璃先貼膠帶固定，避免刮手與掉屑進機身","加熱螢幕邊緣軟化膠，吸盤+撬片分離螢幕（排線通常在上方或右側，開蓋角度不要超過 90 度硬扯）","斷開電池排線，再拆螢幕排線壓片與排線","新螢幕先只接排線裸測：顯示、觸控全區滑動、亮度、原彩/指紋（依機型）都正常再安裝","把聽筒、感應器、前鏡頭等小零件依舊螢幕位置移植到新螢幕（無框總成才需要）","貼新膠、接回排線與電池、壓合螢幕，鎖回螺絲","完整測試：觸控四角、通話聽筒、臉部/指紋辨識、自動亮度"],
+  test:"畫面無線條色偏、觸控無死區、通話感應器能熄屏、邊框貼合無翹起。",
+  pit:"副廠螢幕可能失去原彩、防水與指紋功能；排線卡扣沒扣好會花屏。先裸測再貼膠是鐵則。"},
+ {d:"手機平板",t:"清潔 / 更換充電孔（尾插小板）",s:"充電孔 尾插 充電 接觸不良 USB-C Lightning",lv:"中階",time:"30–60 分鐘",
+  tool:"木牙籤或塑膠挑針、精密起子、撬片、熱風槍",part:"同型號尾插小板（先清潔無效才需要換）",
+  steps:["先清潔：關機，用木牙籤輕挑充電孔內棉絮，不要用金屬針刮接點；清完試充，多數「充不進」到這步就好了","仍接觸不良才拆機：依機型拆螢幕或背蓋，斷開電池排線","拆尾插小板螺絲與排線、同軸天線（垂直上拔），記住麥克風與喇叭位置","換上新小板，接回排線與天線，鎖螺絲","裸測：插充電線看電流與充電圖示、試麥克風錄音、喇叭出聲、訊號強度","正常後貼膠封蓋，完整測試一次"],
+  test:"充電穩定不中斷、快充正常、通話對方聽得到、訊號無異常衰減。",
+  pit:"尾插小板常整合麥克風與天線，買錯版本會沒訊號或沒麥克風；同軸天線頭很脆，勿斜拉。"},
+ {d:"手機平板",t:"清潔喇叭 / 聽筒，聲音變小先做這個",s:"喇叭 聽筒 聲音小 清潔 出音孔",lv:"入門",time:"10–20 分鐘",
+  tool:"軟毛刷、藍丁膠或膠帶、棉花棒、異丙醇（少量）",part:"通常免零件；聽筒損壞才換聽筒模組",
+  steps:["先排除設定：音量、靜音、藍牙是否連到別的裝置、保護殼是否擋住出音孔","軟刷輕刷喇叭孔與聽筒網，刷的方向向外帶出灰塵","藍丁膠輕壓黏起孔內髒污，重複幾次；不要用針捅防塵網","棉花棒沾少量異丙醇擦拭孔口（不要讓液體流入機身）","播放測試音比較大小；擴音正常、聽筒小聲多為聽筒網堵塞或聽筒老化","清完仍無聲：可能是聽筒/喇叭模組或排線問題，拆機更換模組"],
+  test:"通話聽筒清楚、擴音無破音、左右聲道（雙喇叭機型）都有聲。",
+  pit:"高壓空氣近距離猛吹會傷喇叭振膜；液體清潔劑不要直接噴進出音孔。"},
+ {d:"遊戲機",t:"更換搖桿模組（手把飄移）",s:"搖桿 飄移 JoyCon 手把 類比 PS5 Switch",lv:"中階",time:"30–50 分鐘",
+  tool:"Y型/十字精密起子、鑷子、撬棒；焊接式模組另需烙鐵",part:"同型號搖桿模組（Joy-Con 多為排線式免焊；PS/Xbox 多為焊接式）",
+  steps:["先校準與清潔：設定裡校準搖桿，掀起橡膠裙邊噴接點清潔劑轉動數十圈，無效才換模組","關機斷電，拆手把外殼螺絲，拍照記錄排線與彈簧位置","先斷開電池排線，再拆搖桿排線（掀卡扣抽出）或解焊舊模組（焊接式建議有經驗者做）","換上新模組，排線插到底扣好卡扣，搖桿帽裝回","封蓋前接電池開機，進搖桿校準畫面測試：中心不漂、四方向到邊","組裝外殼，玩一款需要精準瞄準的遊戲實測"],
+  test:"靜置時游標不自己移動、推到底數值能到最大值、按壓 L3/R3 正常。",
+  pit:"排線很脆，卡扣沒掀就硬抽會斷；霍爾搖桿模組可根治飄移，但要確認與機型相容。"},
+ {d:"遊戲機",t:"PS5 清灰 + 加裝 M.2 SSD",s:"PS5 清灰 SSD 擴充 過熱 風扇",lv:"入門",time:"25–40 分鐘",
+  tool:"十字起子、軟刷、吹氣罐",part:"符合規格的 M.2 NVMe SSD（PCIe 4.0、含散熱片或另購散熱片）",
+  steps:["關機、拔電源與所有線材；PS5 外殼提起一角向外滑即可徒手拆下","清風扇與進氣孔灰塵：固定扇葉再刷/吹，吸塵器用低吸力吸走灰塵","拆 SSD 擴充槽蓋板螺絲，取下原有隔離柱與螺絲","SSD 斜插進插槽、壓平，隔離柱移到對應長度孔位，鎖上螺絲，蓋回蓋板","裝回外殼接電開機，系統會要求格式化新 SSD，照畫面完成","到設定確認儲存空間，搬一款遊戲到新 SSD 測試載入"],
+  test:"開機抓到 SSD、遊戲能安裝與執行、風扇聲與溫度正常。",
+  pit:"SSD 必須帶散熱片，規格不符系統會拒絕或過熱降速；不要拆到液態金屬散熱器。"},
+ {d:"遊戲機",t:"Switch 清灰、換風扇與散熱膏",s:"Switch 過熱 風扇 散熱膏 清灰",lv:"中階",time:"45–70 分鐘",
+  tool:"Y型+十字精密起子、鑷子、異丙醇",part:"散熱膏；風扇異音才換同型號風扇",
+  steps:["關機、取下 Joy-Con 與記憶卡；拆背蓋 Y 型螺絲（注意螺絲長短）","開蓋先斷開電池排線，拍照記錄排線位置","拆散熱片螺絲，慢慢掀起散熱片，擦掉晶片與散熱片舊膏","清風扇灰塵；風扇異音或不轉就拆排線換新風扇","晶片上薄塗新散熱膏，裝回散熱片均勻鎖緊","接回電池排線，封蓋前開機確認風扇運轉與畫面正常","組裝背蓋，玩大型遊戲 15 分鐘看是否還跳過熱警告"],
+  test:"不再過熱警告或自動休眠、風扇聲正常、充電與底座輸出正常。",
+  pit:"背蓋螺絲有不同長度，裝錯會頂壞內部；排線卡扣小而脆，動作放慢。"},
+ {d:"家電",t:"電風扇更換啟動電容（不轉、要用手撥）",s:"電風扇 電容 啟動 不轉 馬達",lv:"中階",time:"30–45 分鐘",
+  tool:"十字起子、三用電表、絕緣手套、尖嘴鉗",part:"同容量同耐壓啟動電容（看舊電容標示，如 1.5µF 450V）",
+  steps:["拔插頭！拆扇網與扇葉（扇葉螺帽多為反牙，順時針鬆開），拆馬達外殼","拍照記錄電容兩條線的接法與顏色","電容先放電：絕緣起子短接兩腳（可能有小火花，正常）","三用電表電容檔量舊電容，容量低於標示 20% 或量不到，就是它壞","拆下舊電容，換上同規格新電容，依照片接回線並絕緣包好接頭","先不裝扇網，通電短暫測試馬達能否自行啟動、各段速是否正常","斷電裝回扇葉與扇網，運轉 10 分鐘確認風量與溫度"],
+  test:"通電能自行啟動不需手撥、風量恢復、馬達不異常發燙無焦味。",
+  pit:"電容容量不可亂加大，會讓馬達過熱；接線絕緣沒做好會短路。馬達線圈燒黑就整台換新。",danger:true},
+ {d:"家電",t:"電鍋不加熱：檢測與更換溫度保險絲",s:"電鍋 不加熱 保險絲 加熱盤 跳電",lv:"中階",time:"30–50 分鐘",
+  tool:"十字起子、三用電表、尖嘴鉗",part:"同規格溫度保險絲（看舊品標示溫度與電流，如 184°C 10A）",
+  steps:["拔插頭、等完全冷卻，倒出內鍋；先確認插座與電源線正常","拆底座螺絲，拍照記錄接線；找到包在絕緣套管裡的溫度保險絲（通常靠近加熱盤）","三用電表導通檔量保險絲：不嗶就是熔斷；再量加熱盤兩端應導通有低阻值","保險絲熔斷要先想原因：空燒、散熱不良、溫控開關黏死；原因沒排除換了還會再燒","換同規格溫度保險絲，接頭用壓接或螺絲鎖緊（不要只用膠帶纏），套回絕緣套管","組裝底座，裝水測試煮沸與保溫切換，全程在旁觀察","確認跳保溫正常、無焦味後才正常使用"],
+  test:"能加熱煮沸、自動跳保溫、外殼與電源線不異常發熱。",
+  pit:"溫度保險絲不可用一般電線短接代替，失去保護可能起火；規格溫度不可換更高。",danger:true},
+ {d:"家電",t:"洗衣機不排水 / 漏水維修",s:"洗衣機 排水 漏水 濾網 水管",lv:"入門",time:"25–45 分鐘",
+  tool:"毛巾、水盆、十字起子、尖嘴鉗",part:"排水濾網/排水管/進水管（損壞才換）、防水膠帶",
+  steps:["關水龍頭、拔插頭；機身下方排水濾網蓋下墊毛巾放水盆","慢慢旋開排水濾網讓殘水流出，清除硬幣、髮夾、棉絮，沖洗濾網","檢查排水管有無折彎、被壓扁、出口高度是否合規，管身破損就整條換","漏水定位：擦乾後開機運轉，觀察是進水管接頭、門封圈還是機底在漏","進水管接頭漏：關水拆下，換新墊圈或整條進水管，鎖緊但不要過度用力","裝回濾網旋緊，開水龍頭、插電，跑一次快速行程全程觀察","確認排水順暢、無漏水、無排水錯誤碼"],
+  test:"完整行程跑完、排水乾淨、機身周圍地面乾燥。",
+  pit:"濾網沒旋緊會大漏水；排水管出口太高會排不乾淨。直立式與滾筒式濾網位置不同，先看說明書。"},
+ {d:"家電",t:"冷氣清洗濾網、疏通排水、除霉味",s:"冷氣 清洗 濾網 排水 漏水 霉味",lv:"入門",time:"30–50 分鐘",
+  tool:"軟刷、清水、冷氣清洗劑（專用）、毛巾、塑膠袋",part:"通常免零件；排水管老化才換",
+  steps:["關機、拔插頭或關閉冷氣專用開關；打開室內機面板取出濾網","濾網用清水沖洗、軟刷輕刷，陰乾不要曝曬（變形裝不回）","面板下方蒸發器鰭片用專用清洗劑噴灑，靜置後依說明處理；不要用強酸強鹼或高壓水柱","檢查排水：室內機滴水多為排水管堵塞，找到室外排水口確認有無滴水、管身有無折彎","濾網陰乾裝回，開冷氣運轉 20 分鐘看排水口是否順暢滴水","霉味處理：關機前開送風 30 分鐘乾燥內部；長期霉味需專業拆洗蒸發器與風鼓","室外機周圍清掉遮擋物與灰塵，確保散熱"],
+  test:"出風涼爽、室內機不再滴水、霉味明顯減少、排水口穩定滴水。",
+  pit:"不要自行拆冷媒管路或補冷媒；清洗劑避開電路板與馬達。清洗後仍不冷，找技師測冷媒壓力。"},
+ {d:"家電",t:"電視黑屏有聲：背光檢測與更換判斷",s:"電視 背光 黑屏 燈條 面板",lv:"進階",time:"60–120 分鐘",
+  tool:"十字起子、吸盤、薄撬片、三用電表、膠帶",part:"同型號背光燈條（確認面板型號）",
+  steps:["先確認是背光問題：黑屏但有聲音，手電筒斜照螢幕看得到淡淡畫面，就是背光故障","拔插頭靜置 10 分鐘放電；把電視平放螢幕朝下，桌面鋪軟墊","拆背蓋螺絲，拍照記錄排線；逐層拆下主機板、喇叭與邊框（面板極脆，全程不可扭曲受力）","小心取下面板與擴散板（依序疊放、記方向），露出背光燈條","量燈條供電與逐顆 LED，確認壞的是燈條還是驅動電路；驅動板問題建議送修","換同型號燈條，接回排線，先裸測背光全亮且均勻","反序組裝，開機看畫面有無亮暗不均、漏光"],
+  test:"畫面亮度均勻、無暗角閃爍、聲音與訊號正常。",
+  pit:"面板破裂就整台報廢，拆面板是全程最高風險步驟；背光驅動有高壓，沒把握直接送修評估。",danger:true},
+ {d:"網路周邊",t:"路由器斷線維修：重置、更新韌體、換變壓器",s:"路由器 網路 斷線 重置 韌體 變壓器 WiFi",lv:"入門",time:"20–40 分鐘",
+  tool:"迴紋針、三用電表（量變壓器）、電腦或手機",part:"同規格變壓器（電壓相同、電流不可更小）",
+  steps:["先重開：拔電源等 30 秒再插回，數據機先開、燈號穩定後再開路由器","摸變壓器與機身是否異常發燙；三用電表量變壓器輸出電壓，不足就換同規格","進管理頁面更新韌體（更新中不可斷電），更新後重開","仍頻繁斷線：長按 Reset 孔 10 秒恢復原廠，重新設定 Wi-Fi 名稱密碼與上網帳號","把路由器移到通風、置中、高處，避開微波爐與金屬櫃","有線連電腦測速穩定、Wi-Fi 斷線：調整頻道或開啟雙頻合一/分開測試"],
+  test:"連續使用一天不斷線、測速接近申請速率、各房間訊號可用。",
+  pit:"重置會清除寬頻帳號密碼，先確認拿得到再按；韌體更新斷電可能變磚。"},
+ {d:"網路周邊",t:"印表機印不出 / 白線 / 卡紙維修",s:"印表機 噴頭 卡紙 白線 滾輪 墨水",lv:"入門",time:"20–40 分鐘",
+  tool:"軟布、清水、鑷子（夾碎紙）",part:"墨水/碳粉（用完才換）、進紙滾輪（老化打滑才換）",
+  steps:["卡紙：斷電，沿出紙方向慢慢拉出整張紙，碎紙用鑷子夾出，不要硬扯","確認紙張乾燥平整、紙匣導板貼齊、墨水量足夠","列印白線：執行原廠噴頭清潔與校正（噴墨），連續清潔不要超過 3 次以免廢墨滿","雷射印表機淡色：取出碳粉匣左右輕搖勻，仍淡就換碳粉匣","進紙打滑：軟布沾清水擦進紙滾輪表面灰塵，陰乾再裝紙","印測試頁確認；連線問題重開印表機與電腦、清除卡住的列印工作"],
+  test:"測試頁完整無白線、連續印 5 頁不卡紙、顏色正常。",
+  pit:"不要用酒精擦噴頭或滾輪（傷橡膠）；噴頭清潔很耗墨，先確認墨水足夠。"},
+ {d:"網路周邊",t:"藍牙耳機單邊沒聲 / 充不進電修復",s:"藍牙 耳機 單邊 充電接點 重置 AirPods",lv:"入門",time:"15–30 分鐘",
+  tool:"棉花棒、異丙醇、軟刷",part:"通常免零件；電池老化需送修或換新",
+  steps:["把兩邊耳機放回充電盒，確認充電燈號；沒亮先清潔耳機與盒內金屬接點（棉花棒沾少量異丙醇）","清出音孔耳垢：軟刷向外刷，不要捅進去","手機藍牙「忘記此裝置」，耳機放回盒內長按配對鍵重置（依廠牌方式）","重新配對，左右耳分別測試聲音與觸控","單邊仍充不進：換一條線與充電頭充盒子 1 小時再試","仍無反應多為單邊電池或主機板故障，評估單耳補購或整組換新"],
+  test:"雙耳都有聲、電量顯示正常、放回盒內能穩定充電。",
+  pit:"接點清潔不要讓液體流入耳機；重置前先確認廠牌正確按法，避免越弄越亂。"},
+ {d:"網路周邊",t:"行動電源 / 小型裝置換線材與接頭檢測",s:"行動電源 充電線 接頭 USB 電壓",lv:"入門",time:"15–25 分鐘",
+  tool:"USB 電壓電流表（或三用電表）、備用線材",part:"合格充電線與充電頭；行動電源本體膨脹就整顆回收",
+  steps:["先交叉測試：換線、換充電頭、換插座，排除線材老化（最常見）","用 USB 電壓電流表量輸出：應約 5V，充電電流依裝置 0.5–3A","檢查接頭有無歪斜、氧化、鬆動，清潔接點灰塵","行動電源過放：插著慢充 1 小時喚醒，看指示燈是否恢復","外殼膨脹、發燙、異味：立刻停用，不要拆，送電池回收","容量明顯衰減或輸出不穩：整顆換新，不要自行換內部電芯"],
+  test:"輸出電壓穩定、充電不中斷、機身溫度正常。",
+  pit:"行動電源內部電芯焊接與保護板不是入門維修，拆開有短路起火風險。",danger:true}
+];
+function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;");}
+document.getElementById('statFaults').textContent=FAULTS.length;
+document.getElementById('statRepairs').textContent=REPAIRS.length;
+document.getElementById('statComps').textContent=COMPONENTS.length;
+
+/* ============ 快速診斷精靈 ============ */
+var wizDev=DEVICES[0], wizIdx=null;
+function renderWiz(){
+ document.getElementById('wizDevices').innerHTML=DEVICES.map(function(d){
+  return '<button class="pill'+(d===wizDev?' on':'')+'" data-dev="'+d+'">'+d+'</button>';}).join('');
+ var list=FAULTS.map(function(f,i){return {f:f,i:i};}).filter(function(x){return x.f.d===wizDev;});
+ document.getElementById('wizSymptoms').innerHTML=list.map(function(x){
+  return '<button class="pill'+(x.i===wizIdx?' on':'')+'" data-idx="'+x.i+'">'+esc(x.f.t)+'</button>';}).join('');
+ var box=document.getElementById('wizResult');
+ if(wizIdx===null){box.innerHTML='<p style="color:var(--muted);margin:14px 0 0">選一個症狀，這裡會出現檢查步驟。</p>';return;}
+ var f=FAULTS[wizIdx];
+ box.innerHTML='<div class="result"><h3>'+esc(f.t)+'</h3>'
+  +'<div class="meta"><span>裝置：'+f.d+'</span><span>難度：'+f.lv+'</span><span>約需：'+f.time+'</span>'
+  +(f.danger?'<span class="danger">注意安全</span>':'')+'</div>'
+  +'<p style="margin:6px 0"><b>可能原因：</b>'+esc(f.c)+'</p>'
+  +'<ol class="steps">'+f.steps.map(function(s){return '<li>'+esc(s)+'</li>';}).join('')+'</ol>'
+  +'<p style="margin:10px 0 0"><a class="repair-link" href="#repair" data-gorepair="'+f.d+'">確認要修了？看「'+f.d+'」的維修步驟 →</a></p>'
+  +'<p style="color:var(--muted);font-size:14px;margin:6px 0 0">照順序做，做到哪一步好了就停。全部做完還沒好，就是需要拆機量測或送修的層級了。</p></div>';
+}
+document.getElementById('wizDevices').addEventListener('click',function(e){
+ var b=e.target.closest('[data-dev]');if(!b)return;wizDev=b.dataset.dev;wizIdx=null;renderWiz();});
+document.getElementById('wizSymptoms').addEventListener('click',function(e){
+ var b=e.target.closest('[data-idx]');if(!b)return;wizIdx=+b.dataset.idx;renderWiz();
+ document.getElementById('wizResult').scrollIntoView({behavior:'smooth',block:'nearest'});});
+renderWiz();
+
+/* ============ 故障大全 ============ */
+var faultTab="全部", faultQ="";
+function renderFaultTabs(){
+ var tabs=["全部"].concat(DEVICES);
+ document.getElementById('faultTabs').innerHTML=tabs.map(function(t){
+  return '<button class="pill'+(t===faultTab?' on':'')+'" data-tab="'+t+'">'+t+'</button>';}).join('');
+}
+function renderFaults(){
+ renderFaultTabs();
+ var q=faultQ.trim();
+ var list=FAULTS.filter(function(f){
+  if(faultTab!=="全部"&&f.d!==faultTab)return false;
+  if(q&&(f.t+f.s+f.c+f.d).indexOf(q)<0)return false;
+  return true;});
+ document.getElementById('faultCount').textContent="共 "+list.length+" 個案例"+(q?"（搜尋「"+q+"」）":"");
+ document.getElementById('faultGrid').innerHTML=list.length?list.map(function(f){
+  return '<article class="fault"><div class="dev">'+f.d+' · 難度 '+f.lv+' · 約 '+f.time+(f.danger?' · <span style="color:var(--red)">注意安全</span>':'')+'</div>'
+   +'<h3>'+esc(f.t)+'</h3><div class="causes"><b>可能原因：</b>'+esc(f.c)+'</div>'
+   +'<details><summary>展開檢查步驟（'+f.steps.length+' 步）</summary><ol>'
+   +f.steps.map(function(s){return '<li>'+esc(s)+'</li>';}).join('')+'</ol>'
+   +'<a class="repair-link" href="#repair" data-gorepair="'+f.d+'">確認故障後，看「'+f.d+'」維修步驟 →</a></details></article>';
+ }).join(''):'<div class="empty">找不到符合的案例，換個關鍵字試試，例如「不開機」「充電」「過熱」。</div>';
+}
+document.getElementById('faultTabs').addEventListener('click',function(e){
+ var b=e.target.closest('[data-tab]');if(!b)return;faultTab=b.dataset.tab;renderFaults();});
+document.getElementById('faultQ').addEventListener('input',function(e){faultQ=e.target.value;renderFaults();});
+document.getElementById('heroSearch').addEventListener('submit',function(e){
+ e.preventDefault();faultQ=document.getElementById('heroQ').value;faultTab="全部";
+ document.getElementById('faultQ').value=faultQ;renderFaults();
+ document.getElementById('faults').scrollIntoView({behavior:'smooth'});});
+renderFaults();
+
+/* ============ 拆解教學 ============ */
+document.getElementById('teardownList').innerHTML=TEARDOWNS.map(function(t,i){
+ return '<details class="acc"'+(i===0?' open':'')+'><summary>'+esc(t.t)+'</summary><div class="body">'
+  +'<p style="margin:0 0 8px"><b>工具：</b>'+esc(t.tool)+'</p><ol>'
+  +t.steps.map(function(s){return '<li>'+esc(s)+'</li>';}).join('')+'</ol></div></details>';
+}).join('');
+
+/* ============ 維修步驟 ============ */
+var repairTab="全部", repairQ="";
+function renderRepairs(){
+ var tabs=["全部"].concat(DEVICES);
+ document.getElementById('repairTabs').innerHTML=tabs.map(function(t){
+  return '<button class="pill'+(t===repairTab?' on':'')+'" data-rtab="'+t+'">'+t+'</button>';}).join('');
+ var q=repairQ.trim();
+ var list=REPAIRS.filter(function(r){
+  if(repairTab!=="全部"&&r.d!==repairTab)return false;
+  if(q&&(r.t+r.s+r.d+r.part).indexOf(q)<0)return false;
+  return true;});
+ document.getElementById('repairCount').textContent="共 "+list.length+" 個維修教學"+(q?"（搜尋「"+q+"」）":"")+"，點標題展開完整步驟";
+ document.getElementById('repairList').innerHTML=list.length?list.map(function(r,i){
+  return '<details class="acc"'+(i===0&&!q?' open':'')+'><summary><span class="sum-dev">'+r.d+'</span>'+esc(r.t)+'</summary><div class="body">'
+   +'<div class="repair-meta"><span>難度：'+r.lv+'</span><span>約需：'+r.time+'</span>'
+   +(r.danger?'<span class="danger">注意安全</span>':'')+'</div>'
+   +'<p style="margin:0"><b>工具：</b>'+esc(r.tool)+'</p>'
+   +'<p style="margin:4px 0 0"><b>零件 / 材料：</b>'+esc(r.part)+'</p>'
+   +'<div class="repair-sub">維修步驟</div><ol>'
+   +r.steps.map(function(s){return '<li>'+esc(s)+'</li>';}).join('')+'</ol>'
+   +'<div class="testbox"><p><b>完工測試：</b>'+esc(r.test)+'</p>'
+   +'<p><b>常見失誤：</b>'+esc(r.pit)+'</p></div>'
+   +'</div></details>';
+ }).join(''):'<div class="empty">找不到符合的維修教學，換個關鍵字試試，例如「換電池」「螢幕」「電容」。</div>';
+}
+document.getElementById('repairTabs').addEventListener('click',function(e){
+ var b=e.target.closest('[data-rtab]');if(!b)return;repairTab=b.dataset.rtab;renderRepairs();});
+document.getElementById('repairQ').addEventListener('input',function(e){repairQ=e.target.value;renderRepairs();});
+document.addEventListener('click',function(e){
+ var a=e.target.closest('[data-gorepair]');if(!a)return;
+ repairTab=a.dataset.gorepair;repairQ="";document.getElementById('repairQ').value="";renderRepairs();});
+renderRepairs();
+
+/* ============ 三用電表模擬 ============ */
+var curMode=MODES[0];
+function renderModes(){
+ document.getElementById('modeBtns').innerHTML=MODES.map(function(m){
+  return '<button class="mode-btn'+(m.id===curMode.id?' on':'')+'" data-mode="'+m.id+'">'+esc(m.name)+'</button>';}).join('');
+ document.getElementById('lcdVal').textContent=curMode.val;
+ document.getElementById('lcdUnit').textContent=curMode.unit;
+ document.getElementById('dialPointer').style.transform='translate(-50%,0) rotate('+(curMode.angle+180)+'deg)';
+ document.getElementById('modeDetail').innerHTML=
+  '<p style="margin:0 0 8px"><b>量什麼：</b>'+esc(curMode.what)+'</p>'
+  +'<ol class="steps">'+curMode.how.map(function(s){return '<li>'+esc(s)+'</li>';}).join('')+'</ol>'
+  +'<p style="margin:8px 0"><b style="color:var(--teal-dark)">正常讀數：</b>'+esc(curMode.ok)+'</p>'
+  +'<div class="warn" style="margin:10px 0 0"><b>注意：</b>'+esc(curMode.warn)+'</div>';
+}
+document.getElementById('modeBtns').addEventListener('click',function(e){
+ var b=e.target.closest('[data-mode]');if(!b)return;
+ curMode=MODES.filter(function(m){return m.id===b.dataset.mode;})[0];renderModes();});
+renderModes();
+
+/* ============ 電阻色碼計算器 ============ */
+var COLORS=[
+ {n:"黑",v:0,hex:"#111827"},{n:"棕",v:1,hex:"#92400e"},{n:"紅",v:2,hex:"#dc2626"},
+ {n:"橙",v:3,hex:"#ea580c"},{n:"黃",v:4,hex:"#eab308"},{n:"綠",v:5,hex:"#16a34a"},
+ {n:"藍",v:6,hex:"#2563eb"},{n:"紫",v:7,hex:"#9333ea"},{n:"灰",v:8,hex:"#6b7280"},
+ {n:"白",v:9,hex:"#f8fafc"},{n:"金",v:-1,hex:"#d4af37",tol:"±5%"},{n:"銀",v:-2,hex:"#c0c0c0",tol:"±10%"}
+];
+var bandSel=[1,0,2,10]; /* 棕黑紅金 = 1kΩ */
+function fmtOhm(v){
+ if(v>=1e6)return (v/1e6).toFixed(v%1e6?2:0).replace(/\.?0+$/,"")+" MΩ";
+ if(v>=1e3)return (v/1e3).toFixed(v%1e3?2:0).replace(/\.?0+$/,"")+" kΩ";
+ return v+" Ω";
+}
+function renderResistor(){
+ var labels=["第 1 環（十位數）","第 2 環（個位數）","第 3 環（倍率）","第 4 環（誤差）"];
+ document.getElementById('bandSelects').innerHTML=labels.map(function(lb,i){
+  var opts=COLORS.map(function(c,ci){
+   if(i<2&&c.v<0)return "";
+   if(i===3&&!(c.tol||c.n==="棕"||c.n==="紅"))return "";
+   return '<option value="'+ci+'"'+(bandSel[i]===ci?' selected':'')+'>'+c.n+(i<2?"（"+c.v+"）":i===2?"（×10^"+c.v+"）":"（"+(c.tol||(c.n==="棕"?"±1%":"±2%"))+"）")+'</option>';
+  }).join('');
+  return '<div class="band"><label>'+lb+'</label><select data-band="'+i+'" aria-label="'+lb+'">'+opts+'</select></div>';
+ }).join('');
+ document.getElementById('resBody').innerHTML=bandSel.map(function(ci){
+  return '<div class="stripe" style="background:'+COLORS[ci].hex+';border:1px solid rgba(0,0,0,.25)"></div>';}).join('');
+ var val=(COLORS[bandSel[0]].v*10+COLORS[bandSel[1]].v)*Math.pow(10,COLORS[bandSel[2]].v);
+ var tol=COLORS[bandSel[3]].tol||(COLORS[bandSel[3]].n==="棕"?"±1%":"±2%");
+ var pct=parseFloat(tol.replace("±","").replace("%",""))/100;
+ document.getElementById('resResult').textContent=fmtOhm(val)+"  "+tol;
+ document.getElementById('resNote').textContent="正常範圍 "+fmtOhm(Math.round(val*(1-pct)))+" ～ "+fmtOhm(Math.round(val*(1+pct)))+"，三用電表量到這範圍內就是好的；顯示 OL 或差很多就是壞了。";
+}
+document.getElementById('bandSelects').addEventListener('change',function(e){
+ var s=e.target.closest('[data-band]');if(!s)return;bandSel[+s.dataset.band]=+s.value;renderResistor();});
+renderResistor();
+
+/* ============ 元件圖鑑 ============ */
+var compCat="全部";
+function renderComps(){
+ var cats=["全部"].concat(COMPONENTS.map(function(c){return c.cat;}).filter(function(v,i,a){return a.indexOf(v)===i;}));
+ document.getElementById('compCats').innerHTML=cats.map(function(c){
+  return '<button class="pill'+(c===compCat?' on':'')+'" data-cat="'+c+'">'+c+'</button>';}).join('');
+ var list=COMPONENTS.map(function(c,i){return {c:c,i:i};}).filter(function(x){return compCat==="全部"||x.c.cat===compCat;});
+ document.getElementById('compGrid').innerHTML=list.map(function(x){
+  return '<button class="comp" data-comp="'+x.i+'">'+x.c.svg+'<h3>'+esc(x.c.n)+'</h3>'
+   +'<div class="en">'+x.c.en+' · '+x.c.cat+'</div><p>'+esc(x.c.fn)+'</p></button>';
+ }).join('');
+}
+document.getElementById('compCats').addEventListener('click',function(e){
+ var b=e.target.closest('[data-cat]');if(!b)return;compCat=b.dataset.cat;renderComps();});
+document.getElementById('compGrid').addEventListener('click',function(e){
+ var b=e.target.closest('[data-comp]');if(!b)return;
+ var c=COMPONENTS[+b.dataset.comp];
+ document.getElementById('compDlgIn').innerHTML=c.svg+'<h3>'+esc(c.n)+'</h3><div class="en mono" style="color:var(--muted);font-size:12px">'+c.en+' · '+c.cat+'</div>'
+  +'<dl><dt>怎麼認</dt><dd>'+esc(c.look)+'</dd>'
+  +'<dt>功能</dt><dd>'+esc(c.fn)+'</dd>'
+  +'<dt>三用電表怎麼測</dt><dd>'+esc(c.test)+'</dd>'
+  +'<dt>壞掉的樣子</dt><dd>'+esc(c.bad)+'</dd></dl>'
+  +'<button class="close-btn" id="dlgClose">關閉</button>';
+ var dlg=document.getElementById('compDlg');dlg.showModal();
+ document.getElementById('dlgClose').addEventListener('click',function(){dlg.close();});});
+document.getElementById('compDlg').addEventListener('click',function(e){
+ if(e.target===this)this.close();});
+renderComps();
+</script>
+</body>
+</html>
