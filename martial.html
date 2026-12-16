@@ -149,6 +149,15 @@ footer{color:var(--mut);font-size:13px;margin-top:30px;text-align:center}
   .search{max-width:none}
 }
 </style>
+<style>/* responsive-check 2026-12-16: 手機提示與視角按鈕不重疊、分類單行捲動 */
+@media(max-width:560px){
+ .stagehint{top:52px;left:10px;font-size:11px;padding:4px 9px}
+ .viewbtns{gap:5px} .viewbtns button{min-height:38px;padding:5px 10px;font-size:13px}
+ .tabs{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch}
+ .tabs>*{flex:0 0 auto}
+ .stylebtns{max-width:96%}
+}
+</style>
 </head>
 <body>
 <div class="wrap">

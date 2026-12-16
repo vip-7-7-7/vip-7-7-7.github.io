@@ -134,6 +134,12 @@ footer a{color:var(--blue)}
 .linkCard .host{color:var(--muted);font-size:12px;margin-top:8px;word-break:break-all}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 </style>
+<style>/* responsive-check 2026-12-16: 手機表格可橫向捲動，不擠壓溢出 */
+@media(max-width:640px){
+ table{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch;font-size:13px}
+ th,td{white-space:nowrap;padding:8px 10px}
+}
+</style>
 </head>
 <body>
 <nav><div class="navin" id="nav">
