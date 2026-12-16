@@ -23,6 +23,20 @@
   .url{font-size:12px;color:#8f87b8;margin-top:8px;word-break:break-all}
   .note{font-size:13px;color:#a79fd0;line-height:1.7;margin-top:26px;
     background:rgba(255,255,255,.04);border-radius:12px;padding:12px 14px}
+
+ /* Threads 整合：UI Lab 概念輕量動畫 */
+ @keyframes tiFadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+ .ti-reveal{animation:tiFadeUp .55s ease both}
+ .ti-card{transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease}
+ .ti-card:hover{transform:translateY(-3px)}
+ .ti-chip{display:inline-block;padding:2px 10px;border-radius:999px;font-size:12px;font-weight:700;background:rgba(232,200,122,.18);color:#e8c87a;margin-bottom:8px}
+ @media (prefers-reduced-motion:reduce){.ti-reveal{animation:none}.ti-card{transition:none}}
+
+ .ti-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
+ .ti-box{background:rgba(255,255,255,.06);border:1px solid rgba(232,200,122,.25);border-radius:16px;padding:16px;box-shadow:0 8px 24px rgba(0,0,0,.35)}
+ .ti-box h3{margin:4px 0 6px;font-size:16px}.ti-box p,.ti-box li{font-size:13px;color:#c6c0e4;line-height:1.65}
+ .ti-box ul{margin:6px 0;padding-left:18px}.ti-box a{color:#e8c87a}
+ @media(max-width:640px){.ti-grid{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -90,6 +104,26 @@
       <div class="desc">五大洲 29 城市景點、美食、購物、遊玩與交通，依日期季節推薦行程，我的行程可丟文件照片整理</div>
       <div class="url">vip-7-7-7.github.io/world.html</div>
     </a>
+  </div>
+
+
+  <h2>工具與副業（Threads 靈感整合）</h2>
+  <div class="ti-grid">
+    <div class="ti-box ti-card ti-reveal"><span class="ti-chip">第三方工具</span><h3>🎬 Editkin AI 自動剪輯</h3>
+      <p>本機優先的影片剪輯器：可手動剪時間軸，也能讓 AI 工具依規則先粗剪、再自己微調。適合把旅遊、貼圖宣傳短片先快速剪出初版。</p>
+      <p>下載前先看官方說明與系統需求，安裝檔只從官方頁面取得。</p>
+      <p><a href="https://github.com/Hao0321/Editkin/releases" target="_blank" rel="noopener">Editkin 官方 GitHub Releases（第三方）</a></p></div>
+    <div class="ti-box ti-card ti-reveal"><span class="ti-chip">副業計畫</span><h3>💡 低成本副業 5 方向</h3>
+      <ul>
+        <li><b>蝦皮分潤</b>：分享自己真用過的商品心得，標明分潤連結。</li>
+        <li><b>LINE 貼圖</b>：你已有原創貼圖與主題成果，持續做系列、看審核回饋調整。</li>
+        <li><b>圖庫照片</b>：把自己拍的照片整理上架，注意人物肖像授權。</li>
+        <li><b>電子書</b>：把做網站、貼圖的經驗整理成小冊子。</li>
+        <li><b>投稿</b>：寫短文投雜誌／平台，先從熟悉主題開始。</li>
+      </ul>
+      <p>做法：每天 30 分鐘、連續 30 天只做一個方向，記錄投入與收入再決定加碼。收入不保證，先當實驗。</p></div>
+    <div class="ti-box ti-card ti-reveal"><span class="ti-chip">介面質感</span><h3>✨ UI 元件小動畫</h3>
+      <p>借 UI 元件庫的概念：卡片浮起、淡入、標籤膠囊，讓總覽與語言學習站更有質感；全部用本站 CSS，不加不明外部程式。</p></div>
   </div>
 
   <h2>管理</h2>

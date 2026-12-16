@@ -600,6 +600,21 @@ footer{border-top:1px solid color-mix(in srgb,var(--line) 80%,transparent)}
 @media (max-width:640px){.ph-alpha-grid{grid-template-columns:repeat(auto-fill,minmax(104px,1fr))}.ph-items{grid-template-columns:1fr}}
 
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}html{scroll-behavior:auto}}
+
+ /* Threads 整合：UI Lab 概念輕量動畫 */
+ @keyframes tiFadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+ .ti-reveal{animation:tiFadeUp .55s ease both}
+ .ti-card{transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease}
+ .ti-card:hover{transform:translateY(-3px)}
+ .ti-chip{display:inline-block;padding:2px 10px;border-radius:999px;font-size:12px;font-weight:700;background:rgba(232,200,122,.18);color:#e8c87a;margin-bottom:8px}
+ @media (prefers-reduced-motion:reduce){.ti-reveal{animation:none}.ti-card{transition:none}}
+
+ .ti-sec{margin:22px 0;padding:18px;border:1px solid rgba(120,120,160,.35);border-radius:16px}
+ .ti-grid2{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+ .ti-box2{border:1px solid rgba(120,120,160,.35);border-radius:14px;padding:14px;line-height:1.65}
+ .ti-box2 h3{margin:4px 0 6px}.ti-box2 p,.ti-box2 li{font-size:14px}.ti-box2 ul{margin:6px 0;padding-left:18px}
+ .ti-dialogue p{margin:4px 0}.ti-en{font-weight:700}
+ @media(max-width:640px){.ti-grid2{grid-template-columns:1fr}.ti-sec{padding:14px}}
 </style>
 </head>
 <body>
@@ -1365,6 +1380,38 @@ footer{border-top:1px solid color-mix(in srgb,var(--line) 80%,transparent)}
     <span style="color:var(--muted);font-weight:700">可自行輸入任意數量（無上限），清單、閃卡、測驗都依這個數量</span></div>
   <div id="reviewFlashBox" hidden></div>
   <div id="reviewList"></div>
+</section>
+
+
+<section class="ti-sec ti-reveal" id="threads-integrate">
+  <h2>Threads 靈感整合：日文自學方法＋日常情境英文</h2>
+  <p>以下為本站原創整理，只借概念、不抄貼文或影集台詞。第三方資源請自行判斷，看到大力推薦單一 App 時先想想是否為業配。</p>
+  <div class="ti-grid2">
+    <div class="ti-box2 ti-card"><span class="ti-chip">日文 · 自學方法</span><h3>🇯🇵 日文每日練習 7 步</h3>
+      <ul>
+        <li><b>先聽後讀</b>：同一段音檔先盲聽，再看文字跟讀。</li>
+        <li><b>五十音天天碰</b>：每天 5 分鐘讀寫，不求快、求不忘。</li>
+        <li><b>一句一場景</b>：把句子放進車站、餐廳等真實場景記。</li>
+        <li><b>漢字連音讀訓讀一起記</b>：用單字帶漢字，不孤立背。</li>
+        <li><b>錯題回鍋</b>：答錯的進不熟複習，隔天再考一次。</li>
+        <li><b>每週一次模擬</b>：依 JLPT 等級限時做一小回。</li>
+        <li><b>輸出</b>：每天用日文寫 3 句今天的事。</li>
+      </ul>
+      <p>第三方學習資源入口（標第三方、非本站）：Threads 日文教室帳號 @renn_nihongo_classroom、日文學習筆記 @yuki.studiesjp，可在 Threads 搜尋帳號名稱追蹤；教材與 App 推薦請交叉比對、留意業配。</p></div>
+    <div class="ti-box2 ti-card ti-dialogue"><span class="ti-chip">英文 · 日常情境</span><h3>🎤 KTV 情境</h3>
+      <p class="ti-en">A: Which song do you want to sing first?</p><p>你想先唱哪一首？</p>
+      <p class="ti-en">B: Let me check the song list. How about this one?</p><p>我看一下歌單，這首如何？</p>
+      <p class="ti-en">A: Great, I will turn the volume down a little.</p><p>好，我把音量調小一點。</p></div>
+    <div class="ti-box2 ti-card ti-dialogue"><span class="ti-chip">英文 · 日常情境</span><h3>☕ 咖啡店情境</h3>
+      <p class="ti-en">A: Hi, can I have a hot latte, please?</p><p>你好，我要一杯熱拿鐵。</p>
+      <p class="ti-en">B: For here or to go?</p><p>內用還是外帶？</p>
+      <p class="ti-en">A: To go, thanks. Can I pay by card?</p><p>外帶，謝謝。可以刷卡嗎？</p></div>
+    <div class="ti-box2 ti-card ti-dialogue"><span class="ti-chip">英文 · 旅遊／工作</span><h3>✈️ 旅遊與工作情境</h3>
+      <p class="ti-en">Excuse me, where is the nearest station?</p><p>不好意思，最近的車站在哪裡？</p>
+      <p class="ti-en">I have a reservation under the name Wu.</p><p>我有訂位，名字是吳。</p>
+      <p class="ti-en">Could we move the meeting to tomorrow morning?</p><p>會議可以改到明天早上嗎？</p>
+      <p class="ti-en">Please send me the file when you are ready.</p><p>你準備好時請把檔案寄給我。</p></div>
+  </div>
 </section>
 
 <footer>
