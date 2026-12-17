@@ -85,6 +85,12 @@ section{margin-top:26px;scroll-margin-top:70px}
 .btn.teal{background:var(--teal);border-color:var(--teal);color:#fff}
 .btn:disabled{opacity:.45;cursor:not-allowed}
 .controls{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between}
+.controls .group{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.controls .group>span{font-weight:900;color:var(--muted);font-size:.9rem}
+.date-panel{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.date-panel label{font-weight:700;color:var(--muted);font-size:.9rem;display:flex;gap:6px;align-items:center}
+.date-panel input[type=date],.date-panel input[type=month],.date-panel select{width:auto;background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:9px 12px;min-height:44px;font:inherit;color:inherit}
+#dateStatus{flex-basis:100%;margin:0}
 .controls.group{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .controls.group>span{font-weight:900;color:var(--muted);font-size:.9rem}
 .heat{display:grid;grid-template-columns:repeat(8,1fr);gap:6px}
@@ -106,6 +112,11 @@ section{margin-top:26px;scroll-margin-top:70px}
 .bar-fill.cold{background:linear-gradient(90deg,var(--teal),#7fb3d5)}
 .bar-row.n{font-weight:900;text-align:right;font-variant-numeric:tabular-nums}
 .pred-card h3{font-size:1.12rem}
+.win-table{overflow-x:auto}
+.win-table table{min-width:760px}
+.ball.overlap{outline:3px solid var(--gold);outline-offset:1px}
+.win-group{border-top:1px solid var(--line);padding:10px 0}
+.win-group:first-child{border-top:0}
 .pred-card.why{color:var(--muted);font-size:.92rem}
 .score-line{display:flex;justify-content:space-between;color:var(--muted);font-size:.88rem;margin-top:10px}
 table{width:100%;border-collapse:collapse;font-size:.94rem}
@@ -149,6 +160,17 @@ svg.chart{width:100%;height:auto;display:block}
 .muted{color:var(--muted)}.small{font-size:.88rem}
 .flex{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 .mt{margin-top:14px}
+
+.sim-grid{display:grid;grid-template-columns:repeat(8,1fr);gap:6px}
+@media(min-width:820px){.sim-grid{grid-template-columns:repeat(10,1fr)}}
+.sim-cell{border:1px solid var(--line);border-radius:12px;padding:7px 2px;text-align:center;background:var(--card2);font-weight:900;min-height:40px}
+.sim-cell.pick{background:var(--teal-soft);border-color:var(--teal)}
+.sim-cell.drawn{outline:3px solid var(--gold);outline-offset:-3px}
+.sim-cell.hit{background:var(--red);color:#fff;border-color:var(--red)}
+.sim-cell.super{box-shadow:inset 0 0 0 3px var(--gold)}
+.hist{display:grid;gap:6px;margin-top:10px}
+.hist-row{display:grid;grid-template-columns:minmax(120px,1.2fr) 2fr 64px;gap:10px;align-items:center;font-size:.88rem}
+@media(max-width:560px){.hist-row{grid-template-columns:96px 1fr 52px}}
 </style>
 <style>/* responsive-check 2026-12-16: 手機導覽單行捲動、表格防擠壓 */
 @media(max-width:819px){
@@ -189,19 +211,34 @@ svg.chart{width:100%;height:auto;display:block}
 
 <nav class="tabs" aria-label="頁面章節">
 <a href="#overview">總覽</a><a href="#counts">號碼次數</a><a href="#analysis">分析</a>
-<a href="#prediction">預測組合</a><a href="#records">開獎紀錄</a><a href="#add-record">即時記錄</a>
+<a href="#daily">每日統計</a><a href="#prediction">預測組合</a><a href="#methods">方法回測</a><a href="#optimizer">選號優化</a><a href="#tenstar">10星分析</a><a href="#analyzer">進階分析</a><a href="#simulator">策略模擬</a><a href="#records">開獎紀錄</a><a href="#add-record">即時記錄</a>
 <a href="#betting">投注損益</a><a href="#sources">資料來源</a>
 </nav>
+<div class="notice" id="emptyDatasetNotice" style="display:none"></div>
 
 <section id="overview">
 <div class="sec-head"><h2>總覽</h2><p id="overviewSub"></p></div>
 <div class="card controls">
-<div class="group"><span>資料集</span>
-<div class="seg" id="datasetSeg">
-<button type="button" data-dataset="base" aria-pressed="true">12/15 完整日</button>
-<button type="button" data-dataset="user" aria-pressed="false">我新增的紀錄</button>
+<div class="group"><span>日期選擇</span>
+<div class="seg" id="dateModeSeg">
+<button type="button" data-datemode="all" aria-pressed="true">全部日期</button>
+<button type="button" data-datemode="day" aria-pressed="false">單日</button>
+<button type="button" data-datemode="range" aria-pressed="false">日期範圍</button>
+<button type="button" data-datemode="month" aria-pressed="false">月份</button>
+</div>
+<div class="date-panel" id="dateDayPanel" style="display:none">
+<label>選一天 <select id="dateDaySelect" aria-label="選擇單日"></select></label>
+</div>
+<div class="date-panel" id="dateRangePanel" style="display:none">
+<label>從 <input type="date" id="dateFrom" aria-label="起始日期"></label>
+<label>到 <input type="date" id="dateTo" aria-label="結束日期"></label>
+</div>
+<div class="date-panel" id="dateMonthPanel" style="display:none">
+<label>選年月 <input type="month" id="dateMonth" aria-label="選擇月份"></label>
+<label>或選已有月份 <select id="dateMonthSelect" aria-label="選擇已有月份"></select></label>
 </div>
 </div>
+<p class="muted small" id="dateStatus" role="status"></p>
 <div class="group"><span>分析範圍</span>
 <div class="seg" id="rangeSeg">
 <button type="button" data-range="10" aria-pressed="false">近 10 期</button>
@@ -241,11 +278,186 @@ svg.chart{width:100%;height:auto;display:block}
 </div>
 </section>
 
+<section id="daily">
+<div class="sec-head"><h2>每日統計</h2><p>自動依日期分組，只統計上方所選日期範圍內的紀錄；點日期可切換比較</p></div>
+<div class="card">
+<div class="flex" style="justify-content:space-between">
+<div class="seg" id="dailySeg"></div>
+<div class="flex">
+<button type="button" class="btn primary" id="autoFetchBtn">自動抓取最新開獎</button>
+<button type="button" class="btn" id="dailyAll">全部日期</button>
+</div>
+</div>
+<p class="muted small mt" id="autoFetchStatus" role="status">自動抓取：開啟頁面時會自動嘗試抓公開開獎資料（pilio 直連＋CORS 代理備援），成功會自動合併並重算；抓不到會在這裡顯示原因，仍可用下方貼上匯入備援。</p>
+<div id="dailyResult" class="mt"></div>
+</div>
+</section>
+
 <section id="prediction">
 <div class="sec-head"><h2>預測組合（統計評分）</h2><p>評分 = 範圍內次數 50% + 近 20 期次數 30% + 遺漏 20%</p></div>
 <div class="grid c3" id="predGrid"></div>
 <div class="card mt" id="predExtra"></div>
+<div class="card mt">
+<h3>多時間窗預測（月份／週份／前一日／4／8／12 小時）</h3>
+<p class="muted small">以現有紀錄最新一期為基準往前算。賓果每日 203 期、每 5 分鐘一期：4 小時＝48 期、8 小時＝96 期、12 小時＝144 期、前一日全期＝203 期、週份全期＝1,421 期（7 天）、月份全期＝6,090 期（30 天）。資料不足時只用實際有的期數並標示，不假裝有滿；匯入更多天紀錄後各窗會自動變完整。</p>
+<div class="form-grid mt">
+<div class="field"><span>選擇時間窗（看該窗的預測組）</span>
+<div class="seg" id="winSeg">
+<button type="button" data-win="month">月份全期</button>
+<button type="button" data-win="week">週份全期</button>
+<button type="button" data-win="prevday">前一日全期</button>
+<button type="button" data-win="h12">12 小時</button>
+<button type="button" data-win="h8">8 小時</button>
+<button type="button" data-win="h4" aria-pressed="true">4 小時</button>
+</div></div>
+<label class="field"><span>預測組數（自己輸入，無上限）</span>
+<input type="number" id="winGroups" min="1" step="1" value="3"></label>
+<label class="field"><span>每組星數（幾個號碼）</span>
+<select id="winStar"><option>1</option><option>2</option><option>3</option><option>4</option><option selected>5</option><option>6</option><option>7</option><option>8</option><option>9</option><option>10</option></select></label>
+<label class="field"><span>每期預算上限（元，換算建議倍數）</span>
+<input type="number" id="winBudget" min="25" step="25" value="300"></label>
+</div>
+<div id="winCompare" class="mt"></div>
+<div id="winDetail" class="mt"></div>
+</div>
 <div class="notice"><strong>先講清楚：</strong>賓果每期獨立隨機，熱號、冷號、遺漏都不改變下一期機率。下面組合只是把統計整理成好選的號碼，長期期望值仍為負（見投注損益的每注期望回收）。請把投注當娛樂支出，設定上限。</div>
+</section>
+
+
+<section id="methods">
+<div class="sec-head"><h2>選號方法分析與回測驗證</h2><p>熱號／冷號／連莊／熱門尾數／連號分組，用紀錄實算，不看廣告話術</p></div>
+<div class="card controls">
+<div class="group"><span>回測範圍（從最新往前，自己輸入期數；空白或 0 = 全部）</span>
+<div class="flex"><input type="number" id="methodRangeN" min="0" step="1" value="100" placeholder="全部" aria-label="方法回測期數（從最新往前）" style="max-width:160px">
+<div class="seg" id="methodRangeSeg">
+<button type="button" data-mr="20">最新 20 期</button>
+<button type="button" data-mr="50">最新 50 期</button>
+<button type="button" data-mr="100">最新 100 期</button>
+<button type="button" data-mr="0">全部</button>
+</div></div>
+<p class="muted small">期數無上限；輸入超過可用紀錄時自動用全部可用期數並在結果提示。回測範圍指實際下注驗證的最新期數，選號仍只用每一期之前的紀錄。</p></div>
+<div class="group"><span>選號窗口（用該期前幾期選號、押該期）</span>
+<div class="seg" id="methodWindowSeg">
+<button type="button" data-mw="20" aria-pressed="false">前 20 期</button>
+<button type="button" data-mw="50" aria-pressed="true">前 50 期</button>
+<button type="button" data-mw="100" aria-pressed="false">前 100 期</button>
+</div></div>
+</div>
+<div class="notice"><strong>先講結論：</strong>賓果每期獨立隨機，80 個號碼每顆開出機率都是 20/80＝25%。熱號、冷號、連莊、尾數、連號都不改變下一期機率，預測不保證中獎。下面回測是「只用開獎前的紀錄選號、押下一期」的走勢驗證，沒有偷看答案；回收率低於 100% 就是長期虧損。地下娛樂城屬違法賭博，不要去；要玩只用台灣彩券合法通路並設定上限。</div>
+<div class="card mt"><h3>各方法回測結果（每期一注 25 元）</h3><div id="methodTable" class="mt"></div>
+<p class="muted small" id="methodNote"></p></div>
+<div class="grid c2 mt">
+<div class="card"><h3>尾數分布（目前分析範圍）</h3><div id="tailDist" class="mt"></div>
+<p class="muted small">尾數 0＝10、20、…、80。每個尾數有 8 個號碼，理論平均相同，差距多半是隨機波動。</p></div>
+<div class="card"><h3>連號分組分布（目前分析範圍）</h3><div id="groupDist" class="mt"></div>
+<p class="muted small">1–8、9–16、…、73–80 共十組，每組 8 個號碼。哪組最熱只代表過去開得多，不代表下一期。</p></div>
+</div>
+<div class="card mt"><h3>目前各方法會選的號碼</h3><div id="methodPicks" class="mt"></div></div>
+</section>
+
+<section id="optimizer">
+<div class="sec-head"><h2>選號優化器</h2><p>依星數、注數、預算與策略產生多組號碼，管理覆蓋與成本</p></div>
+<div class="notice"><strong>優化不改變機率：</strong>優化只能管理覆蓋率、注數與預算，不能提高單注中獎機率或期望回收率。每注期望回收由獎金表決定（約六成），買越多注只是把成本與獎金同比例放大，長期仍為負期望。</div>
+<div class="card mt">
+<div class="form-grid">
+<label class="field"><span>星數（每組選幾個）</span>
+<select id="optStar"><option>1</option><option>2</option><option>3</option><option>4</option><option selected>5</option><option>6</option><option>7</option><option>8</option><option>9</option><option>10</option></select></label>
+<label class="field"><span>注數（幾組）</span><input type="number" id="optSets" min="1" max="100" value="4"></label>
+<label class="field"><span>每期預算上限（元）</span><input type="number" id="optBudget" min="25" step="25" value="100"></label>
+<label class="field"><span>策略</span>
+<select id="optStrategy">
+<option value="hot">熱號</option><option value="cold">冷號</option>
+<option value="tail">熱門尾數</option><option value="group">連號分組</option>
+<option value="balanced" selected>平衡（評分＋大小單雙）</option><option value="random">隨機</option>
+</select></label>
+<label class="field"><span>回測期數（從最新往前，自己輸入；空白或 0 = 全部）</span>
+<input type="number" id="optRangeN" min="0" step="1" value="100" placeholder="全部"></label>
+</div>
+<p class="muted small">固定組合回測與參數搜尋都只驗證最新往前這段期數；期數無上限，資料不足時用全部並提示。</p>
+<div class="flex"><button type="button" class="btn primary" id="optGen">產生優化組合</button>
+<button type="button" class="btn" id="optSearch">搜尋回測最佳參數</button></div>
+<div id="optResult" class="mt"></div>
+<div id="optSearchResult" class="mt"></div>
+</div>
+</section>
+
+
+<section id="tenstar">
+<div class="sec-head"><h2>10 星分析</h2><p>10 星組合產生、各中獎等級機率與期望回收、歷史回測、與其他星數比較</p></div>
+<div class="notice"><strong>先講清楚：</strong>10 星是選 10 個號碼，每號開出機率仍是 20/80＝25%，全中機率約 1/891 萬。10 星期望回收率約 59.2%（見下方實算），低於 9 星的約 65%；選號方法（熱號／冷號／平衡／跨窗重疊）不改變機率，預測不保證中獎。本區概念參考公開的 10 星分析工具類型（單頁統計＋選號），程式與文字皆為本站原創。</div>
+<div class="card mt">
+<div class="form-grid">
+<label class="field"><span>時間窗（用該窗熱冷號選號）</span>
+<select id="tsWin"><option value="month">月份全期</option><option value="week">週份全期</option><option value="prevday">前一日全期</option><option value="h12">12 小時全期</option><option value="h8">8 小時全期</option><option value="h4" selected>4 小時全期</option></select></label>
+<label class="field"><span>選號策略</span>
+<select id="tsStrategy"><option value="hot" selected>熱號評分</option><option value="balanced">平衡（大小單雙均衡）</option><option value="cold">冷號＋遺漏</option><option value="overlap">跨窗重疊優先</option></select></label>
+<label class="field"><span>產生組數（自己輸入，無上限）</span>
+<input type="number" id="tsGroups" min="1" step="1" value="3"></label>
+<label class="field"><span>回測期數（從最新往前，自己輸入；空白或 0 = 全部可用）</span>
+<input type="number" id="tsRangeN" min="0" step="1" value="100" placeholder="全部"></label>
+</div>
+<div id="tsResult" class="mt"></div>
+</div>
+</section>
+
+
+<section id="analyzer">
+<div class="sec-head"><h2>進階分析（走勢・共現・隨機性檢定）</h2><p>號碼走勢、常一起開出的配對、和值與重號統計，以及「看起來有規律」到底是不是隨機波動</p></div>
+<div class="notice"><strong>先講清楚：</strong>每期從 80 個號碼開 20 個，每號機率 25%，各期獨立。走勢、共現配對、遺漏都只是描述過去；下方附卡方隨機性檢定與配對策略回測，驗證這些「規律」能不能預測下一期——預測不保證中獎，期望回收率低於 100%。</div>
+<div class="card mt">
+<div class="form-grid">
+<label class="field"><span>分析期數（從最新往前，自己輸入；空白或 0 = 全部）</span>
+<input type="number" id="anRangeN" min="0" step="1" value="" placeholder="全部"></label>
+<label class="field"><span>走勢號碼（1–80）</span>
+<input type="number" id="anTrendNum" min="1" max="80" step="1" value="47"></label>
+</div>
+<div id="anResult" class="mt"></div>
+</div>
+</section>
+
+
+<section id="simulator">
+<div class="sec-head"><h2>策略模擬（蒙地卡羅）</h2><p>模擬開獎網格、連碰成本、資金波動、損益分布與破產機率</p></div>
+<div class="notice"><strong>先講清楚：</strong>模擬是用公平隨機開獎（80 選 20、每號 25%）重演很多次同一個投注策略，看長期結果分布；所有玩法的期望回收率都低於 100%，期望值為負。模擬結果不保證未來，換任何號碼機率都一樣。本區概念參考公開的賓果模擬器類型（全玩法、連碰、開獎網格、資金波動圖），程式與文字皆為本站原創；獎金用未加碼表、未扣稅，加碼期間以台灣彩券公告為準。</div>
+<div class="card mt">
+<div class="form-grid">
+<label class="field"><span>玩法</span>
+<select id="simPlay">
+<option value="basic" selected>基本玩法（星數）</option>
+<option value="super">超級獎號</option>
+<option value="big">猜大</option><option value="small">猜小</option>
+<option value="odd">猜單</option><option value="even">猜雙</option>
+</select></label>
+<label class="field"><span>星數（基本玩法）／超級獎號每組號碼數</span>
+<select id="simStar"><option>1</option><option>2</option><option>3</option><option>4</option><option selected>5</option><option>6</option><option>7</option><option>8</option><option>9</option><option>10</option></select></label>
+<label class="field"><span>選號方式</span>
+<select id="simMode">
+<option value="groups" selected>一般組數（每組隨機選號，固定買）</option>
+<option value="combo">連碰（從號碼池拆全部組合）</option>
+</select></label>
+<label class="field"><span>組數（自己輸入，無上限；連碰模式改看號碼池）</span>
+<input type="number" id="simGroups" min="1" step="1" value="3"></label>
+<label class="field"><span>連碰號碼池個數（須大於星數）</span>
+<input type="number" id="simPool" min="2" step="1" value="7"></label>
+<label class="field"><span>倍數（自己輸入）</span>
+<input type="number" id="simMult" min="1" step="1" value="1"></label>
+<label class="field"><span>每輪模擬期數（自己輸入，無上限）</span>
+<input type="number" id="simPeriods" min="1" step="1" value="203"></label>
+<label class="field"><span>蒙地卡羅輪數（自己輸入，無上限）</span>
+<input type="number" id="simRuns" min="1" step="1" value="1000"></label>
+<label class="field"><span>起始資金（元，低於每期成本視為破產停損）</span>
+<input type="number" id="simBank" min="25" step="25" value="20000"></label>
+</div>
+<p class="muted small" id="simCostInfo"></p>
+<div class="flex">
+<button type="button" class="btn primary" id="simRun">開始蒙地卡羅模擬</button>
+<button type="button" class="btn" id="simCancel" disabled>取消</button>
+<button type="button" class="btn teal" id="simOne">模擬開一期（看網格）</button>
+<span class="muted small" id="simProgress" role="status"></span>
+</div>
+<div id="simOneResult" class="mt"></div>
+<div id="simResult" class="mt"></div>
+</div>
 </section>
 
 <section id="records">
@@ -306,12 +518,15 @@ svg.chart{width:100%;height:auto;display:block}
 <option value="even">猜雙（雙數開 13 個以上）</option>
 </select></label>
 <label class="field"><span>加倍倍數（1–50）</span><input type="number" id="multiplier" min="1" max="50" value="1"></label>
-<label class="field"><span>回測期數（從最新往回）</span>
-<select id="backtestN">
-<option value="10">近 10 期</option><option value="20">近 20 期</option>
-<option value="50">近 50 期</option><option value="100">近 100 期</option>
-<option value="0" selected>資料集全部</option>
-</select></label>
+<label class="field"><span>回測期數（從最新往前，自己輸入；空白或 0 = 全部）</span>
+<input type="number" id="backtestN" min="0" step="1" value="100" placeholder="全部"></label>
+<div class="field"><span>快速選擇</span>
+<div class="seg" id="backtestSeg">
+<button type="button" data-bn="20">最新 20 期</button>
+<button type="button" data-bn="50">最新 50 期</button>
+<button type="button" data-bn="100">最新 100 期</button>
+<button type="button" data-bn="0">全部</button>
+</div></div>
 </div>
 <div class="flex" style="justify-content:space-between">
 <b id="pickLabel">選號</b>
@@ -354,6 +569,14 @@ svg.chart{width:100%;height:auto;display:block}
 <b>本頁 12/15 全日紀錄來源</b><span>www.pilio.idv.tw/bingo/list.asp</span></a>
 <a href="https://lotto.auzo.tw/bingobingo.php" target="_blank" rel="noopener">
 <b>奧索樂透網即時開獎頁</b><span>lotto.auzo.tw/bingobingo.php</span></a>
+<a href="https://github.com/yirenshen0506/Bingo10Star" target="_blank" rel="noopener">
+<b>10 星分析概念參考（第三方）</b><span>github.com/yirenshen0506/Bingo10Star</span></a>
+<a href="https://github.com/jarvvvvn0805/bingo-analyzer" target="_blank" rel="noopener">
+<b>進階分析概念參考（第三方）</b><span>github.com/jarvvvvn0805/bingo-analyzer</span></a>
+<a href="https://github.com/markjai/TaiwanBingo" target="_blank" rel="noopener">
+<b>區域分布與集成模型概念參考（第三方）</b><span>github.com/markjai/TaiwanBingo</span></a>
+<a href="https://github.com/Jerry-Chang975/bingo-bingo-simulator" target="_blank" rel="noopener">
+<b>策略模擬概念參考（第三方）</b><span>github.com/Jerry-Chang975/bingo-bingo-simulator</span></a>
 </div>
 </section>
 
@@ -370,7 +593,8 @@ var p = s.split("|");
 return {period:p[0], time:p[1], nums:p[2].split(",").map(Number), super:Number(p[3]), source:"12/15 快照"};
 });
 var userRows = [];
-var state = {dataset:"base", range:0, showN:30, picks:new Set(), ledger:[], lastBacktest:null};
+var state = {dataset:"all", range:0, showN:30, picks:new Set(), ledger:[], lastBacktest:null,
+ dateMode:"all", dateDay:"", dateFrom:"", dateTo:"", dateMonth:""};
 
 var PRIZES = {
 1:{1:50},
@@ -391,10 +615,82 @@ function money(n){return (n<0?"-":"")+"NT$"+Math.abs(Math.round(n)).toLocaleStri
 function signed(n){return (n>0?"+":n<0?"-":"")+Math.abs(Math.round(n)).toLocaleString("zh-TW")}
 function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 
-function datasetRows(){ return state.dataset==="user"? userRows: baseRows;}
+function allMergedRows(){
+var seen={},merged=[];
+userRows.concat(baseRows).forEach(function(r){
+ if(r.period!=="手動"&&seen[r.period])return;
+ seen[r.period]=1; merged.push(r);
+});
+merged.sort(function(a,b){return b.period.localeCompare(a.period)||b.time.localeCompare(a.time)});
+return merged;
+}
+/* 日期篩選：全部資料（內建＋新增＋自動抓取合併）依選定單日／範圍／月份過濾，整站共用 */
+function availableDates(){
+ var map={};
+ allMergedRows().forEach(function(r){var d=dateOfRow(r); if(/^\d{4}-\d{2}-\d{2}$/.test(d)) map[d]=(map[d]||0)+1;});
+ return Object.keys(map).sort().reverse().map(function(d){return {date:d,count:map[d]};});
+}
+function availableMonths(){
+ var map={};
+ availableDates().forEach(function(x){var m=x.date.slice(0,7); map[m]=(map[m]||0)+x.count;});
+ return Object.keys(map).sort().reverse().map(function(m){return {month:m,count:map[m]};});
+}
+function dateRangeBounds(){
+ if(state.dateMode==="day"&&state.dateDay) return {from:state.dateDay,to:state.dateDay};
+ if(state.dateMode==="month"&&state.dateMonth){
+  var y=Number(state.dateMonth.slice(0,4)),mo=Number(state.dateMonth.slice(5,7));
+  var last=new Date(Date.UTC(y,mo,0)).getUTCDate();
+  return {from:state.dateMonth+"-01",to:state.dateMonth+"-"+pad(last)};
+ }
+ if(state.dateMode==="range"&&(state.dateFrom||state.dateTo)){
+  var a=state.dateFrom||state.dateTo,b=state.dateTo||state.dateFrom;
+  return a<=b?{from:a,to:b}:{from:b,to:a};
+ }
+ return null;
+}
+function datasetRows(){
+ var all=allMergedRows(),bd=dateRangeBounds();
+ if(!bd) return all;
+ return all.filter(function(r){var d=dateOfRow(r); return d>=bd.from&&d<=bd.to;});
+}
+/* 日期自動推算：115070645 = 2026-12-15 第一期，每日 203 期 */
+function dateOfRow(r){
+if(r.date) return r.date;
+var p=Number(r.period);
+if(!isFinite(p)||String(r.period).length!==9) return "未標日期";
+var offset=Math.floor((p-115070645)/203);
+var d=new Date(Date.UTC(2026,11,15)+offset*86400000);
+return d.getUTCFullYear()+"-"+pad(d.getUTCMonth()+1)+"-"+pad(d.getUTCDate());
+}
+function datasetLabel(){
+ if(state.dateMode==="day"&&state.dateDay) return state.dateDay+" 單日";
+ if(state.dateMode==="month"&&state.dateMonth) return state.dateMonth+" 整月";
+ var bd=dateRangeBounds();
+ if(state.dateMode==="range"&&bd) return bd.from+" ～ "+bd.to;
+ return "全部日期";
+}
 function rangeRows(){
 var rows = datasetRows();
 return state.range>0? rows.slice(0,state.range): rows.slice();
+}
+function parseRangeN(id){
+var el=$(id); if(!el) return 0;
+var v=String(el.value).trim(); if(v==="") return 0;
+var n=Math.floor(Number(v)); return (!isFinite(n)||n<0)?0:n;
+}
+function latestSlice(rowsNewestFirst, requested){
+var total=rowsNewestFirst.length;
+var used=requested>0?Math.min(requested,total):total;
+var rows=rowsNewestFirst.slice(0,used);
+return {rows:rows,total:total,requested:requested,used:used,capped:requested>total,
+ start:rows.length?rows[rows.length-1]:null,end:rows.length?rows[0]:null};
+}
+function rangeText(info){
+if(!info||!info.used) return "無可用期別";
+return "最新往前 "+info.used+" 期（"+info.start.period+" "+info.start.time+" ～ "+info.end.period+" "+info.end.time+"）";
+}
+function cappedText(info){
+return info&&info.capped?"你輸入 "+info.requested+" 期，資料只有 "+info.total+" 期，已用全部 "+info.used+" 期。":"";
 }
 function countsOf(rows){
 var c = new Array(81).fill(0);
@@ -478,7 +774,7 @@ $("latestTags").textContent = "";
 return;
 }
 var r = rows[0], s = sideOf(r);
-$("latestMeta").textContent = (state.dataset==="user"?"你新增的最新一期":"12/15 最後一期") +
+$("latestMeta").textContent = ("所選範圍最新一期") +
 " · 期別 "+r.period+" · "+r.time;
 $("latestBalls").innerHTML = r.nums.map(function(n){
 return '<span class="ball'+(n===r.super?" super":"")+'">'+pad(n)+"</span>";
@@ -501,7 +797,7 @@ var set=new Set(all[i+1].nums);
 reps.push(all[i].nums.filter(function(n){return set.has(n)}).length);
 }
 var avgRep = reps.length? reps.reduce(function(a,b){return a+b},0)/reps.length: 0;
-$("overviewSub").textContent = (state.dataset==="user"?"你的紀錄":"2026-12-15")+" · 分析 "+rows.length+
+$("overviewSub").textContent = datasetLabel()+" · 分析 "+rows.length+
 " 期 · 每號平均應開 "+expected.toFixed(1)+" 次";
 var cards = [
 ["分析期數", rows.length+" 期", "資料集共 "+all.length+" 期"],
@@ -598,6 +894,218 @@ return '<div class="card pred-card"><h3>'+title+'</h3><p class="why">'+why+"</p>
 '<div class="score-line"><span>各號次數</span><span>'+list.map(function(x){return pad(x.n)+":"+x.c}).join(" · ")+"</span></div>"+
 '<button type="button" class="btn primary mt" id="'+btnId+'">用這組回測投注</button></div>';
 }
+
+/* ---------- multi time-window prediction ---------- */
+var WIN_DEFS=[
+ {key:"month",label:"月份全期",need:6090,note:"30 天 × 203 期"},
+ {key:"week",label:"週份全期",need:1421,note:"7 天 × 203 期"},
+ {key:"prevday",label:"前一日全期",need:203,note:"1 天 203 期"},
+ {key:"h12",label:"12 小時全期",need:144,note:"12 小時 × 12 期"},
+ {key:"h8",label:"8 小時全期",need:96,note:"8 小時 × 12 期"},
+ {key:"h4",label:"4 小時全期",need:48,note:"4 小時 × 12 期"}
+];
+var winSelected="h4";
+function windowRows(def){
+ var all=datasetRows();
+ var rows=all.slice(0,Math.min(def.need,all.length));
+ return {def:def,rows:rows,actual:rows.length,need:def.need,
+  enough:rows.length>=def.need,
+  start:rows.length?rows[rows.length-1]:null,end:rows.length?rows[0]:null};
+}
+function windowScored(rows){
+ var c=countsOf(rows),g=gapsOf(rows);
+ var maxC=Math.max.apply(null,c.slice(1))||1;
+ var scored=[];
+ for(var n=1;n<=80;n++){
+  var score=0.7*(c[n]/maxC)+0.3*(Math.min(g[n],15)/15);
+  scored.push({n:n,score:score,c:c[n],gap:g[n]});
+ }
+ return scored;
+}
+function windowGroups(rows,groupCount,star){
+ var scored=windowScored(rows).sort(function(a,b){return b.score-a.score||a.n-b.n});
+ var used={},groups=[];
+ for(var gi=0;gi<groupCount;gi++){
+  var ranked=scored.slice().sort(function(a,b){
+   var pa=a.score-(used[a.n]||0)*0.18, pb=b.score-(used[b.n]||0)*0.18;
+   return pb-pa||a.n-b.n;
+  });
+  var pick=ranked.slice(0,star);
+  pick.forEach(function(x){used[x.n]=(used[x.n]||0)+1;});
+  groups.push(pick.slice().sort(function(a,b){return a.n-b.n}));
+ }
+ return groups;
+}
+
+function windowBacktestAll(){
+ var all=datasetRows();
+ var feasible=WIN_DEFS.filter(function(d){return d.need<all.length;});
+ if(!feasible.length)return {validation:0,byKey:{}};
+ var maxNeed=Math.max.apply(null,feasible.map(function(d){return d.need;}));
+ var validation=Math.min(100,all.length-maxNeed);
+ var byKey={};
+ feasible.forEach(function(def){
+  var stars={};
+  for(var star=1;star<=10;star++)stars[star]={star:star,cost:0,prize:0,winPeriods:0,hits:0};
+  for(var i=0;i<validation;i++){
+   var prior=all.slice(i+1,i+1+def.need);
+   var scored=windowScored(prior).sort(function(a,b){return b.score-a.score||a.n-b.n});
+   var draw=all[i];
+   for(var st=1;st<=10;st++){
+    var picks=scored.slice(0,st).map(function(x){return x.n});
+    var hits=picks.filter(function(n){return draw.nums.indexOf(n)>=0;}).length;
+    var prize=(PRIZES[st]||{})[hits]||0;
+    stars[st].cost+=25;stars[st].prize+=prize;stars[st].hits+=hits;
+    if(prize>0)stars[st].winPeriods++;
+   }
+  }
+  var list=Object.keys(stars).map(function(k){
+   var x=stars[k];
+   x.recovery=x.cost?x.prize/x.cost*100:0;
+   x.winRate=validation?x.winPeriods/validation*100:0;
+   x.avgHits=validation?x.hits/validation:0;
+   x.theory=expectedReturn("basic",x.star)/25*100;
+   return x;
+  }).sort(function(a,b){return b.recovery-a.recovery||b.winRate-a.winRate||a.star-b.star});
+  byKey[def.key]={validation:validation,list:list,best:list[0]};
+ });
+ return {validation:validation,byKey:byKey};
+}
+function windowRecommendation(def,bt,groupCount,budget){
+ var info=bt.byKey[def.key];
+ var star,basis;
+ if(info&&info.best){
+  star=info.best.star;
+  basis="回測 "+info.validation+" 期中回收率最高："+star+" 星回收 "+info.best.recovery.toFixed(1)+
+   "%、有獎期占比 "+info.best.winRate.toFixed(1)+"%（理論期望回收 "+info.best.theory.toFixed(1)+"%）";
+ }else{
+  star=9;
+  basis="資料不足以回測此窗（需先有超過 "+def.need.toLocaleString("zh-TW")+
+   " 期紀錄）；改依獎金表理論期望回收挑 9 星（65.3%，1–10 星中最高，次高 8 星 62.6%）";
+ }
+ var perGroup=25;
+ var mult=1,note="";
+ if(groupCount*perGroup>budget){
+  mult=1;
+  note="預算 "+money(budget)+" 不夠 "+groupCount+" 組 × 1 倍（"+money(groupCount*perGroup)+
+   "），建議先減到 "+Math.max(1,Math.floor(budget/perGroup))+" 組、1 倍，不要加倍硬撐";
+ }else{
+  mult=Math.min(2,Math.floor(budget/(groupCount*perGroup)));
+  note=groupCount+" 組 × "+mult+" 倍 = 每期 "+money(groupCount*perGroup*mult)+
+   "，在預算 "+money(budget)+" 內（建議倍數上限 2 倍，預算有剩也保留不加碼）";
+ }
+ return {star:star,mult:mult,basis:basis,note:note,info:info||null};
+}
+
+function renderWindows(){
+ var compareEl=$("winCompare"),detailEl=$("winDetail");
+ if(!compareEl||!detailEl)return;
+ var all=datasetRows();
+ Array.prototype.forEach.call($("winSeg").children,function(b){
+  b.setAttribute("aria-pressed",b.dataset.win===winSelected?"true":"false");
+ });
+ if(!all.length){
+  compareEl.innerHTML='<p class="muted">尚無紀錄，貼上開獎紀錄後各時間窗會自動計算。</p>';
+  detailEl.innerHTML="";return;
+ }
+ var wins=WIN_DEFS.map(windowRows);
+ var groupCount0=Math.floor(Number($("winGroups").value));
+ if(!isFinite(groupCount0)||groupCount0<1)groupCount0=1;
+ var budget0=Math.floor(Number($("winBudget").value));
+ if(!isFinite(budget0)||budget0<25)budget0=25;
+ var bt=windowBacktestAll();
+ var recs={};
+ WIN_DEFS.forEach(function(d){recs[d.key]=windowRecommendation(d,bt,groupCount0,budget0);});
+ var hotTop={};
+ wins.forEach(function(w){
+  hotTop[w.def.key]=sortedByCount(countsOf(w.rows),true).slice(0,10);
+ });
+ var overlapCount={};
+ wins.forEach(function(w){hotTop[w.def.key].forEach(function(x){
+  overlapCount[x.n]=(overlapCount[x.n]||0)+1;});});
+ function ball(n,extra){
+  var ov=(overlapCount[n]||0)>=3;
+  return '<span class="ball small'+(ov?" overlap":"")+'" title="'+
+   (ov?"在 "+overlapCount[n]+" 個時間窗熱號前 10 名":"")+'">'+pad(n)+"</span>"+(extra||"");
+ }
+ var rowsHtml=wins.map(function(w){
+  var c=countsOf(w.rows);
+  var hot=hotTop[w.def.key];
+  var cold=sortedByCount(c,false).slice(0,5);
+  var g=gapsOf(w.rows);
+  var gapTop=Object.keys(g).map(function(n){return{n:Number(n),gap:g[n]}})
+   .sort(function(a,b){return b.gap-a.gap||a.n-b.n}).slice(0,5);
+  var range=w.start?(w.start.period+" "+w.start.time+" ～ "+w.end.period+" "+w.end.time):"—";
+  var status=w.enough?'<span class="tag">完整</span>':
+   '<span class="tag red">資料不足：應有 '+w.need.toLocaleString("zh-TW")+' 期，實際 '+w.actual+' 期</span>';
+  return "<tr"+(w.def.key===winSelected?' style="font-weight:700"':"")+"><td><b>"+w.def.label+"</b><br>"+
+   '<span class="muted small">'+w.def.note+"</span></td>"+
+   "<td>"+w.actual.toLocaleString("zh-TW")+" / "+w.need.toLocaleString("zh-TW")+" 期<br>"+status+
+   '<br><span class="muted small">'+range+"</span></td>"+
+   "<td>"+hot.map(function(x){return ball(x.n,"<small>"+x.c+"</small>")}).join(" ")+"</td>"+
+   "<td>"+cold.map(function(x){return ball(x.n,"<small>"+x.c+"</small>")}).join(" ")+"</td>"+
+   "<td>"+gapTop.map(function(x){return ball(x.n,"<small>漏"+x.gap+"</small>")}).join(" ")+"</td>"+
+   "<td><b>建議 "+recs[w.def.key].star+" 星 × "+recs[w.def.key].mult+" 倍</b><br>"+
+   '<span class="muted small">'+recs[w.def.key].basis+"；"+recs[w.def.key].note+"</span></td></tr>";
+ }).join("");
+ var overlapNums=Object.keys(overlapCount).filter(function(n){return overlapCount[n]>=3})
+  .map(Number).sort(function(a,b){return overlapCount[b]-overlapCount[a]||a-b});
+ compareEl.innerHTML="<h3>六個時間窗並列比較（熱號前 10／冷號前 5／遺漏前 5）</h3>"+
+  '<p class="muted small">金框＝同時出現在 3 個以上時間窗的熱號前 10 名'+
+  (overlapNums.length?"："+overlapNums.map(function(n){return pad(n)+"（"+overlapCount[n]+" 窗）"}).join("、"):"（目前沒有）")+
+  "。重疊只代表各窗過去都偏熱，不提高下一期機率。</p>"+
+  '<div class="win-table"><table><tr><th>時間窗</th><th>實際涵蓋期數</th><th>熱號 Top 10（次數）</th><th>冷號 Top 5（次數）</th><th>遺漏最久 Top 5</th><th>建議星數／倍數（勝率回測）</th></tr>'+
+  rowsHtml+"</table></div>"+
+  "<h3 class='mt'>各時間窗 × 星數勝率回測（挑相對較高者）</h3>"+
+  '<p class="muted small">方法：用共同的最新 '+bt.validation+' 期當驗證期，每期只用該期之前的時間窗紀錄選號、押 25 元；'+
+  "「有獎期占比」＝該期有拿到獎金的比例，「回收率」＝獎金÷成本。樣本有限，過去較高不代表未來；"+
+  "每號機率仍是 25%，所有星數理論期望回收率都低於 100%（最高 9 星 65.3%），長期期望值為負。"+
+  "月份／週份／前一日窗需要超過窗長的歷史紀錄才能回測，內建資料不足時標示無法回測、改用理論值建議。</p>"+
+  '<div class="win-table"><table><tr><th>時間窗</th><th>驗證期數</th><th>回收率最高星數</th><th>該星回收率</th><th>有獎期占比</th><th>次高星數</th><th>建議</th></tr>'+
+  wins.map(function(w){
+   var info=bt.byKey[w.def.key],rec=recs[w.def.key];
+   if(!info)return "<tr><td><b>"+w.def.label+"</b></td><td>無法回測（資料不足）</td><td>—</td><td>—</td><td>—</td><td>—</td>"+
+    "<td><b>"+rec.star+" 星 × "+rec.mult+" 倍</b>（理論值）</td></tr>";
+   var b=info.best,second=info.list[1];
+   return "<tr><td><b>"+w.def.label+"</b></td><td>"+info.validation+" 期</td><td>"+b.star+" 星</td>"+
+    "<td>"+b.recovery.toFixed(1)+"%</td><td>"+b.winRate.toFixed(1)+"%</td>"+
+    "<td>"+second.star+" 星（"+second.recovery.toFixed(1)+"%）</td>"+
+    "<td><b>"+rec.star+" 星 × "+rec.mult+" 倍</b></td></tr>";
+  }).join("")+"</table></div>"+
+  '<p class="muted small"><b>倍數只是預算／風險管理建議，不保證獲利。</b>'+
+  "倍數依你輸入的每期預算上限換算（組數 × 25 元 × 倍數 ≤ 預算）；"+
+  "<b>明確不建議加倍追損（馬丁格爾式輸了就加倍）</b>：每期獨立隨機，加倍只會放大虧損與爆倉風險，不會把期望值變正。"+
+  "點選時間窗時會自動把「每組星數」切成該窗建議星數，你也可以再自己改。</p>";
+ var sel=wins.filter(function(w){return w.def.key===winSelected})[0];
+ var groupCount=Math.floor(Number($("winGroups").value));
+ if(!isFinite(groupCount)||groupCount<1)groupCount=1;
+ var star=Number($("winStar").value)||5;
+ var groups=windowGroups(sel.rows,groupCount,star);
+ detailEl.innerHTML="<h3>"+sel.def.label+"預測："+groupCount+" 組 × "+star+" 星</h3>"+
+  '<p class="muted small">以該窗實際 '+sel.actual+" 期計算（評分＝窗內次數 70%＋遺漏 30%）；"+
+  "第 1 組取評分最高，之後每組對已用過的號碼扣分，讓各組盡量不同、覆蓋更廣。"+
+  (sel.enough?"":'<b>此窗資料不足（應有 '+sel.need.toLocaleString("zh-TW")+" 期，實際 "+sel.actual+" 期），結果只代表現有紀錄。</b>")+"</p>"+
+  '<p><b>本窗建議：'+recs[sel.def.key].star+" 星 × "+recs[sel.def.key].mult+" 倍</b>"+
+  '<span class="muted small">（'+recs[sel.def.key].basis+"；"+recs[sel.def.key].note+
+  "。預算／風險管理建議，不保證獲利、期望值為負；不建議加倍追損。）</span></p>"+
+  groups.map(function(pick,i){
+   return '<div class="win-group"><b>第 '+(i+1)+' 組</b> <span class="muted small">成本 NT$25</span>'+
+    '<div class="balls">'+pick.map(function(x){return ball(x.n)}).join("")+"</div>"+
+    '<p class="muted small">各號窗內次數：'+pick.map(function(x){return pad(x.n)+":"+x.c}).join(" · ")+
+    '　<button type="button" class="btn" data-winpick="'+i+'">用這組回測投注</button></p></div>';
+  }).join("")+
+  '<p class="muted small">共 '+groupCount+" 組，每期總成本 "+money(groupCount*25)+
+  "。每期獨立隨機、每號機率 25%，預測僅統計參考，不保證中獎；組數越多只是成本同比例放大。</p>";
+ Array.prototype.forEach.call(detailEl.querySelectorAll("[data-winpick]"),function(btn){
+  btn.addEventListener("click",function(){
+   var pick=groups[Number(btn.dataset.winpick)];
+   state.picks=new Set(pick.map(function(x){return x.n}));
+   $("playType").value="basic";renderPicks();renderBetting();renderRecords();
+   document.getElementById("betting").scrollIntoView({behavior:"smooth"});
+  });
+ });
+}
+
 function renderPrediction(){
 var p = prediction();
 $("predGrid").innerHTML =
@@ -622,6 +1130,7 @@ document.getElementById("betting").scrollIntoView({behavior:"smooth"});
 $("predHot").addEventListener("click",use(p.hot));
 $("predBal").addEventListener("click",use(p.balanced));
 $("predCold").addEventListener("click",use(p.cold));
+renderWindows();
 }
 
 function filteredRecords(){
@@ -634,7 +1143,7 @@ return true;
 }
 function renderRecords(){
 var rows = filteredRecords();
-$("recordsSub").textContent = (state.dataset==="user"?"你的紀錄":"2026-12-15")+" · 共 "+datasetRows().length+" 期，最新在最上面";
+$("recordsSub").textContent = datasetLabel()+" · 共 "+datasetRows().length+" 期，最新在最上面";
 var show = rows.slice(0,state.showN);
 $("recordList").innerHTML = show.length? show.map(function(r){
 var s=sideOf(r);
@@ -644,7 +1153,7 @@ return '<div class="record"><div class="rmeta"><b>期別 '+esc(r.period)+"</b><s
 '<span class="tag">單雙 '+s.oe+"（單"+s.odd+"/雙"+s.even+"）</span>"+
 '<span class="tag">'+esc(r.source)+"</span></div>"+
 '<div class="balls">'+ballsHtml(r,state.picks)+"</div></div>";
-}).join(""): '<p class="muted">沒有符合的紀錄。'+(state.dataset==="user"?"先到「即時記錄」貼上或輸入一期。":"")+"</p>";
+}).join(""): '<p class="muted">沒有符合的紀錄。'+("可切換上方日期選擇，或先到「即時記錄」貼上匯入。")+"</p>";
 $("recordCount").textContent = "顯示 "+show.length+" / "+rows.length+" 期";
 $("showMore").disabled = show.length>=rows.length;
 }
@@ -687,8 +1196,9 @@ big:"猜大",small:"猜小",odd:"猜單",even:"猜雙"}[play];
 function renderBetting(){
 var play=$("playType").value;
 var mult=Math.min(50,Math.max(1,Number($("multiplier").value)||1));
-var n=Number($("backtestN").value);
-var rows=datasetRows().slice(0,n>0?n:undefined);
+var n=parseRangeN("backtestN");
+var rangeInfo=latestSlice(datasetRows(),n);
+var rows=rangeInfo.rows;
 var picks=state.picks;
 var needPicks=(play==="basic"||play==="super");
 if(needPicks&&picks.size===0){
@@ -735,12 +1245,13 @@ scenario="<details><summary>單期情境："+star+" 星中幾個賺賠多少（"
 "<table><tr><th>結果</th><th class='num'>獎金</th><th class='num'>淨損益</th></tr>"+rowsHtml+"</table></details>";
 }
 $("betResult").innerHTML =
-'<div class="grid c4">'+
+(rangeInfo.capped?'<div class="notice"><strong>期數不足：</strong>你輸入回測 '+rangeInfo.requested+' 期，目前資料集（'+datasetLabel()+'）只有 '+rangeInfo.total+' 期，實際回測 '+rows.length+' 期。要回測更多期，請先貼上匯入更多開獎紀錄。</div>':'')+
+'<div class="grid c4 mt">'+
 '<div class="stat"><div class="label">玩法</div><div class="value" style="font-size:1.25rem">'+playName(play,picks.size)+
 (needPicks?"："+Array.from(picks).sort(function(a,b){return a-b}).map(pad).join(" "):"")+'</div>'+
 '<div class="sub">'+mult+" 倍 · 每期投 "+money(perDrawCost)+"</div></div>"+
-'<div class="stat"><div class="label">回測 '+rows.length+' 期總投注</div><div class="value">'+money(cost)+'</div>'+
-'<div class="sub">中獎 '+wins+" 期（"+Math.round(wins/rows.length*100)+"%）</div></div>"+
+'<div class="stat"><div class="label">回測最新往前 '+rows.length+' 期總投注</div><div class="value">'+money(cost)+'</div>'+
+'<div class="sub">中獎 '+wins+" 期（"+Math.round(wins/rows.length*100)+"%）· 資料集共 "+rangeInfo.total+" 期"+(n>0?" · 你輸入 "+n+" 期":" · 全部")+"</div></div>"+
 '<div class="stat"><div class="label">總獎金</div><div class="value">'+money(prize)+'</div>'+
 '<div class="sub">最佳一期 '+best.r.period+"（"+best.r.time+"）淨 "+signed(best.net)+"</div></div>"+
 '<div class="stat"><div class="label">淨獲利／虧損</div><div class="big-result '+(net>=0?"pos":"neg")+'">'+
@@ -748,7 +1259,7 @@ $("betResult").innerHTML =
 '<div class="mt">'+chart+"</div>"+
 '<p class="muted small">理論期望：每投 '+money(evCost*mult)+" 平均拿回約 "+money(ev)+
 "（回收率 "+Math.round(ev/(evCost*mult)*100)+"%），長期平均每期虧約 "+money(evCost*mult-ev)+
-"。回測是過去紀錄，不代表未來。</p>"+scenario;
+"。回測範圍："+rangeText(rangeInfo)+"。"+cappedText(rangeInfo)+"回測是過去紀錄，不代表未來。</p>"+scenario;
 }
 function renderPicks(){
 var play=$("playType").value;
@@ -824,7 +1335,9 @@ if(nums.some(function(n){return n<1||n>80})) return null;
 var sup=ints.length>20?ints[20]:null;
 if(sup!==null&&(sup<1||sup>80||nums.indexOf(sup)<0)) sup=null;
 if(sup===null) return {error:"缺少有效的超級獎號（須為 20 個號碼之一）"};
+var dateM=line.match(/(20\d{2})[\/\-](\d{1,2})[\/\-](\d{1,2})/);
 return {period:period,time:timeM?pad(Number(timeM[1]))+":"+timeM[2]:"—",
+date:dateM?dateM[1]+"-"+pad(Number(dateM[2]))+"-"+pad(Number(dateM[3])):null,
 nums:nums.slice().sort(function(a,b){return a-b}),super:sup,source:"我新增"};
 }
 function addUserRows(newRows){
@@ -840,11 +1353,11 @@ return {added:added,dup:dup};
 }
 function afterImport(msgEl,result){
 if(result.added>0){
-state.dataset="user"; state.range=0; state.showN=30;
+state.range=0; state.showN=30;
 syncSegs(); renderAll();
 msgEl.className="msg ok";
 msgEl.textContent="已加入 "+result.added+" 期"+(result.dup?"，略過重複 "+result.dup+" 期":"")+
-"，已切換到「我新增的紀錄」重新分析。請再對照官方公告確認號碼。";
+ "，已合併進全部資料；目前日期範圍「"+datasetLabel()+"」共 "+datasetRows().length+" 期（全部資料 "+allMergedRows().length+" 期），回測從所選範圍最新一期往前算。請再對照官方公告確認號碼。";
 }else{
 msgEl.className="msg err";
 msgEl.textContent=result.dup?"這些期別已存在，沒有新增。":"解析不到完整的 20 個號碼與超級獎號，請檢查貼上內容。";
@@ -890,22 +1403,972 @@ a.innerHTML="<strong>"+pad(Math.floor(mins/60))+":"+pad(mins%60)+" 已到開獎�
 }
 
 /* ---------- wiring ---------- */
+function syncDateControls(){
+ var dates=availableDates(),months=availableMonths();
+ if(!state.dateDay&&dates.length)state.dateDay=dates[0].date;
+ if(!state.dateMonth&&months.length)state.dateMonth=months[0].month;
+ if(!state.dateFrom&&dates.length)state.dateFrom=dates[dates.length-1].date;
+ if(!state.dateTo&&dates.length)state.dateTo=dates[0].date;
+ var daySel=$("dateDaySelect");
+ if(daySel){
+  var opts=dates.map(function(x){return '<option value="'+x.date+'">'+x.date+'（'+x.count+' 期）</option>';});
+  if(state.dateDay&&!dates.some(function(x){return x.date===state.dateDay}))
+   opts.unshift('<option value="'+state.dateDay+'">'+state.dateDay+'（0 期）</option>');
+  daySel.innerHTML=opts.join("")||'<option value="">尚無日期資料</option>';
+  daySel.value=state.dateDay;
+ }
+ var monSel=$("dateMonthSelect");
+ if(monSel){
+  var mopts=months.map(function(x){return '<option value="'+x.month+'">'+x.month+'（'+x.count+' 期）</option>';});
+  if(state.dateMonth&&!months.some(function(x){return x.month===state.dateMonth}))
+   mopts.unshift('<option value="'+state.dateMonth+'">'+state.dateMonth+'（0 期）</option>');
+  monSel.innerHTML=mopts.join("")||'<option value="">尚無月份資料</option>';
+  monSel.value=state.dateMonth;
+ }
+ if($("dateFrom"))$("dateFrom").value=state.dateFrom;
+ if($("dateTo"))$("dateTo").value=state.dateTo;
+ if($("dateMonth"))$("dateMonth").value=state.dateMonth;
+ ["day","range","month"].forEach(function(m){
+  var el=$("date"+m.charAt(0).toUpperCase()+m.slice(1)+"Panel");
+  if(el)el.style.display=state.dateMode===m?"flex":"none";
+ });
+ Array.prototype.forEach.call($("dateModeSeg").children,function(b){
+  b.setAttribute("aria-pressed",b.dataset.datemode===state.dateMode?"true":"false");
+ });
+ var n=datasetRows().length,total=allMergedRows().length;
+ var st=$("dateStatus");
+ if(st)st.textContent="目前範圍："+datasetLabel()+"，共 "+n+" 期（全部資料 "+total+" 期"+(userRows.length?"，含新增／自動抓取 "+userRows.length+" 期":"")+"）；整站分析都只用這個範圍重算。"+(n===0?"這個範圍沒有資料，請換日期或按「全部日期」。":"");
+}
 function syncSegs(){
-Array.prototype.forEach.call($("datasetSeg").children,function(b){
-b.setAttribute("aria-pressed",b.dataset.dataset===state.dataset?"true":"false");
-if(b.dataset.dataset==="user") b.textContent="我新增的紀錄（"+userRows.length+" 期）";
-});
-Array.prototype.forEach.call($("rangeSeg").children,function(b){
-b.setAttribute("aria-pressed",Number(b.dataset.range)===state.range?"true":"false");
-});
+ syncDateControls();
+ Array.prototype.forEach.call($("rangeSeg").children,function(b){
+  b.setAttribute("aria-pressed",Number(b.dataset.range)===state.range?"true":"false");
+ });
 }
+
+/* ---------- method backtest + optimizer ---------- */
+var methodWindow=50;
+function chronoRows(){ return datasetRows().slice().reverse(); }
+function seededRand(seed){ var x=seed>>>0||1; return function(){ x^=x<<13; x^=x>>>17; x^=x<<5; x>>>=0; return x/4294967296; }; }
+function methodPicksFor(prior, prev, prev2){
+var c=countsOf(prior);
+var sorted=sortedByCount(c,true), coldSorted=sortedByCount(c,false);
+var hot=sorted.slice(0,5).map(function(x){return x.n});
+var cold=coldSorted.slice(0,5).map(function(x){return x.n});
+var prevSet=new Set(prev?prev.nums:[]), prev2Set=new Set(prev2?prev2.nums:[]);
+var inter=Array.from(prevSet).filter(function(n){return prev2Set.has(n)})
+ .sort(function(a,b){return c[b]-c[a]||a-b});
+var rest=Array.from(prevSet).filter(function(n){return inter.indexOf(n)<0})
+ .sort(function(a,b){return c[b]-c[a]||a-b});
+var repeat=inter.concat(rest).slice(0,5);
+while(repeat.length<5){ var nx=sorted[repeat.length].n; if(repeat.indexOf(nx)<0)repeat.push(nx); else break; }
+var tails=new Array(10).fill(0);
+prior.forEach(function(r){r.nums.forEach(function(n){tails[n%10]++})});
+var bt=0; for(var t=1;t<10;t++) if(tails[t]>tails[bt]) bt=t;
+var tail=[]; for(var n=1;n<=80;n++) if(n%10===bt) tail.push(n);
+var groups=[], gc=[];
+for(var g=0;g<10;g++){ var grp=[]; for(var k=1;k<=8;k++)grp.push(g*8+k); groups.push(grp);
+ gc.push(grp.reduce(function(a,n){return a+c[n]},0)); }
+var bg=0; for(var g2=1;g2<10;g2++) if(gc[g2]>gc[bg]) bg=g2;
+return {hot:hot,cold:cold,repeat:repeat,tail:tail,group:groups[bg],tailDigit:bt,groupIdx:bg,tails:tails,groupCounts:gc,counts:c};
+}
+function walkForward(W,rangeN){
+var rows=chronoRows();
+var defs=[["hot","熱號 Top 5（5 星）"],["cold","冷號 Top 5（5 星）"],
+["repeat","連莊號（上期重複優先，5 星）"],["tail","熱門尾數 8 碼（8 星）"],
+["group","最熱連號組 8 碼（8 星）"]];
+var res={}; defs.forEach(function(d){res[d[0]]={name:d[1],cost:0,prize:0,wins:0,hits:0,bets:0}});
+var available=Math.max(0,rows.length-W);
+var bets=rangeN>0?Math.min(rangeN,available):available;
+var startIdx=rows.length-bets;
+for(var t=startIdx;t<rows.length;t++){
+ var prior=rows.slice(t-W,t);
+ var mp=methodPicksFor(prior,rows[t-1],rows[t-2]);
+ defs.forEach(function(d){
+  var picks=new Set(mp[d[0]]);
+  var b=betOnDraw("basic",picks,1,rows[t]);
+  var r=res[d[0]]; r.cost+=b.cost; r.prize+=b.prize; r.hits+=b.hits; r.bets++;
+  if(b.prize>0)r.wins++;
+ });
+}
+return {defs:defs,res:res,bets:bets,total:rows.length,available:available,requested:rangeN||0,
+ capped:rangeN>available,start:bets?rows[startIdx]:null,end:bets?rows[rows.length-1]:null};
+}
+function randomBaseline(W,star,sims,rangeN){
+var rows=chronoRows(), recs=[];
+for(var s=0;s<sims;s++){
+ var rnd=seededRand(12345+s*997+star*131), cost=0, prize=0;
+ var available=Math.max(0,rows.length-W);
+ var bets=rangeN>0?Math.min(rangeN,available):available;
+ for(var t=rows.length-bets;t<rows.length;t++){
+  var pool=[]; for(var n=1;n<=80;n++)pool.push(n);
+  var picks=new Set();
+  for(var k=0;k<star;k++){ var i=Math.floor(rnd()*pool.length); picks.add(pool.splice(i,1)[0]); }
+  var b=betOnDraw("basic",picks,1,rows[t]); cost+=b.cost; prize+=b.prize;
+ }
+ if(cost)recs.push(prize/cost*100);
+}
+recs.sort(function(a,b){return a-b});
+function q(f){return recs.length?recs[Math.min(recs.length-1,Math.floor(f*recs.length))]:0}
+return {mean:recs.length?recs.reduce(function(a,b){return a+b},0)/recs.length:0,
+ median:q(.5),p10:q(.1),p90:q(.9)};
+}
+function distBars(labels,vals){
+var max=Math.max.apply(null,vals.concat([1])), exp=vals.reduce(function(a,b){return a+b},0)/(vals.length||1);
+return labels.map(function(l,i){
+ return '<div class="bar-row"><span style="font-weight:900">'+l+'</span>'+
+ '<div class="bar-track"><div class="bar-fill'+(vals[i]<exp?" cold":"")+'" style="width:'+Math.max(4,Math.round(vals[i]/max*100))+'%"></div></div>'+
+ '<span class="n">'+vals[i]+' 次</span></div>';
+}).join("")+'<p class="muted small">平均每組約 '+exp.toFixed(1)+' 次。</p>';
+}
+function renderMethods(){
+var rows=rangeRows(), all=datasetRows();
+var W=Math.min(methodWindow,Math.max(0,all.length-1));
+var rangeN=parseRangeN("methodRangeN");
+var wf=walkForward(W,rangeN);
+var rb5=randomBaseline(W,5,200,rangeN), rb8=randomBaseline(W,8,200,rangeN);
+var html="<table><tr><th>方法</th><th class='num'>投注</th><th class='num'>中獎期</th><th class='num'>獎金</th><th class='num'>淨損益</th><th class='num'>回收率</th><th class='num'>平均命中</th></tr>";
+wf.defs.forEach(function(d){
+ var r=wf.res[d[0]], net=r.prize-r.cost, rec=r.cost?r.prize/r.cost*100:0;
+ html+="<tr><td><b>"+d[1]+"</b></td><td class='num'>"+money(r.cost)+"</td><td class='num'>"+r.wins+" / "+r.bets+
+ "</td><td class='num'>"+money(r.prize)+"</td><td class='num "+(net>=0?"pos":"neg")+"'>"+signed(net)+
+ "</td><td class='num'>"+rec.toFixed(1)+"%</td><td class='num'>"+(r.bets?(r.hits/r.bets).toFixed(2):"0")+"</td></tr>";
+});
+html+="</table>";
+$("methodTable").innerHTML=wf.bets?html:'<p class="muted">紀錄太少，無法回測。先加入更多期別。</p>';
+$("methodNote").textContent="回測範圍：最新往前 "+wf.bets+" 期"+(wf.bets?"（"+wf.start.period+" "+wf.start.time+" ～ "+wf.end.period+" "+wf.end.time+"）":"")+
+"（資料集共 "+wf.total+" 期；每一期只用它之前的 "+W+" 期選號，不偷看該期與之後的開獎）。"+
+(wf.capped?"你輸入 "+wf.requested+" 期，扣除選號窗口後可用 "+wf.available+" 期，已用全部可用期數。":"")+
+"隨機對照（200 次模擬）：5 星回收率平均 "+rb5.mean.toFixed(1)+"%、中位數 "+rb5.median.toFixed(1)+"%（10–90% 區間 "+rb5.p10.toFixed(1)+"–"+rb5.p90.toFixed(1)+"%）；"+
+"8 星平均 "+rb8.mean.toFixed(1)+"%、中位數 "+rb8.median.toFixed(1)+"%（"+rb8.p10.toFixed(1)+"–"+rb8.p90.toFixed(1)+"%）。"+
+"理論期望回收：5 星 "+Math.round(expectedReturn("basic",5)/25*100)+"%、8 星 "+Math.round(expectedReturn("basic",8)/25*100)+"%。"+
+"某方法這段期間贏過隨機，多半是運氣與樣本波動，換一段期間常常翻盤。";
+var c=countsOf(rows), tails=new Array(10).fill(0), gc=new Array(10).fill(0);
+for(var n=1;n<=80;n++){ tails[n%10]+=c[n]; gc[Math.floor((n-1)/8)]+=c[n]; }
+$("tailDist").innerHTML=distBars(["尾 0","尾 1","尾 2","尾 3","尾 4","尾 5","尾 6","尾 7","尾 8","尾 9"],tails);
+$("groupDist").innerHTML=distBars(["1–8","9–16","17–24","25–32","33–40","41–48","49–56","57–64","65–72","73–80"],gc);
+var chrono=chronoRows();
+var prior=chrono.slice(Math.max(0,chrono.length-W));
+var mp=methodPicksFor(prior,chrono[chrono.length-1],chrono[chrono.length-2]);
+function line(name,arr){return "<p><b>"+name+"：</b>"+arr.slice().sort(function(a,b){return a-b}).map(pad).join(" ")+"</p>"}
+$("methodPicks").innerHTML=line("熱號",mp.hot)+line("冷號",mp.cold)+line("連莊",mp.repeat)+
+line("熱門尾數 "+mp.tailDigit,mp.tail)+line("連號組 "+(mp.groupIdx*8+1)+"–"+(mp.groupIdx*8+8),mp.group)+
+'<p class="muted small">依最近 '+W+' 期計算，只是整理過去紀錄，不代表下一期會開。</p>';
+}
+function optimizerSets(){
+var star=Number($("optStar").value), want=Math.max(1,Number($("optSets").value)||1);
+var budget=Math.max(25,Number($("optBudget").value)||25);
+var sets=Math.min(want,Math.floor(budget/25));
+var strat=$("optStrategy").value, rows=datasetRows(), c=countsOf(rows);
+var hotPool=sortedByCount(c,true).map(function(x){return x.n});
+var coldPool=sortedByCount(c,false).map(function(x){return x.n});
+var chrono=chronoRows(), W=Math.min(50,Math.max(1,chrono.length));
+var mp=methodPicksFor(chrono.slice(chrono.length-W),chrono[chrono.length-1],chrono[chrono.length-2]);
+var pred=prediction();
+var balPool=pred.scored.slice().sort(function(a,b){return b.score-a.score}).map(function(x){return x.n});
+var rnd=seededRand(Date.now()%1000000007);
+var out=[];
+for(var s=0;s<sets;s++){
+ var picks=[];
+ if(strat==="random"){
+  var pool=[]; for(var n=1;n<=80;n++)pool.push(n);
+  for(var k=0;k<star;k++)picks.push(pool.splice(Math.floor(rnd()*pool.length),1)[0]);
+ }else if(strat==="tail"||strat==="group"){
+  var base=strat==="tail"?mp.tail:mp.group;
+  for(var k2=0;k2<star;k2++)picks.push(base[(s+k2)%base.length]);
+  picks=Array.from(new Set(picks));
+  var fill=hotPool.slice(); while(picks.length<star){var v=fill.shift(); if(picks.indexOf(v)<0)picks.push(v);}
+ }else{
+  var src=strat==="hot"?hotPool:strat==="cold"?coldPool:balPool;
+  for(var k3=0;k3<star;k3++)picks.push(src[(s*star+k3)%src.length]);
+  picks=Array.from(new Set(picks));
+  var f2=src.slice(); while(picks.length<star){var v2=f2.shift(); if(picks.indexOf(v2)<0)picks.push(v2);}
+ }
+ out.push(picks.sort(function(a,b){return a-b}));
+}
+return {sets:out,star:star,budget:budget,want:want,strat:strat};
+}
+function renderOptimizer(){
+var o=optimizerSets();
+var rangeInfo=latestSlice(datasetRows(),parseRangeN("optRangeN"));
+var rows=rangeInfo.rows;
+var uniq=new Set(); o.sets.forEach(function(s){s.forEach(function(n){uniq.add(n)})});
+var costPer=o.sets.length*25, evPer=expectedReturn("basic",o.star)*o.sets.length;
+var cost=0,prize=0,wins=0;
+rows.forEach(function(r){ var p=0; o.sets.forEach(function(s){p+=betOnDraw("basic",new Set(s),1,r).prize});
+ cost+=costPer; prize+=p; if(p>0)wins++; });
+var net=prize-cost;
+$("optResult").innerHTML=
+(o.sets.length<o.want?'<div class="notice">預算 '+money(o.budget)+' 只夠 '+o.sets.length+' 注（每注 25 元），已自動縮減注數。</div>':"")+
+'<div class="grid c4 mt">'+
+'<div class="stat"><div class="label">組合</div><div class="value">'+o.sets.length+' 注 × '+o.star+' 星</div><div class="sub">每期成本 '+money(costPer)+'</div></div>'+
+'<div class="stat"><div class="label">號碼覆蓋率</div><div class="value">'+uniq.size+' / 80</div><div class="sub">'+Math.round(uniq.size/80*100)+'% 的號碼被覆蓋</div></div>'+
+'<div class="stat"><div class="label">每期期望回收</div><div class="value">'+money(evPer)+'</div><div class="sub">回收率 '+Math.round(evPer/costPer*100)+'%，期望虧 '+money(costPer-evPer)+'/期</div></div>'+
+'<div class="stat"><div class="label">固定這組回測最新往前 '+rows.length+' 期</div><div class="value '+(net>=0?"pos":"neg")+'">'+signed(net)+'</div><div class="sub">投 '+money(cost)+'、獎金 '+money(prize)+'、中獎 '+wins+' 期、回收率 '+(cost?(prize/cost*100).toFixed(1):0)+'%</div></div></div>'+
+'<div class="mt">'+o.sets.map(function(s,i){return "<p><b>第 "+(i+1)+" 注：</b>"+s.map(pad).join(" ")+"</p>"}).join("")+"</div>"+
+'<p class="muted small">回測範圍：'+rangeText(rangeInfo)+'。'+cappedText(rangeInfo)+'覆蓋率提高只代表涵蓋更多號碼，不提高單注機率；注數加倍，期望虧損也約加倍。回測是過去紀錄，不代表未來。</p>';
+}
+function renderParamSearch(){
+var rows=chronoRows(), results=[];
+var rangeN=parseRangeN("optRangeN");
+[10,20,30,50,80,100].forEach(function(W){
+ if(rows.length<=W+5)return;
+ [1.0,1.2,1.4].forEach(function(th){
+  [3,5,8].forEach(function(star){
+   var cost=0,prize=0,wins=0,bets=0;
+   var available=Math.max(0,rows.length-W);
+   var target=rangeN>0?Math.min(rangeN,available):available;
+   for(var t=rows.length-target;t<rows.length;t++){
+    var prior=rows.slice(t-W,t), c=countsOf(prior), exp=W*20/80;
+    var cand=[]; for(var n=1;n<=80;n++) if(c[n]>=exp*th)cand.push(n);
+    cand.sort(function(a,b){return c[b]-c[a]||a-b});
+    var picks=cand.slice(0,star);
+    if(picks.length<star){ var all=sortedByCount(c,true).map(function(x){return x.n});
+     for(var i=0;picks.length<star&&i<all.length;i++) if(picks.indexOf(all[i])<0)picks.push(all[i]); }
+    var b=betOnDraw("basic",new Set(picks),1,rows[t]);
+    cost+=b.cost; prize+=b.prize; bets++; if(b.prize>0)wins++;
+   }
+   results.push({W:W,th:th,star:star,cost:cost,prize:prize,net:prize-cost,
+    rec:cost?prize/cost*100:0,wins:wins,bets:bets});
+  });
+ });
+});
+results.sort(function(a,b){return b.rec-a.rec});
+var top=results.slice(0,8);
+var searchInfo=latestSlice(datasetRows(),rangeN);
+$("optSearchResult").innerHTML="<h3>回測參數搜尋（熱號法，窗口 × 門檻 × 星數）</h3>"+
+"<p class='muted small'>評估範圍："+rangeText(searchInfo)+"；每一期只用它之前的窗口選號。"+
+(rangeN>searchInfo.total?"你輸入 "+rangeN+" 期，資料只有 "+searchInfo.total+" 期，已用全部可用期數（扣除窗口後期數可能較少）。":"")+"</p>"+
+"<table><tr><th>窗口</th><th class='num'>熱號門檻</th><th class='num'>星數</th><th class='num'>期數</th><th class='num'>淨損益</th><th class='num'>回收率</th></tr>"+
+top.map(function(r){return "<tr><td>前 "+r.W+" 期</td><td class='num'>平均×"+r.th.toFixed(1)+"</td><td class='num'>"+r.star+
+"</td><td class='num'>"+r.bets+"</td><td class='num "+(r.net>=0?"pos":"neg")+"'>"+signed(r.net)+"</td><td class='num'>"+r.rec.toFixed(1)+"%</td></tr>"}).join("")+
+"</table><p class='muted small'>共試了 "+results.length+" 組參數，挑最好的一組本來就會偏高（多重比較／過度配適）。最佳參數只代表這段過去紀錄，換一段期間常常失效，不能當成未來保證。</p>";
+}
+
+
+/* ---------- 10-star analysis (original implementation) ---------- */
+function tsScored(rows,strategy){
+ var scored=windowScored(rows);
+ if(strategy==="cold"){
+  var c=countsOf(rows),maxC=Math.max.apply(null,c.slice(1))||1;
+  scored=scored.map(function(x){return {n:x.n,c:x.c,gap:x.gap,score:0.6*(1-c[x.n]/maxC)+0.4*(Math.min(x.gap,15)/15)};});
+ }else if(strategy==="overlap"){
+  var overlap={};
+  WIN_DEFS.forEach(function(d){
+   var w=windowRows(d);
+   sortedByCount(countsOf(w.rows),true).slice(0,10).forEach(function(x){overlap[x.n]=(overlap[x.n]||0)+1;});
+  });
+  scored=scored.map(function(x){return {n:x.n,c:x.c,gap:x.gap,score:x.score+(overlap[x.n]||0)*0.15,overlap:overlap[x.n]||0};});
+ }
+ return scored.sort(function(a,b){return b.score-a.score||a.n-b.n});
+}
+function tsPick(rows,strategy,used){
+ var ranked=tsScored(rows,strategy).slice().sort(function(a,b){
+  return (b.score-(used[b.n]||0)*0.18)-(a.score-(used[a.n]||0)*0.18)||a.n-b.n;});
+ if(strategy!=="balanced")return ranked.slice(0,10);
+ var pick=[],big=0,odd=0;
+ for(var i=0;i<ranked.length&&pick.length<10;i++){
+  var x=ranked[i],isBig=x.n>40,isOdd=x.n%2===1,left=10-pick.length-1;
+  if(isBig&&big>=6)continue; if(!isBig&&(pick.length-big)>=6)continue;
+  if(isOdd&&odd>=6)continue; if(!isOdd&&(pick.length-odd)>=6)continue;
+  if(big+(isBig?1:0)+left<4)continue; if(odd+(isOdd?1:0)+left<4)continue;
+  pick.push(x); if(isBig)big++; if(isOdd)odd++;
+ }
+ return pick.length===10?pick:ranked.slice(0,10);
+}
+function tsGroups(rows,strategy,groupCount){
+ var used={},groups=[];
+ for(var i=0;i<groupCount;i++){
+  var pick=tsPick(rows,strategy,used);
+  pick.forEach(function(x){used[x.n]=(used[x.n]||0)+1;});
+  groups.push(pick.slice().sort(function(a,b){return a.n-b.n}));
+ }
+ return groups;
+}
+function tsBacktest(def,strategy,rangeN){
+ var chrono=chronoRows();
+ var minPrior=20;
+ var available=Math.max(0,chrono.length-minPrior);
+ var bets=rangeN>0?Math.min(rangeN,available):available;
+ var stars={};
+ for(var st=1;st<=10;st++)stars[st]={star:st,cost:0,prize:0,wins:0,hits:0};
+ var hitDist=new Array(11).fill(0);
+ for(var t=chrono.length-bets;t<chrono.length;t++){
+  var prior=chrono.slice(Math.max(0,t-def.need),t).reverse();
+  var ranked=tsScored(prior,strategy);
+  var draw=chrono[t];
+  for(var k=1;k<=10;k++){
+   var picks=ranked.slice(0,k).map(function(x){return x.n});
+   var hits=picks.filter(function(n){return draw.nums.indexOf(n)>=0;}).length;
+   var prize=(PRIZES[k]||{})[hits]||0;
+   stars[k].cost+=25;stars[k].prize+=prize;stars[k].hits+=hits;
+   if(prize>0)stars[k].wins++;
+   if(k===10)hitDist[hits]++;
+  }
+ }
+ return {bets:bets,available:available,requested:rangeN||0,capped:rangeN>available,
+  start:bets?chrono[chrono.length-bets]:null,end:bets?chrono[chrono.length-1]:null,
+  stars:Object.keys(stars).map(function(k){var x=stars[k];
+   x.recovery=x.cost?x.prize/x.cost*100:0;
+   x.winRate=bets?x.wins/bets*100:0;
+   x.avgHits=bets?x.hits/bets:0;
+   x.theory=expectedReturn("basic",x.star)/25*100;return x;}),
+  hitDist:hitDist};
+}
+function renderTenStar(){
+ var el=$("tsResult"); if(!el)return;
+ var all=datasetRows();
+ if(!all.length){el.innerHTML='<p class="muted">尚無紀錄，貼上開獎紀錄後 10 星分析會自動計算。</p>';return;}
+ var def=WIN_DEFS.filter(function(d){return d.key===$("tsWin").value})[0]||WIN_DEFS[5];
+ var strategy=$("tsStrategy").value;
+ var groupCount=Math.floor(Number($("tsGroups").value));
+ if(!isFinite(groupCount)||groupCount<1)groupCount=1;
+ var w=windowRows(def);
+ var groups=tsGroups(w.rows,strategy,groupCount);
+ var bt=tsBacktest(def,strategy,parseRangeN("tsRangeN"));
+ var ts10=bt.stars[9];
+ var ev10=expectedReturn("basic",10);
+ var probRows="";
+ for(var h=10;h>=0;h--){
+  var prob=comb(10,h)*comb(70,20-h)/comb(80,20);
+  var prize=(PRIZES[10]||{})[h]||0;
+  probRows+="<tr><td>中 "+h+" 個</td><td class='num'>"+(prob*100).toFixed(prob<0.0001?6:4)+"%</td>"+
+   "<td class='num'>"+(prob>0?"1 / "+Math.round(1/prob).toLocaleString("zh-TW"):"—")+"</td>"+
+   "<td class='num'>"+(prize?money(prize):"0")+"</td>"+
+   "<td class='num'>"+(prob*prize).toFixed(2)+" 元</td></tr>";
+ }
+ el.innerHTML=
+ "<h3>"+def.label+" × "+$("tsStrategy").selectedOptions[0].textContent+"："+groupCount+" 組 10 星</h3>"+
+ '<p class="muted small">以該窗實際 '+w.actual.toLocaleString("zh-TW")+" / "+w.need.toLocaleString("zh-TW")+" 期計算"+
+ (w.enough?"（完整）":"（<b>資料不足，只用實際有的期數</b>）")+
+ "；第 1 組取評分最高，之後對已用號碼扣分讓各組盡量不同。每組每期成本 NT$25，共 "+money(groupCount*25)+"。</p>"+
+ groups.map(function(pick,i){
+  var big=pick.filter(function(x){return x.n>40}).length;
+  var odd=pick.filter(function(x){return x.n%2===1}).length;
+  return '<div class="win-group"><b>第 '+(i+1)+' 組</b> <span class="muted small">大 '+big+"／小 "+(10-big)+" · 單 "+odd+"／雙 "+(10-odd)+"</span>"+
+   '<div class="balls">'+pick.map(function(x){return '<span class="ball small">'+pad(x.n)+"</span>"}).join("")+"</div>"+
+   '<p class="muted small">各號窗內次數：'+pick.map(function(x){return pad(x.n)+":"+x.c}).join(" · ")+
+   '　<button type="button" class="btn" data-tspick="'+i+'">用這組回測投注</button></p></div>';
+ }).join("")+
+ "<h3 class='mt'>10 星各中獎等級機率與期望回收（單注 25 元，未加碼）</h3>"+
+ '<p class="muted small">每號機率 25%，但 10 個全中要同時命中，機率約 1/891 萬；期望回收 = 各等級機率 × 獎金加總 = <b>'+ev10.toFixed(2)+" 元</b>，回收率 <b>"+(ev10/25*100).toFixed(1)+"%</b>，即長期平均每注虧約 "+(25-ev10).toFixed(2)+" 元。中 0 個也有 25 元（機率約 4.6%），那是退回本金不是獲利。</p>"+
+ '<div class="win-table"><table><tr><th>等級</th><th class="num">機率</th><th class="num">約幾分之一</th><th class="num">獎金</th><th class="num">期望貢獻</th></tr>'+probRows+"</table></div>"+
+ "<h3 class='mt'>歷史回測（最新往前 "+bt.bets+" 期，每期只用開獎前的"+def.label+"紀錄選號）</h3>"+
+ '<p class="muted small">'+(bt.bets?("驗證範圍 "+bt.start.period+" "+bt.start.time+" ～ "+bt.end.period+" "+bt.end.time+"；"):"")+
+ (bt.capped?("你輸入 "+bt.requested+" 期，扣除至少 20 期選號紀錄後可用 "+bt.available+" 期，已用全部可用期數；"):"")+
+ "同一套評分排名同時驗證 1–10 星（取前 k 個），方便比較。樣本有限，過去回收率高低多半是波動，不代表未來；所有星數理論期望回收都低於 100%。</p>"+
+ '<div class="grid c4 mt">'+
+ '<div class="stat"><div class="label">10 星回測回收率</div><div class="value">'+ts10.recovery.toFixed(1)+'%</div><div class="sub">投 '+money(ts10.cost)+'、獎金 '+money(ts10.prize)+'</div></div>'+
+ '<div class="stat"><div class="label">10 星淨損益</div><div class="value '+(ts10.prize-ts10.cost>=0?"pos":"neg")+'">'+signed(ts10.prize-ts10.cost)+'</div><div class="sub">'+bt.bets+' 期每期一注 25 元</div></div>'+
+ '<div class="stat"><div class="label">10 星有獎期占比</div><div class="value">'+ts10.winRate.toFixed(1)+'%</div><div class="sub">含中 0 個退 25 元</div></div>'+
+ '<div class="stat"><div class="label">10 星平均命中</div><div class="value">'+ts10.avgHits.toFixed(2)+' 個</div><div class="sub">理論平均 2.5 個</div></div></div>'+
+ '<p class="muted small">回測命中分布（中 0～10 個的期數）：'+bt.hitDist.map(function(v,h){return "中"+h+"："+v}).join("、")+"。</p>"+
+ '<div class="win-table"><table><tr><th>星數</th><th class="num">回測回收率</th><th class="num">淨損益</th><th class="num">有獎期占比</th><th class="num">平均命中</th><th class="num">理論期望回收</th></tr>'+
+ bt.stars.map(function(x){
+  return "<tr"+(x.star===10?' style="font-weight:700"':"")+"><td>"+x.star+" 星</td>"+
+   "<td class='num'>"+x.recovery.toFixed(1)+"%</td>"+
+   "<td class='num "+(x.prize-x.cost>=0?"pos":"neg")+"'>"+signed(x.prize-x.cost)+"</td>"+
+   "<td class='num'>"+x.winRate.toFixed(1)+"%</td>"+
+   "<td class='num'>"+x.avgHits.toFixed(2)+"</td>"+
+   "<td class='num'>"+x.theory.toFixed(1)+"%</td></tr>";
+ }).join("")+"</table></div>"+
+ '<p class="muted small"><b>結論：</b>10 星的吸引力在 500 萬頭獎，但機率約 1/891 萬、期望回收率約 '+(ev10/25*100).toFixed(1)+
+ "%，是 1–10 星中偏低的（最高 9 星約 65.3%）。回測若某段期間 10 星回收率看起來高，通常是少數大獎拉動，換一段就翻盤；把它當買夢想的娛樂支出，設定上限，不要加倍追損。</p>";
+ Array.prototype.forEach.call(el.querySelectorAll("[data-tspick]"),function(btn){
+  btn.addEventListener("click",function(){
+   var pick=groups[Number(btn.dataset.tspick)];
+   state.picks=new Set(pick.map(function(x){return x.n}));
+   $("playType").value="basic";renderPicks();renderBetting();renderRecords();
+   document.getElementById("betting").scrollIntoView({behavior:"smooth"});
+  });
+ });
+}
+
+
+/* ---------- advanced analyzer (original implementation) ---------- */
+function chiSquareP(chi,df){ /* Wilson-Hilferty normal approx, upper tail */
+ var z=(Math.pow(chi/df,1/3)-(1-2/(9*df)))/Math.sqrt(2/(9*df));
+ var t=1/(1+0.2316419*Math.abs(z));
+ var d=0.3989423*Math.exp(-z*z/2);
+ var p=d*t*(0.3193815+t*(-0.3565638+t*(1.781478+t*(-1.821256+t*1.330274))));
+ return z>0?p:1-p;
+}
+function pairBacktest(rowsNewestFirst,rangeN){
+ /* walk-forward: each draw, pick the most frequent co-occurring pair from prior draws only, bet 2-star */
+ var chrono=rowsNewestFirst.slice().reverse();
+ var start=Math.max(30,chrono.length-(rangeN>0?rangeN:100));
+ var cost=0,prize=0,hits=0,tested=0;
+ for(var i=start;i<chrono.length;i++){
+  var pairCount={};
+  for(var j=0;j<i;j++){var ns=chrono[j].nums;
+   for(var a=0;a<20;a++)for(var b=a+1;b<20;b++){var k=ns[a]*100+ns[b];pairCount[k]=(pairCount[k]||0)+1;}}
+  var best=null,bestC=-1;
+  for(var key in pairCount){if(pairCount[key]>bestC){bestC=pairCount[key];best=Number(key);}}
+  var pick=[Math.floor(best/100),best%100];
+  var hit=pick.filter(function(n){return chrono[i].nums.indexOf(n)>=0;}).length;
+  hits+=hit;cost+=25;prize+=((PRIZES[2]||{})[hit]||0);tested++;
+ }
+ return {tested:tested,cost:cost,prize:prize,net:prize-cost,
+  recovery:cost?prize/cost*100:0,avgHit:tested?hits/tested:0};
+}
+function renderAnalyzer(){
+ var el=$("anResult"); if(!el)return;
+ var info=latestSlice(datasetRows(),parseRangeN("anRangeN"));
+ var rows=info.rows; /* newest first */
+ if(rows.length<10){el.innerHTML='<p class="muted">資料不足 10 期，無法分析。</p>';return;}
+ var chrono=rows.slice().reverse();
+ var c=countsOf(rows),exp=rows.length*0.25,chi=0;
+ for(var n=1;n<=80;n++)chi+=(c[n]-exp)*(c[n]-exp)/exp;
+ var p=chiSquareP(chi,79);
+ var verdict=p>0.05?"與公平隨機無顯著差異（p&gt;0.05），熱冷號在隨機波動範圍內":
+  "分布偏離隨機期望（p≤0.05），但這不代表下一期可預測，請看下方回測";
+ /* co-occurrence pairs */
+ var pairCount={};
+ rows.forEach(function(r){for(var a=0;a<20;a++)for(var b=a+1;b<20;b++){
+  var k=r.nums[a]*100+r.nums[b];pairCount[k]=(pairCount[k]||0)+1;}});
+ var pairs=Object.keys(pairCount).map(function(k){return{k:Number(k),c:pairCount[k]};})
+  .sort(function(x,y){return y.c-x.c||x.k-y.k;}).slice(0,10);
+ var pairExp=rows.length*(20/80)*(19/79);
+ /* sum / span / repeat / consecutive */
+ var sumAvg=0,spanAvg=0,repAvg=0,conAvg=0;
+ chrono.forEach(function(r,i){
+  sumAvg+=r.nums.reduce(function(x,y){return x+y;},0);
+  spanAvg+=r.nums[19]-r.nums[0];
+  var con=0;for(var j=1;j<20;j++)if(r.nums[j]===r.nums[j-1]+1)con++;
+  conAvg+=con;
+  if(i>0)repAvg+=r.nums.filter(function(x){return chrono[i-1].nums.indexOf(x)>=0;}).length;
+ });
+ sumAvg/=rows.length;spanAvg/=rows.length;conAvg/=rows.length;
+ repAvg/=(rows.length-1);
+ /* chronological quarters trend */
+ var qHtml="",qn=4;
+ for(var q=0;q<qn;q++){
+  var part=chrono.slice(Math.floor(rows.length*q/qn),Math.floor(rows.length*(q+1)/qn));
+  if(!part.length)continue;
+  var big=0,odd=0,sum=0;
+  part.forEach(function(r){var sd=sideOf(r);big+=sd.big;odd+=sd.odd;
+   sum+=r.nums.reduce(function(x,y){return x+y;},0);});
+  qHtml+="<tr><td>第 "+(q+1)+" 段（"+part[0].period+"～"+part[part.length-1].period+"，"+part.length+" 期）</td><td>"+
+   (big/part.length).toFixed(2)+"</td><td>"+(odd/part.length).toFixed(2)+"</td><td>"+
+   (sum/part.length).toFixed(1)+"</td></tr>";
+ }
+ /* selected number trend per 10 draws */
+ var tn=Math.min(80,Math.max(1,Math.floor(Number($("anTrendNum").value))||1));
+ var blocks=[],maxB=1;
+ for(var i2=0;i2<chrono.length;i2+=10){
+  var cnt=chrono.slice(i2,i2+10).filter(function(r){return r.nums.indexOf(tn)>=0;}).length;
+  blocks.push(cnt);if(cnt>maxB)maxB=cnt;
+ }
+ var trendHtml=blocks.map(function(v2){
+  return '<span title="'+v2+' 次" style="display:inline-block;width:14px;margin-right:2px;vertical-align:bottom;background:var(--accent,#b8860b);height:'+(4+v2/maxB*44)+'px"></span>';
+ }).join("");
+
+ /* zone distribution (1-20/21-40/41-60/61-80) */
+ var zones=[0,0,0,0];
+ rows.forEach(function(r){r.nums.forEach(function(n){zones[Math.floor((n-1)/20)]++;});});
+ var zoneHtml='<h3 class="mt">區域分布（每區 20 號，理論每期各 5 個）</h3>'+
+  '<div class="win-table"><table><thead><tr><th>區域</th><th>實際每期平均</th><th>理論</th></tr></thead><tbody>'+
+  zones.map(function(z,i){return '<tr><td>第 '+(i+1)+' 區（'+(i*20+1)+'–'+(i*20+20)+'）</td><td>'+
+   (z/rows.length).toFixed(2)+'</td><td>5.00</td></tr>';}).join("")+'</tbody></table></div>';
+ /* ensemble scoring: frequency + recency decay + gap (ML-style ensemble concept, original code) */
+ function ensScores(priorNewest){
+  var cc=countsOf(priorNewest),gg=gapsOf(priorNewest),sc=new Array(81).fill(0);
+  priorNewest.forEach(function(r,idx){var w=Math.pow(0.97,idx);
+   r.nums.forEach(function(n){sc[n]+=w;});});
+  var maxC=Math.max.apply(null,cc.slice(1)),maxS=Math.max.apply(null,sc.slice(1));
+  var out=[];
+  for(var n2=1;n2<=80;n2++)out.push({n:n2,
+   score:0.4*(cc[n2]/maxC)+0.4*(sc[n2]/maxS)+0.2*Math.min(gg[n2],30)/30});
+  return out.sort(function(a,b){return b.score-a.score||a.n-b.n;});
+ }
+ var ensTop=ensScores(rows).slice(0,10);
+ /* walk-forward backtest: ensemble 5-star vs hot-only 5-star, latest 100 */
+ var chronoAll=datasetRows().slice().reverse();
+ var btStart=Math.max(30,chronoAll.length-100);
+ var ensCost=0,ensPrize=0,hotPrize=0,ensHit=0,hotHit=0,tested2=0;
+ for(var i3=btStart;i3<chronoAll.length;i3++){
+  var prior=chronoAll.slice(0,i3).reverse();
+  var pickE=ensScores(prior).slice(0,5).map(function(x){return x.n;});
+  var pickH=sortedByCount(countsOf(prior),true).slice(0,5).map(function(x){return x.n;});
+  var hE=pickE.filter(function(n){return chronoAll[i3].nums.indexOf(n)>=0;}).length;
+  var hH=pickH.filter(function(n){return chronoAll[i3].nums.indexOf(n)>=0;}).length;
+  ensHit+=hE;hotHit+=hH;ensCost+=25;
+  ensPrize+=((PRIZES[5]||{})[hE]||0);hotPrize+=((PRIZES[5]||{})[hH]||0);tested2++;
+ }
+ var ensHtml='<h3 class="mt">集成評分模型（頻率＋近期衰減＋遺漏加權）</h3>'+
+  '<p>目前評分前 10：'+ensTop.map(function(x){return pad(x.n);}).join("、")+'</p>'+
+  '<p class="muted">回測驗證（每期只用開獎前資料選 5 星，最新往前 '+tested2+' 期）：集成模型回收率 '+
+  (ensCost?ensPrize/ensCost*100:0).toFixed(1)+'%、平均命中 '+(tested2?ensHit/tested2:0).toFixed(2)+
+  ' 個；純熱號回收率 '+(ensCost?hotPrize/ensCost*100:0).toFixed(1)+'%、平均命中 '+
+  (tested2?hotHit/tested2:0).toFixed(2)+' 個；理論平均命中 1.25 個、5 星期望回收率約 60.3%。'+
+  '模型再複雜也改不了每號 25%，本站不做 LSTM 神經網路預測——隨機資料訓練出的模型只會記住噪音。</p>';
+ var sc=superCountsOf(rows),superTop=sortedByCount(sc,true).slice(0,5);
+ var bt=pairBacktest(datasetRows(),100);
+ el.innerHTML=
+ '<p class="muted">'+rangeText(info)+(info.capped?"（輸入超過可用期數，已用全部）":"")+'</p>'+
+ '<div class="win-table"><table><thead><tr><th>隨機性檢定</th><th>數值</th></tr></thead><tbody>'+
+ '<tr><td>卡方值（80 號碼次數 vs 期望 '+exp.toFixed(1)+' 次，自由度 79）</td><td>'+chi.toFixed(1)+'</td></tr>'+
+ '<tr><td>p 值（近似）</td><td>'+p.toFixed(3)+'</td></tr>'+
+ '<tr><td>判讀</td><td>'+verdict+'</td></tr></tbody></table></div>'+
+ '<h3 class="mt">常一起開出的配對 Top 10（隨機期望約 '+pairExp.toFixed(1)+' 次）</h3>'+
+ '<p>'+pairs.map(function(x){return pad(Math.floor(x.k/100))+"+"+pad(x.k%100)+"（"+x.c+" 次）";}).join("、")+'</p>'+
+ '<p class="muted">配對策略回測：每期用之前紀錄最常共現的一對下 2 星，最新往前驗證 '+bt.tested+' 期，回收率 '+
+  bt.recovery.toFixed(1)+'%、淨損益 '+signed(bt.net)+' 元、平均命中 '+bt.avgHit.toFixed(2)+' 個（理論 0.50）。'+
+  (bt.recovery<100?"回收率低於 100%，共現配對沒有帶來優勢。":"本段回收率高於 100% 屬短期波動，理論期望仍低於 100%。")+'</p>'+
+ '<div class="win-table"><table><thead><tr><th>結構統計</th><th>實際平均</th><th>隨機理論</th></tr></thead><tbody>'+
+ '<tr><td>每期號碼總和</td><td>'+sumAvg.toFixed(1)+'</td><td>810.0</td></tr>'+
+ '<tr><td>每期跨度（最大－最小）</td><td>'+spanAvg.toFixed(1)+'</td><td>約 75.2</td></tr>'+
+ '<tr><td>與上一期重號個數</td><td>'+repAvg.toFixed(2)+'</td><td>5.00</td></tr>'+
+ '<tr><td>每期連號對數</td><td>'+conAvg.toFixed(2)+'</td><td>約 4.75</td></tr>'+
+ '</tbody></table></div>'+
+ '<h3 class="mt">分段走勢（時間由舊到新，每期平均）</h3>'+
+ '<div class="win-table"><table><thead><tr><th>段落</th><th>大號個數（理論 10）</th><th>單號個數（理論 10）</th><th>總和（理論 810）</th></tr></thead><tbody>'+
+ qHtml+'</tbody></table></div>'+
+ '<h3 class="mt">號碼 '+pad(tn)+' 走勢（每 10 期開出次數，舊→新，期望 2.5 次）</h3>'+
+ '<div>'+trendHtml+'</div><p class="muted">'+blocks.join("、")+'</p>'+
+ zoneHtml+ensHtml+
+ '<p>超級獎號最常開：'+superTop.map(function(x){return pad(x.n)+"（"+x.c+" 次）";}).join("、")+
+ '（每號機率 1/80，期望 '+(rows.length/80).toFixed(1)+' 次）</p>';
+}
+
+/* ---------- strategy simulator (Monte Carlo, original implementation) ---------- */
+var simCancelFlag=false, simRunning=false;
+function simParams(){
+ var play=$("simPlay").value;
+ var star=Math.min(10,Math.max(1,Math.floor(Number($("simStar").value))||5));
+ var mode=$("simMode").value;
+ var groups=Math.max(1,Math.floor(Number($("simGroups").value))||1);
+ var pool=Math.max(2,Math.floor(Number($("simPool").value))||7);
+ var mult=Math.max(1,Math.floor(Number($("simMult").value))||1);
+ var periods=Math.max(1,Math.floor(Number($("simPeriods").value))||1);
+ var runs=Math.max(1,Math.floor(Number($("simRuns").value))||1);
+ var bank=Math.max(0,Number($("simBank").value)||0);
+ var tickets=groups, comboNote="";
+ if(mode==="combo"&&play==="basic"){
+  if(pool<=star){tickets=0;comboNote="連碰號碼池須大於星數（目前池 "+pool+"、星數 "+star+"）。";}
+  else{tickets=comb(pool,star);comboNote="連碰 C("+pool+","+star+")＝"+tickets.toLocaleString("zh-TW")+" 組。";}
+ }
+ var perTicketNums=(play==="super")?star:1;
+ var costPerPeriod=(play==="basic")?25*mult*tickets:
+  (play==="super")?25*mult*star*tickets:25*mult*tickets;
+ return {play:play,star:star,mode:mode,groups:groups,pool:pool,mult:mult,
+  periods:periods,runs:runs,bank:bank,tickets:tickets,costPerPeriod:costPerPeriod,comboNote:comboNote};
+}
+function simEvRecovery(p){
+ var ev;
+ if(p.play==="basic")ev=expectedReturn("basic",p.star)/25;
+ else if(p.play==="super")ev=expectedReturn("super",p.star)/(25*p.star);
+ else ev=expectedReturn(p.play,0)/25;
+ return ev;
+}
+function renderSimCost(){
+ var p=simParams(),el=$("simCostInfo"); if(!el)return;
+ var rec=simEvRecovery(p);
+ el.innerHTML=(p.comboNote?esc(p.comboNote)+" ":"")+
+  "每期成本 "+money(p.costPerPeriod)+"（"+p.tickets.toLocaleString("zh-TW")+" 注 × "+p.mult+" 倍）；"+
+  "模擬總期數 "+(p.periods*p.runs).toLocaleString("zh-TW")+" 期；理論期望回收率 "+(rec*100).toFixed(1)+
+  "%，平均每期期望虧損約 "+money(p.costPerPeriod*(1-rec))+"。輸入越大跑越久，可隨時取消。";
+}
+function simRandomSet(k){
+ var a=[];for(var i=1;i<=80;i++)a.push(i);
+ for(var j=0;j<k;j++){var r=j+Math.floor(Math.random()*(80-j));var t=a[j];a[j]=a[r];a[r]=t;}
+ return a.slice(0,k).sort(function(x,y){return x-y;});
+}
+function simCombinations(poolNums,k){
+ var out=[],cur=[];
+ (function rec(start){
+  if(cur.length===k){out.push(cur.slice());return;}
+  for(var i=start;i<=poolNums.length-(k-cur.length);i++){cur.push(poolNums[i]);rec(i+1);cur.pop();}
+ })(0);
+ return out;
+}
+function simMakeTickets(p){
+ if(p.play==="big"||p.play==="small"||p.play==="odd"||p.play==="even"){
+  var arr=[];for(var i=0;i<p.tickets;i++)arr.push([]);
+  return arr;
+ }
+ if(p.mode==="combo"&&p.play==="basic"){
+  return simCombinations(simRandomSet(p.pool),p.star);
+ }
+ var out=[];
+ for(var g=0;g<p.tickets;g++)out.push(simRandomSet(p.star));
+ return out;
+}
+function simDraw(){
+ var a=[];for(var i=1;i<=80;i++)a.push(i);
+ for(var j=0;j<20;j++){var r=j+Math.floor(Math.random()*(80-j));var t=a[j];a[j]=a[r];a[r]=t;}
+ var drawn=a.slice(0,20);
+ return {nums:drawn.slice().sort(function(x,y){return x-y;}),super:drawn[19],set:new Set(drawn)};
+}
+function simPrizeFor(p,tickets,draw){
+ var prize=0,hitDist={};
+ if(p.play==="basic"){
+  tickets.forEach(function(t){
+   var h=0;t.forEach(function(n){if(draw.set.has(n))h++;});
+   hitDist[h]=(hitDist[h]||0)+1;
+   prize+=((PRIZES[p.star]||{})[h]||0)*p.mult;
+  });
+ }else if(p.play==="super"){
+  tickets.forEach(function(t){
+   var h=t.indexOf(draw.super)>=0?1:0;
+   hitDist[h]=(hitDist[h]||0)+1;
+   prize+=(h?1200:0)*p.mult;
+  });
+ }else{
+  var big=0,odd=0;
+  draw.nums.forEach(function(n){if(n>40)big++;if(n%2===1)odd++;});
+  var win=(p.play==="big"&&big>=13)||(p.play==="small"&&20-big>=13)||
+   (p.play==="odd"&&odd>=13)||(p.play==="even"&&20-odd>=13);
+  hitDist[win?1:0]=tickets.length;
+  prize=(win?150:0)*p.mult*tickets.length;
+ }
+ return {prize:prize,hitDist:hitDist};
+}
+function simOneDraw(){
+ var p=simParams();
+ if(p.tickets<=0){$("simOneResult").innerHTML='<p class="muted">'+esc(p.comboNote)+'</p>';return;}
+ var tickets=simMakeTickets(p),draw=simDraw(),res=simPrizeFor(p,tickets,draw);
+ var pickSet=new Set();tickets.forEach(function(t){t.forEach(function(n){pickSet.add(n);});});
+ var cells="";
+ for(var n=1;n<=80;n++){
+  var cls="sim-cell"+(pickSet.has(n)&&draw.set.has(n)?" hit":pickSet.has(n)?" pick":"")+
+   (draw.set.has(n)?" drawn":"")+(n===draw.super?" super":"");
+  cells+='<div class="'+cls+'">'+pad(n)+'</div>';
+ }
+ var ticketText=tickets.slice(0,12).map(function(t){
+  return t.length?t.map(pad).join(" "):playName(p.play,0);
+ }).join("／")+(tickets.length>12?" …共 "+tickets.length.toLocaleString("zh-TW")+" 組":"");
+ $("simOneResult").innerHTML='<h3>模擬開一期</h3>'+
+  '<p>你的號碼：'+esc(ticketText)+'</p>'+
+  '<p>開獎：'+draw.nums.map(pad).join(" ")+'（超級獎號 '+pad(draw.super)+'）</p>'+
+  '<div class="sim-grid">'+cells+'</div>'+
+  '<div class="legend"><span><i style="background:var(--teal-soft)"></i>選號</span>'+
+  '<span><i style="background:var(--gold-soft)"></i>開獎（金框）</span>'+
+  '<span><i style="background:var(--red)"></i>命中</span><span>內金框＝超級獎號</span></div>'+
+  '<p>本期成本 '+money(p.costPerPeriod)+'、獎金 '+money(res.prize)+'、淨損益 <b class="'+
+  (res.prize-p.costPerPeriod>=0?"pos":"neg")+'">'+signed(res.prize-p.costPerPeriod)+'</b>。單期結果只是隨機一例。</p>';
+}
+function simQuantile(sorted,q){
+ if(!sorted.length)return 0;
+ var idx=Math.min(sorted.length-1,Math.max(0,Math.floor(q*sorted.length)));
+ return sorted[idx];
+}
+function runSimulator(){
+ if(simRunning)return;
+ var p=simParams();
+ if(p.tickets<=0){$("simResult").innerHTML='<p class="muted">'+esc(p.comboNote)+'</p>';return;}
+ simRunning=true;simCancelFlag=false;
+ $("simRun").disabled=true;$("simCancel").disabled=false;
+ var finals=[],recoveries=[],ruin=0,profit=0,totalCost=0,totalPrize=0;
+ var hitTotals={},samplePath=null,worstDrawdownSum=0,doneRuns=0;
+ var started=Date.now();
+ function oneRun(){
+  var tickets=simMakeTickets(p);
+  var bank=p.bank,cost=0,prize=0,peak=bank,maxDD=0,path=[],ruined=false;
+  var step=Math.max(1,Math.floor(p.periods/200));
+  for(var i=0;i<p.periods;i++){
+   if(bank<p.costPerPeriod){ruined=true;break;}
+   bank-=p.costPerPeriod;cost+=p.costPerPeriod;
+   var res=simPrizeFor(p,tickets,simDraw());
+   bank+=res.prize;prize+=res.prize;
+   for(var h in res.hitDist)hitTotals[h]=(hitTotals[h]||0)+res.hitDist[h];
+   if(bank>peak)peak=bank;
+   if(peak-bank>maxDD)maxDD=peak-bank;
+   if(i%step===0||i===p.periods-1)path.push(bank-p.bank);
+  }
+  if(bank<p.costPerPeriod&&cost<p.costPerPeriod*p.periods)ruined=true;
+  return {net:bank-p.bank,cost:cost,prize:prize,ruined:ruined,path:path,maxDD:maxDD};
+ }
+ function finish(cancelled){
+  simRunning=false;$("simRun").disabled=false;$("simCancel").disabled=true;
+  $("simProgress").textContent=cancelled?"已取消，顯示已完成輪數結果。":"完成。";
+  if(!finals.length){$("simResult").innerHTML='<p class="muted">尚未完成任何一輪。</p>';return;}
+  var sorted=finals.slice().sort(function(a,b){return a-b;});
+  var avg=finals.reduce(function(a,b){return a+b;},0)/finals.length;
+  var avgRec=recoveries.reduce(function(a,b){return a+b;},0)/recoveries.length;
+  var rec=simEvRecovery(p);
+  /* histogram: 10 bins */
+  var mn=sorted[0],mx=sorted[sorted.length-1],bins=new Array(10).fill(0);
+  finals.forEach(function(v){
+   var idx=mx>mn?Math.min(9,Math.floor((v-mn)/(mx-mn)*10)):0;bins[idx]++;
+  });
+  var maxBin=Math.max.apply(null,bins);
+  var hist=bins.map(function(c,i){
+   var lo=mn+(mx-mn)*i/10,hi=mn+(mx-mn)*(i+1)/10;
+   return '<div class="hist-row"><span>'+signed(lo)+' ～ '+signed(hi)+'</span>'+
+    '<span class="bar-track"><span class="bar-fill'+(hi<0?"":" cold")+'" style="display:block;width:'+
+    (maxBin?c/maxBin*100:0)+'%"></span></span><span class="num">'+c.toLocaleString("zh-TW")+' 輪</span></div>';
+  }).join("");
+  /* sample path chart */
+  var chart="";
+  if(samplePath&&samplePath.length>1){
+   var W=720,H=180,P=28;
+   var lo2=Math.min.apply(null,samplePath.concat([0])),hi2=Math.max.apply(null,samplePath.concat([0]));
+   var span=(hi2-lo2)||1;
+   var pts=samplePath.map(function(v,i){
+    return (P+i/(samplePath.length-1)*(W-2*P)).toFixed(1)+","+(H-P-((v-lo2)/span)*(H-2*P)).toFixed(1);
+   }).join(" ");
+   var zeroY=H-P-((0-lo2)/span)*(H-2*P);
+   chart='<h3 class="mt">資金波動範例（第一輪累積淨損益）</h3>'+
+    '<svg class="chart" viewBox="0 0 '+W+" "+H+'" role="img" aria-label="模擬資金波動曲線">'+
+    '<line x1="'+P+'" y1="'+zeroY+'" x2="'+(W-P)+'" y2="'+zeroY+'" stroke="currentColor" stroke-opacity=".35" stroke-dasharray="5 5"/>'+
+    '<polyline points="'+pts+'" fill="none" stroke="'+(samplePath[samplePath.length-1]>=0?"#0e7c7b":"#c8102e")+
+    '" stroke-width="3" stroke-linejoin="round"/>'+
+    '<text x="'+P+'" y="16" fill="currentColor" font-size="13">最高 '+signed(hi2)+' / 最低 '+signed(lo2)+'</text></svg>';
+  }
+  var hitText=Object.keys(hitTotals).map(Number).sort(function(a,b){return a-b;}).map(function(h){
+   return "中 "+h+" 個："+hitTotals[h].toLocaleString("zh-TW")+" 注次";
+  }).join("；");
+  $("simResult").innerHTML=
+   '<div class="grid c4">'+
+   '<div class="stat"><div class="label">策略</div><div class="value" style="font-size:1.2rem">'+
+    esc(playName(p.play,p.star))+" × "+p.tickets.toLocaleString("zh-TW")+" 組 × "+p.mult+' 倍</div>'+
+    '<div class="sub">每期成本 '+money(p.costPerPeriod)+'、每輪 '+p.periods.toLocaleString("zh-TW")+' 期、完成 '+
+    doneRuns.toLocaleString("zh-TW")+' 輪</div></div>'+
+   '<div class="stat"><div class="label">平均淨損益／輪</div><div class="big-result '+(avg>=0?"pos":"neg")+'">'+
+    signed(avg)+'</div><div class="sub">中位數 '+signed(simQuantile(sorted,0.5))+'</div></div>'+
+   '<div class="stat"><div class="label">賺錢輪數占比</div><div class="value">'+(profit/doneRuns*100).toFixed(1)+'%</div>'+
+    '<div class="sub">破產（資金不足續買）'+(ruin/doneRuns*100).toFixed(1)+'%</div></div>'+
+   '<div class="stat"><div class="label">平均回收率</div><div class="value">'+(avgRec*100).toFixed(1)+'%</div>'+
+    '<div class="sub">理論期望回收率 '+(rec*100).toFixed(1)+'%</div></div></div>'+
+   '<div class="win-table mt"><table><thead><tr><th>損益分布（每輪淨損益）</th><th>金額</th></tr></thead><tbody>'+
+   '<tr><td>最差一輪</td><td class="num neg">'+signed(mn)+'</td></tr>'+
+   '<tr><td>第 5 百分位（95% 輪數比這好）</td><td class="num">'+signed(simQuantile(sorted,0.05))+'</td></tr>'+
+   '<tr><td>第 25 百分位</td><td class="num">'+signed(simQuantile(sorted,0.25))+'</td></tr>'+
+   '<tr><td>中位數</td><td class="num">'+signed(simQuantile(sorted,0.5))+'</td></tr>'+
+   '<tr><td>第 75 百分位</td><td class="num">'+signed(simQuantile(sorted,0.75))+'</td></tr>'+
+   '<tr><td>第 95 百分位</td><td class="num">'+signed(simQuantile(sorted,0.95))+'</td></tr>'+
+   '<tr><td>最佳一輪</td><td class="num pos">'+signed(mx)+'</td></tr>'+
+   '<tr><td>平均最大回撤</td><td class="num">'+money(worstDrawdownSum/doneRuns)+'</td></tr>'+
+   '<tr><td>全部輪總成本／總獎金</td><td class="num">'+money(totalCost)+'／'+money(totalPrize)+'</td></tr>'+
+   '</tbody></table></div>'+
+   '<h3 class="mt">損益分布圖</h3><div class="hist">'+hist+'</div>'+chart+
+   '<p class="muted small mt">命中統計：'+esc(hitText)+'。</p>'+
+   '<p class="muted small">判讀：平均與中位數為負、賺錢占比低於一半，就是期望值為負的正常樣子；期數與組數越大，結果越接近理論回收率 '+
+   (rec*100).toFixed(1)+'%，不會因為模擬次數多就變成正期望。加倍只放大波動與破產速度，不改變回收率；不要加倍追損。模擬未扣稅、未含加碼獎金。</p>';
+ }
+ function chunk(){
+  var t0=Date.now();
+  while(doneRuns<p.runs&&!simCancelFlag&&Date.now()-t0<40){
+   var r=oneRun();
+   finals.push(r.net);
+   recoveries.push(r.cost?r.prize/r.cost:0);
+   totalCost+=r.cost;totalPrize+=r.prize;
+   if(r.ruined)ruin++;
+   if(r.net>0)profit++;
+   worstDrawdownSum+=r.maxDD;
+   if(!samplePath)samplePath=r.path;
+   doneRuns++;
+  }
+  $("simProgress").textContent="模擬中 "+doneRuns.toLocaleString("zh-TW")+" / "+p.runs.toLocaleString("zh-TW")+
+   " 輪（"+((Date.now()-started)/1000).toFixed(1)+" 秒）";
+  if(simCancelFlag){finish(true);return;}
+  if(doneRuns<p.runs){setTimeout(chunk,0);return;}
+  finish(false);
+ }
+ chunk();
+}
+
+
+function renderEmptyDataset(){
+ syncDateControls();
+ var el=$("emptyDatasetNotice"); if(!el)return false;
+ if(datasetRows().length>0){el.style.display="none";el.innerHTML="";return false;}
+ el.style.display="block";
+ el.innerHTML="<strong>所選日期範圍「"+esc(datasetLabel())+"」沒有資料（0 期）。</strong>"+
+  "這不是故障：這個範圍內還沒有開獎紀錄。可以換一個日期，或一鍵回到全部日期看全部分析，"+
+  "或到「即時記錄」貼上開獎文字匯入。下方策略模擬不受影響，仍可使用。"+
+  '<div class="flex mt"><button type="button" class="btn primary" id="emptyBackAll">回到全部日期（'+allMergedRows().length+' 期）</button>'+
+  '<button type="button" class="btn teal" id="emptyGoImport">去貼上匯入</button></div>';
+ $("emptyBackAll").addEventListener("click",function(){
+  state.dateMode="all";state.range=0;state.showN=30;dailySelected=null;syncSegs();renderAll();
+  document.getElementById("overview").scrollIntoView({behavior:"smooth"});
+ });
+ $("emptyGoImport").addEventListener("click",function(){
+  document.getElementById("add-record").scrollIntoView({behavior:"smooth"});
+  setTimeout(function(){$("pasteInput").focus();},350);
+ });
+ $("overviewSub").textContent=datasetLabel()+" · 分析 0 期（此範圍無資料，請換日期或回到全部日期）";
+ $("statGrid").innerHTML='<div class="card stat"><div class="label">分析期數</div><div class="value">0 期</div><div class="sub">此範圍無資料</div></div>';
+ var msg='<p class="muted">此日期範圍無資料：換日期、回到全部日期，或先到「即時記錄」貼上匯入。</p>';
+ ["hotBars","coldBars","gapList","sideStats","predGrid","predExtra","winCompare","winDetail",
+  "methodTable","tailDist","groupDist","methodPicks","optResult","tsResult","anResult","betResult"]
+  .forEach(function(id){var x=$(id);if(x)x.innerHTML=msg;});
+ $("heatGrid").innerHTML=msg;$("numDetail").innerHTML="";
+ $("countsSub").textContent="0 期 · 此範圍無資料";
+ $("recordsSub").textContent=datasetLabel()+" · 共 0 期";
+ $("recordList").innerHTML=msg;$("recordCount").textContent="顯示 0 / 0 期";
+ $("showMore").disabled=true;
+ renderLatest();renderPicks();renderSimCost();renderDaily();
+ return true;
+}
+
+
+/* ---------- daily statistics (auto-grouped by date) ---------- */
+var dailySelected=null; /* null = all dates */
+function dailyGroups(){
+ var map={},order=[];
+ datasetRows().forEach(function(r){
+  var d=dateOfRow(r);
+  if(!map[d]){map[d]=[];order.push(d);}
+  map[d].push(r);
+ });
+ order.sort(function(a,b){return b.localeCompare(a)});
+ return order.map(function(d){return {date:d,rows:map[d]};});
+}
+function dailyStats(rows){
+ var c=countsOf(rows);
+ var bs={big:0,small:0,odd:0,even:0};
+ var sumTotal=0,sumMax=-1,sumMin=1e9;
+ rows.forEach(function(r){
+  var sd=sideOf(r);
+  if(sd.bs==="大")bs.big++; if(sd.bs==="小")bs.small++;
+  if(sd.oe==="單")bs.odd++; if(sd.oe==="雙")bs.even++;
+  var sm=r.nums.reduce(function(a,n){return a+n},0);
+  sumTotal+=sm; if(sm>sumMax)sumMax=sm; if(sm<sumMin)sumMin=sm;
+ });
+ return {
+  n:rows.length,
+  hot:sortedByCount(c,true).slice(0,10),
+  cold:sortedByCount(c,false).slice(0,5),
+  superHot:sortedByCount(superCountsOf(rows),true).slice(0,5),
+  bs:bs,
+  sumAvg:rows.length?sumTotal/rows.length:0,
+  sumMax:rows.length?sumMax:0,sumMin:rows.length?sumMin:0,
+  first:rows.length?rows[rows.length-1]:null,
+  last:rows.length?rows[0]:null
+ };
+}
+function renderDaily(){
+ var seg=$("dailySeg"),el=$("dailyResult");
+ if(!seg||!el)return;
+ var groups=dailyGroups();
+ if(dailySelected){
+  var valid={}; groups.forEach(function(g){valid[g.date]=1});
+  dailySelected=dailySelected.filter(function(d){return valid[d]});
+  if(!dailySelected.length)dailySelected=null;
+ }
+ seg.innerHTML=groups.map(function(g){
+  var on=!dailySelected||dailySelected.indexOf(g.date)>=0;
+  return '<button type="button" data-daily="'+esc(g.date)+'" aria-pressed="'+on+'">'+esc(g.date)+'（'+g.rows.length+' 期）</button>';
+ }).join("");
+ Array.prototype.forEach.call(seg.children,function(b){
+  b.addEventListener("click",function(){
+   var d=b.dataset.daily;
+   if(!dailySelected)dailySelected=[d];
+   else if(dailySelected.indexOf(d)>=0){
+    dailySelected=dailySelected.filter(function(x){return x!==d});
+    if(!dailySelected.length)dailySelected=null;
+   }else dailySelected.push(d);
+   renderDaily();
+  });
+ });
+ var shown=groups.filter(function(g){return !dailySelected||dailySelected.indexOf(g.date)>=0});
+ if(!shown.length){el.innerHTML='<p class="muted">尚無資料可統計。</p>';return;}
+ function balls(list){return list.map(function(x){
+  return '<span class="ball small">'+pad(x.n)+'</span><small>'+x.c+'</small>';}).join(" ");}
+ var stats=shown.map(function(g){return {date:g.date,st:dailyStats(g.rows)};});
+ var head="<tr><th>項目</th>"+stats.map(function(x){
+  var full=x.st.n>=203;
+  return "<th>"+esc(x.date)+"<br><span class='muted small'>"+x.st.n+" / 203 期"+(full?"（完整日）":"（不完整）")+"</span></th>";
+ }).join("")+"</tr>";
+ function row(label,fn){
+  return "<tr><td><b>"+label+"</b></td>"+stats.map(function(x){return "<td>"+fn(x.st)+"</td>"}).join("")+"</tr>";
+ }
+ el.innerHTML=
+ (groups.length<2?'<p class="muted small">目前只有 '+groups.length+' 天資料；自動抓取或匯入更多天後，這裡會自動分組並可多天比較。</p>':"")+
+ '<div class="win-table"><table>'+head+
+ row("期數／時間範圍",function(st){return st.n+" 期<br><span class='muted small'>"+(st.first?st.first.period+" "+st.first.time:"—")+" ～ "+(st.last?st.last.period+" "+st.last.time:"—")+"</span>"})+
+ row("熱號 Top 10（次數）",function(st){return balls(st.hot)})+
+ row("冷號 Top 5（次數）",function(st){return balls(st.cold)})+
+ row("猜大／猜小成立",function(st){return "大 "+st.bs.big+" 期 · 小 "+st.bs.small+" 期"})+
+ row("猜單／猜雙成立",function(st){return "單 "+st.bs.odd+" 期 · 雙 "+st.bs.even+" 期"})+
+ row("超級獎號熱號 Top 5",function(st){return balls(st.superHot)})+
+ row("和值平均",function(st){return st.sumAvg.toFixed(1)+"（最高 "+st.sumMax+"／最低 "+st.sumMin+"；理論平均 810）"})+
+ "</table></div>"+
+ '<p class="muted small">日期由期別自動推算（每日 203 期，115070645＝2026-12-15 第一期），匯入文字有日期時以該日期為準。不完整日（少於 203 期）的熱冷號波動較大，僅供參考；每日統計描述過去，不提高下一期中獎機率（每號仍 25%）。</p>';
+}
+
+/* ---------- auto fetch public draws (pilio + CORS proxy fallback) ---------- */
+var autoFetching=false;
+function parsePilioHtml(text){
+ var clean=String(text).replace(/<[^>]*>/g," ").replace(/&nbsp;/gi," ").replace(/\s+/g," ");
+ var rows=[],seen={};
+ var re=/期別[:：]?\s*(\d{9})\s*】?\s*([0-9,\s]{40,120}?)超級獎號[:：]\s*(\d{1,2})[^()]*\((\d{1,2}:\d{2})\)/g;
+ var m;
+ while((m=re.exec(clean))!==null){
+  var nums=(m[2].match(/\d{1,2}/g)||[]).map(Number).filter(function(n){return n>=1&&n<=80});
+  nums=Array.from(new Set(nums));
+  var sup=Number(m[3]);
+  if(nums.length!==20||nums.indexOf(sup)<0)continue;
+  if(seen[m[1]])continue; seen[m[1]]=1;
+  rows.push({period:m[1],time:pad(Number(m[4].split(":")[0]))+":"+m[4].split(":")[1],
+   date:null,nums:nums.sort(function(a,b){return a-b}),super:sup,source:"自動抓取 pilio"});
+ }
+ return rows;
+}
+function fetchWithTimeout(url,ms){
+ var ctrl=(typeof AbortController!=="undefined")?new AbortController():null;
+ var timer=ctrl?setTimeout(function(){ctrl.abort()},ms):null;
+ return fetch(url,ctrl?{signal:ctrl.signal}:{}).then(function(res){
+  if(timer)clearTimeout(timer);
+  if(!res.ok)throw new Error("HTTP "+res.status);
+  return res.text();
+ },function(err){ if(timer)clearTimeout(timer); throw err; });
+}
+function autoFetchDraws(manual){
+ if(autoFetching||typeof fetch==="undefined")return;
+ autoFetching=true;
+ var status=$("autoFetchStatus");
+ var target="https://www.pilio.idv.tw/bingo/list.asp";
+ var enc=encodeURIComponent(target);
+ var sources=[
+  {name:"pilio 直連",url:target},
+  {name:"CORS 代理 allorigins",url:"https://api.allorigins.win/raw?url="+enc},
+  {name:"CORS 代理 corsproxy.io",url:"https://corsproxy.io/?url="+enc},
+  {name:"CORS 代理 codetabs",url:"https://api.codetabs.com/v1/proxy?quest="+enc}
+ ];
+ var failures=[];
+ if(status)status.textContent="自動抓取中：依序嘗試 pilio 直連與 CORS 代理…";
+ function tryNext(i){
+  if(i>=sources.length){
+   autoFetching=false;
+   if(status)status.innerHTML="<strong>自動抓取失敗，沒有假裝成功。</strong>原因："+esc(failures.join("；"))+
+    "。多半是來源網站不允許跨站讀取（CORS）或代理暫時不可用。請用下方「貼上匯入」備援，或稍後再按「自動抓取最新開獎」。";
+   return;
+  }
+  fetchWithTimeout(sources[i].url,12000).then(function(text){
+   var rows=parsePilioHtml(text);
+   if(!rows.length)throw new Error("抓到內容但解析不到開獎期別");
+   var result=addUserRows(rows);
+   autoFetching=false;
+   if(result.added>0){state.range=0;state.showN=30;syncSegs();}
+   renderAll();
+   var latest=allMergedRows()[0];
+   if(status)status.innerHTML="<strong>自動抓取成功</strong>（"+esc(sources[i].name)+"）：抓到 "+rows.length+" 期，新增 "+result.added+
+    " 期"+(result.dup?"、略過已存在 "+result.dup+" 期":"")+"，最新 "+esc(latest.period)+"（"+esc(dateOfRow(latest))+" "+esc(latest.time)+
+    "），已自動合併重算（含每日統計）。號碼請以台灣彩券官方公告為準。";
+  }).catch(function(err){
+   failures.push(sources[i].name+"："+(err&&err.name==="AbortError"?"逾時":(err&&err.message?err.message:"網路/CORS 被擋")));
+   tryNext(i+1);
+  });
+ }
+ tryNext(0);
+}
+
 function renderAll(){
+if(renderEmptyDataset())return;
 renderLatest(); renderStats(); renderHeat(); renderAnalysis();
-renderPrediction(); renderRecords(); renderPicks(); renderBetting();
+renderPrediction(); renderDaily(); renderTenStar(); renderAnalyzer(); renderSimCost(); renderMethods(); renderRecords(); renderPicks(); renderBetting(); renderOptimizer();
 }
-Array.prototype.forEach.call($("datasetSeg").children,function(b){
-b.addEventListener("click",function(){ state.dataset=b.dataset.dataset; state.showN=30; syncSegs(); renderAll();});
+Array.prototype.forEach.call($("dateModeSeg").children,function(b){
+b.addEventListener("click",function(){ state.dateMode=b.dataset.datemode; state.showN=30; dailySelected=null; syncSegs(); renderAll();});
 });
+$("dateDaySelect").addEventListener("change",function(){state.dateDay=this.value;state.dateMode="day";state.showN=30;dailySelected=null;syncSegs();renderAll();});
+$("dateFrom").addEventListener("change",function(){state.dateFrom=this.value;state.dateMode="range";state.showN=30;dailySelected=null;syncSegs();renderAll();});
+$("dateTo").addEventListener("change",function(){state.dateTo=this.value;state.dateMode="range";state.showN=30;dailySelected=null;syncSegs();renderAll();});
+$("dateMonth").addEventListener("change",function(){if(this.value){state.dateMonth=this.value;state.dateMode="month";state.showN=30;dailySelected=null;syncSegs();renderAll();}});
+$("dateMonthSelect").addEventListener("change",function(){state.dateMonth=this.value;state.dateMode="month";state.showN=30;dailySelected=null;syncSegs();renderAll();});
 Array.prototype.forEach.call($("rangeSeg").children,function(b){
 b.addEventListener("click",function(){ state.range=Number(b.dataset.range); syncSegs(); renderAll();});
 });
@@ -914,7 +2377,11 @@ $("filterNum").addEventListener("input",function(){state.showN=30;renderRecords(
 $("showMore").addEventListener("click",function(){state.showN+=50;renderRecords();});
 $("playType").addEventListener("change",function(){renderPicks();renderBetting();});
 $("multiplier").addEventListener("input",renderBetting);
+$("backtestN").addEventListener("input",renderBetting);
 $("backtestN").addEventListener("change",renderBetting);
+Array.prototype.forEach.call($("backtestSeg").children,function(b){
+b.addEventListener("click",function(){ $("backtestN").value=Number(b.dataset.bn)>0?b.dataset.bn:""; renderBetting();});
+});
 $("clearPicks").addEventListener("click",function(){state.picks.clear();renderPicks();renderBetting();renderRecords();});
 $("useHot").addEventListener("click",function(){
 state.picks=new Set(prediction().hot.map(function(x){return x.n}));
@@ -963,7 +2430,7 @@ $("copySummary").addEventListener("click",function(){
 var rows=rangeRows(),c=countsOf(rows);
 var hot=sortedByCount(c,true).slice(0,10),cold=sortedByCount(c,false).slice(0,10);
 var p=prediction();
-var text="賓果分析（"+(state.dataset==="user"?"我的紀錄":"2026-12-15")+"，"+rows.length+" 期）\n"+
+var text="賓果分析（"+datasetLabel()+"，"+rows.length+" 期）\n"+
 "熱號："+hot.map(function(x){return pad(x.n)+"("+x.c+")"}).join(" ")+"\n"+
 "冷號："+cold.map(function(x){return pad(x.n)+"("+x.c+")"}).join(" ")+"\n"+
 "平衡組預測："+p.balanced.map(function(x){return pad(x.n)}).join(" ")+"\n"+
@@ -989,13 +2456,55 @@ renderLedger();
 $("ledgerView").scrollIntoView({behavior:"smooth"});
 });
 
+
+Array.prototype.forEach.call($("methodWindowSeg").children,function(b){
+b.addEventListener("click",function(){ methodWindow=Number(b.dataset.mw);
+Array.prototype.forEach.call($("methodWindowSeg").children,function(x){x.setAttribute("aria-pressed",x===b?"true":"false")});
+renderMethods();});
+});
+Array.prototype.forEach.call($("winSeg").children,function(b){
+b.addEventListener("click",function(){winSelected=b.dataset.win;
+var def=WIN_DEFS.filter(function(x){return x.key===winSelected})[0];
+var gc=Math.max(1,Math.floor(Number($("winGroups").value))||1);
+var bg=Math.max(25,Math.floor(Number($("winBudget").value))||25);
+$("winStar").value=windowRecommendation(def,windowBacktestAll(),gc,bg).star;
+renderWindows();});
+});
+$("winGroups").addEventListener("input",renderWindows);
+$("winStar").addEventListener("change",renderWindows);
+$("winBudget").addEventListener("input",renderWindows);
+["tsWin","tsStrategy"].forEach(function(id){$(id).addEventListener("change",renderTenStar);});
+["tsGroups","tsRangeN"].forEach(function(id){$(id).addEventListener("input",renderTenStar);$(id).addEventListener("change",renderTenStar);});
+["anRangeN","anTrendNum"].forEach(function(id){$(id).addEventListener("input",renderAnalyzer);$(id).addEventListener("change",renderAnalyzer);});
+["simPlay","simStar","simMode"].forEach(function(id){$(id).addEventListener("change",renderSimCost);});
+["simGroups","simPool","simMult","simPeriods","simRuns","simBank"].forEach(function(id){$(id).addEventListener("input",renderSimCost);});
+$("simRun").addEventListener("click",runSimulator);
+$("simCancel").addEventListener("click",function(){simCancelFlag=true;});
+$("simOne").addEventListener("click",simOneDraw);
+
+$("methodRangeN").addEventListener("input",renderMethods);
+$("methodRangeN").addEventListener("change",renderMethods);
+Array.prototype.forEach.call($("methodRangeSeg").children,function(b){
+b.addEventListener("click",function(){ $("methodRangeN").value=Number(b.dataset.mr)>0?b.dataset.mr:""; renderMethods();});
+});
+$("optRangeN").addEventListener("input",function(){renderOptimizer(); if($("optSearchResult").innerHTML)renderParamSearch();});
+$("optRangeN").addEventListener("change",function(){renderOptimizer(); if($("optSearchResult").innerHTML)renderParamSearch();});
+$("optGen").addEventListener("click",renderOptimizer);
+$("optSearch").addEventListener("click",renderParamSearch);
+["optStar","optSets","optBudget","optStrategy"].forEach(function(id){$(id).addEventListener("change",renderOptimizer);});
+
 /* ---------- init ---------- */
-$("snapshotNotice").innerHTML="<strong>資料快照，非即時串流：</strong>2026-12-16 06:28（台北時間）抓取 "+
-"<b>2026-12-15 全日 203 期</b>（115070645–115070847）。抓取當下今日第一期 07:05 尚未開獎；"+
-"開獎後用下方倒數＋「即時記錄」貼上新期別，次數、熱冷、預測與損益會即刻重算。最新號碼請以台灣彩券官方公告核對。";
+$("snapshotNotice").innerHTML="<strong>內建快照＋自動抓取：</strong>內建 <b>2026-12-15 全日 203 期</b>（115070645–115070847）；"+
+"開啟頁面會自動嘗試抓公開開獎資料（pilio 直連＋CORS 代理備援）並合併重算，結果顯示在「每日統計」區，抓不到會明說原因、不假裝即時。"+
+"最新號碼請以台灣彩券官方公告核對。";
+state.dateMode="all"; state.range=0;
 state.picks=new Set(prediction().balanced.map(function(x){return x.n}));
 syncSegs(); renderAll(); renderPrizeTable(); renderLedger();
 tickCountdown(); setInterval(tickCountdown,1000);
+$("autoFetchBtn").addEventListener("click",function(){autoFetchDraws(true);});
+$("dailyAll").addEventListener("click",function(){dailySelected=null;renderDaily();});
+setTimeout(function(){autoFetchDraws(false);},800);
+setInterval(function(){if(!document.hidden)autoFetchDraws(false);},5*60*1000);
 </script>
 </body>
 </html>
