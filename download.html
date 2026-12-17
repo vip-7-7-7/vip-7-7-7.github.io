@@ -1,0 +1,819 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>影片下載工具</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@700;900&display=swap" rel="stylesheet">
+<style>
+  button,[role="button"],select,summary,input:not([type="checkbox"],[type="radio"]) { min-height: 2.25rem; }
+  body { padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)); }
+  :root{
+    --bg:#f7f1e8; --bg2:#efe4d3; --card:#fffdf9; --card2:#fbf4e9;
+    --ink:#2c2016; --muted:#7a6753; --line:#e3d3bd;
+    --accent:#bc4b12; --accent2:#e07a2f; --accent-ink:#fff7ec;
+    --ok:#2e7d4f; --ok-bg:#e7f3ea; --warn:#9a5b00; --warn-bg:#fbf0d7;
+    --bad:#a83226; --bad-bg:#f9e8e2; --chip:#f3e7d3;
+    --shadow:0 18px 40px rgba(96,58,20,.14);
+    --radius:18px;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#17110d; --bg2:#201711; --card:#241a13; --card2:#2b2017;
+      --ink:#f4e8d8; --muted:#bda78d; --line:#453322;
+      --accent:#e07a2f; --accent2:#f09a52; --accent-ink:#241304;
+      --ok:#7fc79a; --ok-bg:#1c2f23; --warn:#eec27a; --warn-bg:#33270f;
+      --bad:#f0a08f; --bad-bg:#38201a; --chip:#33261a;
+      --shadow:0 18px 40px rgba(0,0,0,.45);
+    }
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  @media (prefers-reduced-motion: reduce){ html{scroll-behavior:auto} *{transition:none!important;animation:none!important} }
+  body{margin:0;background:linear-gradient(180deg,var(--bg2),var(--bg) 340px);color:var(--ink);
+    font-family:"Noto Sans TC",system-ui,-apple-system,"PingFang TC","Microsoft JhengHei",sans-serif;
+    line-height:1.65;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:1060px;margin:0 auto;padding:28px 18px 72px}
+  h1,h2,h3{font-family:"Noto Serif TC","Noto Sans TC",serif;line-height:1.3;margin:0}
+  h1{font-size:clamp(1.9rem,5.4vw,3rem);font-weight:900;letter-spacing:.01em}
+  h1 .hl{color:var(--accent)}
+  h2{font-size:1.45rem;font-weight:900;margin-bottom:6px}
+  h3{font-size:1.08rem;font-weight:700}
+  p{margin:0}
+  .lead{color:var(--muted);max-width:42rem;margin-top:10px;font-size:1.02rem}
+  .hero{padding:14px 0 22px}
+  .badges{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+  .badge{display:inline-flex;align-items:center;gap:6px;background:var(--chip);border:1px solid var(--line);
+    border-radius:999px;padding:5px 12px;font-size:.85rem;font-weight:500}
+  .badge svg{width:15px;height:15px;flex:none}
+  section{margin-top:34px}
+  .sec-sub{color:var(--muted);margin-bottom:16px;max-width:44rem}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+    box-shadow:var(--shadow);padding:22px}
+  .card.flat{box-shadow:none}
+  label.f-label{display:block;font-weight:700;margin-bottom:8px}
+  .hint{color:var(--muted);font-size:.9rem;margin-top:8px}
+  .url-row{display:flex;gap:10px;flex-wrap:wrap}
+  .url-row input[type="url"],.url-row input[type="text"]{flex:1 1 320px;min-width:0}
+  input[type="url"],input[type="text"],textarea{
+    width:100%;background:var(--card2);color:var(--ink);border:1.5px solid var(--line);
+    border-radius:12px;padding:13px 15px;font:inherit;font-size:1rem;outline:none}
+  input:focus,textarea:focus{border-color:var(--accent2);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent2) 25%,transparent)}
+  textarea{min-height:118px;resize:vertical;line-height:1.55}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;
+    border-radius:12px;border:1.5px solid var(--line);background:var(--card2);color:var(--ink);
+    font:inherit;font-weight:700;padding:11px 18px;min-height:46px;text-decoration:none;
+    transition:transform .12s ease,background .12s ease,border-color .12s ease}
+  .btn:hover{border-color:var(--accent2)}
+  .btn:active{transform:translateY(1px)}
+  .btn svg{width:18px;height:18px;flex:none}
+  .btn.primary{background:linear-gradient(135deg,var(--accent2),var(--accent));border-color:transparent;color:var(--accent-ink)}
+  .btn.primary:hover{filter:brightness(1.06)}
+  .btn.small{padding:8px 13px;min-height:40px;font-size:.92rem;border-radius:10px}
+  .btn:disabled{opacity:.55;cursor:not-allowed}
+  .btn-row{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+  .formats{display:flex;flex-wrap:wrap;gap:7px;margin-top:16px}
+  .fmt{font-size:.82rem;font-weight:700;letter-spacing:.03em;background:var(--chip);
+    border:1px solid var(--line);border-radius:8px;padding:3px 9px;color:var(--muted)}
+  .notice{border-radius:14px;padding:15px 17px;margin-top:16px;font-size:.95rem;border:1px solid var(--line)}
+  .notice.ok{background:var(--ok-bg);border-color:color-mix(in srgb,var(--ok) 40%,transparent)}
+  .notice.warn{background:var(--warn-bg);border-color:color-mix(in srgb,var(--warn) 40%,transparent)}
+  .notice.bad{background:var(--bad-bg);border-color:color-mix(in srgb,var(--bad) 40%,transparent)}
+  .notice strong{display:block;margin-bottom:3px}
+  .result{margin-top:18px;border-top:1px dashed var(--line);padding-top:18px}
+  .result-head{display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap}
+  .file-ico{width:54px;height:54px;flex:none;border-radius:14px;display:grid;place-items:center;
+    background:linear-gradient(135deg,var(--accent2),var(--accent));color:var(--accent-ink)}
+  .file-ico svg{width:27px;height:27px}
+  .meta-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:16px}
+  .meta{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:11px 14px;min-width:0}
+  .meta .k{font-size:.8rem;color:var(--muted);font-weight:700}
+  .meta .v{font-weight:700;word-break:break-all}
+  .name-row{display:flex;gap:10px;flex-wrap:wrap;align-items:end;margin-top:16px}
+  .name-row .grow{flex:1 1 260px;min-width:0}
+  .preview{margin-top:16px}
+  .preview video{width:100%;max-height:420px;border-radius:14px;background:#000;display:block}
+  .preview audio{width:100%;display:block}
+  .progress{height:10px;border-radius:99px;background:var(--chip);overflow:hidden;margin-top:14px;display:none}
+  .progress.on{display:block}
+  .progress i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent2),var(--accent));transition:width .2s ease}
+  .status{margin-top:10px;font-size:.93rem;color:var(--muted);min-height:1.4em}
+  .status.err{color:var(--bad);font-weight:700}
+  .status.good{color:var(--ok);font-weight:700}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+  .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+  @media (max-width:820px){ .grid2,.grid3{grid-template-columns:1fr} .card{padding:18px} }
+  .tool-card h3{margin-bottom:6px}
+  .tool-card p{color:var(--muted);font-size:.95rem}
+  .tool-card .btn{margin-top:14px}
+  .steps{counter-reset:step;display:grid;gap:12px;margin:0;padding:0;list-style:none}
+  .steps li{display:flex;gap:13px;align-items:flex-start}
+  .steps li::before{counter-increment:step;content:counter(step);flex:none;width:30px;height:30px;
+    border-radius:50%;display:grid;place-items:center;font-weight:900;font-size:.92rem;
+    background:var(--chip);border:1px solid var(--line);color:var(--accent);margin-top:2px}
+  .steps b{display:block}
+  .steps span{color:var(--muted);font-size:.95rem}
+  .item-list{display:grid;gap:12px;margin-top:16px}
+  .item{display:flex;gap:13px;align-items:flex-start;background:var(--card2);border:1px solid var(--line);
+    border-radius:14px;padding:14px 16px;flex-wrap:wrap}
+  .item .info{flex:1 1 240px;min-width:0}
+  .item .name{font-weight:700;word-break:break-all}
+  .item .url{color:var(--muted);font-size:.86rem;word-break:break-all}
+  .tag{display:inline-block;font-size:.76rem;font-weight:900;letter-spacing:.04em;border-radius:7px;
+    padding:2px 8px;background:var(--chip);border:1px solid var(--line);color:var(--accent);vertical-align:2px;margin-right:6px}
+  .tag.platform{color:var(--bad)}
+  .empty{border:1.5px dashed var(--line);border-radius:14px;padding:26px 18px;text-align:center;color:var(--muted);margin-top:16px}
+  table{width:100%;border-collapse:collapse;font-size:.95rem}
+  th,td{text-align:left;padding:11px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+  th{font-weight:900;color:var(--accent);white-space:nowrap}
+  td:first-child{font-weight:900;white-space:nowrap}
+  @media (max-width:640px){
+    table,thead,tbody,tr,th,td{display:block}
+    thead{display:none}
+    tr{border-bottom:1px solid var(--line);padding:10px 0}
+    td{border:none;padding:3px 0}
+  }
+  .cmd{background:#241a12;color:#f6e7d2;border-radius:12px;padding:14px 16px;margin-top:10px;
+    font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.88rem;
+    white-space:pre-wrap;word-break:break-all;line-height:1.6}
+  @media (prefers-color-scheme: dark){ .cmd{background:#120d09;border:1px solid var(--line)} }
+  details{border:1px solid var(--line);border-radius:14px;background:var(--card);padding:4px 18px;margin-top:12px}
+  summary{cursor:pointer;font-weight:700;padding:13px 0;list-style:none;display:flex;justify-content:space-between;gap:12px;align-items:center}
+  summary::-webkit-details-marker{display:none}
+  summary::after{content:"+";font-size:1.3rem;color:var(--accent);font-weight:900;flex:none}
+  details[open] summary::after{content:"−"}
+  details .body{padding:0 0 16px;color:var(--muted)}
+  details .body p+p{margin-top:8px}
+  .legal{display:flex;gap:14px;align-items:flex-start}
+  .legal svg{width:30px;height:30px;flex:none;color:var(--accent);margin-top:3px}
+  .legal p{color:var(--muted)}
+  .legal p+p{margin-top:8px}
+  footer{margin-top:44px;color:var(--muted);font-size:.88rem;text-align:center}
+  .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+</style>
+</head>
+<body>
+<main class="wrap">
+
+  <header class="hero">
+    <h1>貼上連結，<span class="hl">下載你的影片</span></h1>
+    <p class="lead">把你自己擁有權利、或公開授權的直接媒體連結（mp4、webm、mp3、m3u8 等）貼進來，工具會解析格式與檔名，讓你預覽並下載存檔。</p>
+    <div class="badges">
+      <span class="badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-3.6 8-10V5l-8-3-8 3v7c0 6.4 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>僅限自有／公開授權內容</span>
+      <span class="badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M5.5 5.5l13 13"/></svg>不繞過 DRM／付費牆／登入限制</span>
+      <span class="badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m10 9 5 3-5 3z"/></svg>影片・音訊・串流清單</span>
+    </div>
+  </header>
+
+  <!-- 單一連結 -->
+  <section aria-labelledby="single-h" style="margin-top:6px">
+    <div class="card">
+      <h2 id="single-h">單一連結下載</h2>
+      <p class="sec-sub" style="margin-bottom:14px">連結要指向檔案本身，例如結尾是 <b>.mp4</b>、<b>.webm</b>、<b>.mp3</b> 或 <b>.m3u8</b>，而不是影片的播放頁面。</p>
+      <label class="f-label" for="urlInput">媒體檔案網址</label>
+      <div class="url-row">
+        <input type="url" id="urlInput" placeholder="https://example.com/video.mp4" autocomplete="off" autocapitalize="off" spellcheck="false" inputmode="url">
+        <button class="btn" id="pasteBtn" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/></svg>
+          貼上
+        </button>
+        <button class="btn primary" id="parseBtn" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg>
+          解析連結
+        </button>
+      </div>
+      <div class="formats" aria-label="支援格式">
+        <span class="fmt">MP4</span><span class="fmt">WEBM</span><span class="fmt">MOV</span><span class="fmt">MKV</span>
+        <span class="fmt">M4V</span><span class="fmt">AVI</span><span class="fmt">MP3</span><span class="fmt">WAV</span>
+        <span class="fmt">OGG</span><span class="fmt">M4A</span><span class="fmt">FLAC</span><span class="fmt">M3U8</span><span class="fmt">MPD</span>
+      </div>
+      <div id="singleOut" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <!-- 批次清單 -->
+  <section aria-labelledby="batch-h">
+    <h2 id="batch-h">批次清單</h2>
+    <p class="sec-sub">一次貼上多個連結（一行一個），解析後逐一下載，或匯出成清單檔保存。</p>
+    <div class="card flat">
+      <label class="f-label" for="batchInput">多個媒體網址（每行一個）</label>
+      <textarea id="batchInput" placeholder="https://example.com/a.mp4&#10;https://example.com/b.webm&#10;https://example.com/c.mp3" autocomplete="off" autocapitalize="off" spellcheck="false"></textarea>
+      <div class="btn-row">
+        <button class="btn primary" id="batchParseBtn" type="button">解析全部</button>
+        <button class="btn" id="batchClearBtn" type="button">清空輸入</button>
+      </div>
+      <div id="batchOut"></div>
+    </div>
+  </section>
+
+  <!-- 本次紀錄 -->
+  <section aria-labelledby="history-h">
+    <h2 id="history-h">本次使用紀錄</h2>
+    <p class="sec-sub">這次開啟頁面期間解析過的連結會列在這裡，方便重複下載；關閉頁面後自動清除，不會上傳到任何地方。</p>
+    <div class="card flat">
+      <div class="btn-row" style="margin-top:0">
+        <button class="btn small" id="exportTxtBtn" type="button">匯出清單 (.txt)</button>
+        <button class="btn small" id="exportM3uBtn" type="button">匯出播放清單 (.m3u)</button>
+        <button class="btn small" id="historyClearBtn" type="button">清除紀錄</button>
+      </div>
+      <div id="historyOut"></div>
+    </div>
+  </section>
+
+  <!-- 平台連結 -->
+  <section aria-labelledby="platform-h">
+    <h2 id="platform-h">貼的是平台頁面連結？</h2>
+    <p class="sec-sub">YouTube、Facebook、Instagram、TikTok、Threads 等平台的播放頁面不是檔案連結，本工具不提供違反平台條款的破解下載。請改用下面的合法方式：</p>
+    <div class="grid3">
+      <div class="card flat tool-card">
+        <h3>官方下載功能</h3>
+        <p>優先用平台自己的離線／下載功能：例如 YouTube Premium 的離線下載、創作者後台下載自己的影片，或平台提供的「下載」按鈕。自己上傳的內容，通常都能在帳號後台取得原檔。</p>
+      </div>
+      <div class="card flat tool-card">
+        <h3>Video DownloadHelper</h3>
+        <p>瀏覽器擴充功能（Chrome／Firefox／Edge），播放影片時偵測頁面中的媒體串流並協助存檔。請只用於你有權利保存的內容，並遵守各平台條款。</p>
+        <a class="btn small" href="https://downloadhelper.net/" target="_blank" rel="noopener">前往官方網站
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><path d="M15 3h6v6"/><path d="M10 14 21 3"/></svg></a>
+        <div class="btn-row">
+          <a class="btn small" href="https://chromewebstore.google.com/detail/video-downloadhelper/lmjnegcaeklhafolokijcfjliaokphfk?hl=zh-TW" target="_blank" rel="noopener">Chrome 版</a>
+          <a class="btn small" href="https://addons.mozilla.org/zh-TW/firefox/addon/video-downloadhelper/?src=cb-dl-mostpopular" target="_blank" rel="noopener">Firefox 版</a>
+        </div>
+      </div>
+      <div class="card flat tool-card">
+        <h3>向創作者取得授權</h3>
+        <p>想保存別人的作品，先取得授權或購買正版檔案。許多創作者會提供雲端硬碟、Patreon、課程平台等正式下載管道，畫質也比側錄更好。</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 第三方工具入口 -->
+  <section aria-labelledby="thirdparty-h">
+    <h2 id="thirdparty-h">第三方工具入口</h2>
+    <p class="sec-sub">需要桌面軟體批次處理時，可以從這裡前往第三方開源工具的官方頁面下載。本站只提供入口連結，不內含、不複製其程式碼，安裝與使用請以該專案頁面說明為準。</p>
+    <div class="card">
+      <div class="result-head">
+        <div class="file-ico" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></svg>
+        </div>
+        <div style="flex:1 1 260px;min-width:0">
+          <h3>Downloader <span class="tag">第三方開源</span><span class="tag">MIT 授權</span><span class="tag">Windows</span></h3>
+          <p class="hint" style="margin-top:4px">作者 SeanHsu324 的免費開源影片下載工具，提供 Windows 安裝檔。支援單一影片、Shorts、播放清單與整個頻道等下載方式，最高可選 4K 畫質（實際可用畫質依來源影片而定）。</p>
+        </div>
+      </div>
+      <div class="formats" aria-label="支援項目">
+        <span class="fmt">單一影片</span><span class="fmt">Shorts</span><span class="fmt">播放清單</span>
+        <span class="fmt">整個頻道</span><span class="fmt">最高 4K</span><span class="fmt">Windows 安裝檔</span><span class="fmt">MIT 開源</span>
+      </div>
+      <div class="grid2" style="margin-top:18px">
+        <div>
+          <h3>怎麼取得</h3>
+          <ol class="steps" style="margin-top:12px">
+            <li><div><b>前往 GitHub 專案頁</b><span>用下方按鈕開啟 SeanHsu324/Downloader，確認作者與專案名稱無誤。</span></div></li>
+            <li><div><b>在 Releases 下載 Windows 版</b><span>只從該專案頁的 Releases 取得安裝檔，不要用來路不明的轉載連結。</span></div></li>
+            <li><div><b>安裝後貼上連結</b><span>依專案說明選擇單一影片、Shorts、播放清單或頻道模式與畫質。</span></div></li>
+          </ol>
+          <div class="btn-row">
+            <a class="btn primary" href="https://github.com/SeanHsu324/Downloader" target="_blank" rel="noopener">前往 GitHub 專案頁
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><path d="M15 3h6v6"/><path d="M10 14 21 3"/></svg></a>
+          </div>
+          <p class="hint" style="word-break:break-all">github.com/SeanHsu324/Downloader</p>
+        </div>
+        <div>
+          <div class="notice warn" style="margin-top:0">
+            <strong>使用前請注意</strong>
+            只下載你自己擁有權利、已取得授權或公開授權的內容；下載受版權保護的影片可能違反 YouTube 服務條款與著作權法，自己觀看與再散布、商用是不同的權利。
+          </div>
+          <div class="notice bad">
+            <strong>cookie.txt 絕對不要分享給任何人</strong>
+            若工具需要匯入 cookie 才能處理你自己帳號的內容，cookie 等同登入憑證：不要上傳、不要傳給別人、不要貼到公開頁面，用完妥善保管或刪除。
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="card" style="margin-top:16px">
+      <h3>Throk Threads 下載器 <span class="tag">第三方</span><span class="tag">免費</span></h3>
+      <p class="hint">貼 Threads 串文網址或 share 短連結，下載影片和圖片，無需登入。只下載自己收藏、注意版權不要散布。</p>
+      <div class="btn-row"><a class="btn primary" href="https://www.throk.ai/tools/threads-downloader" target="_blank" rel="noopener">前往 Throk Threads 下載器</a></div>
+      <p class="hint" style="word-break:break-all">throk.ai/tools/threads-downloader</p>
+    </div>
+  </section>
+
+  <!-- 格式與轉換 -->
+  <section aria-labelledby="format-h">
+    <h2 id="format-h">格式說明與轉換</h2>
+    <p class="sec-sub">下載後打不開、或想換格式時，先看檔案是哪一種，再選對應的處理方式。</p>
+    <div class="card flat">
+      <table>
+        <thead><tr><th>格式</th><th>類型</th><th>說明與建議</th></tr></thead>
+        <tbody>
+          <tr><td>MP4</td><td>影片</td><td>相容性最好，手機、電腦、電視幾乎都能播。轉檔時優先選它。</td></tr>
+          <tr><td>WEBM</td><td>影片</td><td>網頁常用，檔案小；部分舊播放器不支援，可轉 MP4。</td></tr>
+          <tr><td>MOV / MKV / AVI</td><td>影片</td><td>常見於相機與剪輯軟體；MKV 可能含多音軌字幕，手機播放建議轉 MP4。</td></tr>
+          <tr><td>MP3 / M4A / OGG</td><td>音訊</td><td>一般音樂與錄音格式，MP3 相容性最高。</td></tr>
+          <tr><td>WAV / FLAC</td><td>音訊</td><td>無損音質、檔案大；要放手機可轉 MP3 或 M4A。</td></tr>
+          <tr><td>M3U8</td><td>HLS 串流清單</td><td>不是影片檔本身，而是分段串流的索引。下載下來只有一個小文字檔，需用下方指令合併成 MP4。</td></tr>
+          <tr><td>MPD</td><td>DASH 串流清單</td><td>同樣是串流索引，需用工具合併；若有 DRM 保護則無法處理，也不應繞過。</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="grid2" style="margin-top:18px">
+      <div class="card flat">
+        <h3>圖形介面轉檔（免打指令）</h3>
+        <p class="hint" style="margin-top:6px">用免費開源的 <b>HandBrake</b>（Windows／Mac／Linux）：開啟檔案 → 選預設「Fast 1080p30」→ 格式選 MP4 → 開始。只從官方網站 handbrake.fr 下載，避免來路不明的安裝包。VLC 播放器也能用「媒體 → 轉換／儲存」轉格式。</p>
+        <ol class="steps" style="margin-top:14px">
+          <li><div><b>先確認來源格式</b><span>看副檔名，或在上方解析結果看類型。</span></div></li>
+          <li><div><b>目標選 MP4（H.264）</b><span>相容性最高；只要聲音就選 MP3。</span></div></li>
+          <li><div><b>保留原始檔</b><span>轉檔完成確認能播，再決定要不要刪原檔。</span></div></li>
+        </ol>
+      </div>
+      <div class="card flat">
+        <h3>FFmpeg 指令產生器</h3>
+        <p class="hint" style="margin-top:6px">解析連結後，這裡會依你的檔案產生可複製的指令（需先安裝 FFmpeg）。</p>
+        <div id="cmdOut">
+          <div class="empty" style="margin-top:12px">先在上方解析一個連結，指令會出現在這裡。</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 說明與合法範圍 -->
+  <section aria-labelledby="faq-h">
+    <h2 id="faq-h">使用說明</h2>
+    <details open>
+      <summary>怎麼取得「直接媒體連結」？</summary>
+      <div class="body">
+        <p>在影片播放頁面或檔案上按右鍵（手機長按），選「複製連結網址」或「複製影片網址」；如果複製到的網址結尾是 .mp4、.webm、.mp3 等，就是直接連結。雲端硬碟、自己網站、公開授權素材庫（例如 CC 授權影音）通常都能取得這類連結。</p>
+        <p>如果複製到的是 youtube.com、instagram.com 這類播放頁面網址，那就不是檔案連結，請看上方「平台連結」一節的合法方式。</p>
+      </div>
+    </details>
+    <details>
+      <summary>按了下載，卻在瀏覽器裡直接播放怎麼辦？</summary>
+      <div class="body">
+        <p>跨網站檔案受瀏覽器安全限制，有時會直接開啟播放而不是存檔。這時在播放畫面上按右鍵（手機長按影片）選「另存影片／下載」，或回到本頁用「以原檔名下載」嘗試由工具抓取存檔。</p>
+        <p>iPhone／Safari：長按影片 →「下載連結的檔案」，檔案會存到「檔案」App 的下載項目。Android／Chrome：長按 →「下載連結」。</p>
+      </div>
+    </details>
+    <details>
+      <summary>「以原檔名下載」失敗是什麼原因？</summary>
+      <div class="body">
+        <p>多半是來源網站不允許跨站讀取（CORS 限制），或連結需要登入、已過期。這種情況改用一般「下載檔案」按鈕，或開啟原連結後用瀏覽器的另存功能。需要登入才能看的內容，本工具不會也不能代為繞過。</p>
+      </div>
+    </details>
+    <details>
+      <summary>m3u8 下載下來為什麼只有幾 KB？</summary>
+      <div class="body">
+        <p>m3u8 是串流播放清單，裡面記錄的是許多小片段的位置，本身不是影片。請複製上方產生的 FFmpeg 指令，在電腦上執行即可合併成 MP4；或用 Video DownloadHelper 在播放時協助存檔。受 DRM 保護的串流不在處理範圍。</p>
+      </div>
+    </details>
+  </section>
+
+  <section aria-labelledby="legal-h">
+    <div class="card flat legal">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-3.6 8-10V5l-8-3-8 3v7c0 6.4 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+      <div>
+        <h3 id="legal-h">合法使用範圍</h3>
+        <p>本工具只處理你自己擁有權利、已取得授權、或公開授權（如 Creative Commons）的直接媒體連結。不支援繞過 DRM、付費牆或登入限制，也不提供 YouTube 等平台違反其服務條款的下載破解。</p>
+        <p>下載他人作品前請確認授權範圍；自己觀看與再散布、上傳、商用是不同的權利，請尊重創作者。</p>
+      </div>
+    </div>
+  </section>
+
+  <footer>貼上連結 → 解析 → 預覽 → 下載存檔</footer>
+</main>
+
+<script>
+(function(){
+  "use strict";
+  var VIDEO = {mp4:1,webm:1,mov:1,mkv:1,m4v:1,avi:1,wmv:1,flv:1,mpg:1,mpeg:1,"3gp":1,ts:1};
+  var AUDIO = {mp3:1,wav:1,ogg:1,m4a:1,flac:1,aac:1,opus:1,wma:1};
+  var STREAM = {m3u8:"HLS 串流清單", mpd:"DASH 串流清單"};
+  var PLATFORMS = [
+    ["youtube.com","YouTube"],["youtu.be","YouTube"],["facebook.com","Facebook"],["fb.watch","Facebook"],
+    ["instagram.com","Instagram"],["tiktok.com","TikTok"],["threads.net","Threads"],["threads.com","Threads"],
+    ["twitter.com","X (Twitter)"],["x.com","X (Twitter)"],["bilibili.com","bilibili"],["vimeo.com","Vimeo"],
+    ["twitch.tv","Twitch"],["netflix.com","Netflix"],["disneyplus.com","Disney+"],["hulu.com","Hulu"],
+    ["primevideo.com","Prime Video"],["dailymotion.com","Dailymotion"],["nicovideo.jp","niconico"]
+  ];
+
+  var history = [];   // 本次開啟期間的紀錄（不保存到裝置）
+  var batch = [];
+  var current = null;
+
+  function $(id){ return document.getElementById(id); }
+  function esc(s){ return String(s).replace(/[&<>"']/g,function(c){
+    return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+
+  function extOf(path){
+    var m = /\.([a-z0-9]{2,5})$/i.exec(path || "");
+    return m ? m[1].toLowerCase() : "";
+  }
+  function isMediaExt(e){ return !!(VIDEO[e] || AUDIO[e] || STREAM[e]); }
+
+  function parse(raw){
+    var text = (raw || "").trim();
+    if(!text) return {error:"請先貼上連結。"};
+    if(!/^[a-z][a-z0-9+.-]*:\/\//i.test(text)) text = "https://" + text;
+    var u;
+    try { u = new URL(text); } catch(e){ return {error:"這個網址格式不正確，請確認有沒有複製完整。"}; }
+    if(u.protocol !== "http:" && u.protocol !== "https:")
+      return {error:"只支援 http / https 開頭的連結。"};
+
+    var host = u.hostname.toLowerCase();
+    var platform = null;
+    for(var i=0;i<PLATFORMS.length;i++){
+      if(host === PLATFORMS[i][0] || host.endsWith("." + PLATFORMS[i][0])){ platform = PLATFORMS[i][1]; break; }
+    }
+
+    var ext = extOf(u.pathname);
+    var fileParam = "";
+    if(!isMediaExt(ext)){
+      u.searchParams.forEach(function(v){
+        if(!fileParam && isMediaExt(extOf(v.split("?")[0]))) fileParam = v;
+      });
+      if(fileParam) ext = extOf(fileParam.split("?")[0]);
+    }
+
+    var seg = u.pathname.split("/").filter(Boolean).pop() || "";
+    var name = "";
+    try { name = decodeURIComponent(seg); } catch(e){ name = seg; }
+    if(fileParam){
+      var fp = fileParam.split("/").pop();
+      try { name = decodeURIComponent(fp); } catch(e){ name = fp; }
+    }
+    if(!name || !extOf(name)) name = (name || host) + (ext ? "." + ext : "");
+
+    var kind = "unknown", kindLabel = "未知類型";
+    if(VIDEO[ext]){ kind = "video"; kindLabel = "影片"; }
+    else if(AUDIO[ext]){ kind = "audio"; kindLabel = "音訊"; }
+    else if(STREAM[ext]){ kind = "stream"; kindLabel = STREAM[ext]; }
+
+    return {
+      url: u.href, host: host, ext: ext, name: name,
+      kind: kind, kindLabel: kindLabel, platform: platform,
+      isMedia: isMediaExt(ext)
+    };
+  }
+
+  function addHistory(item){
+    if(!item || item.error) return;
+    history = history.filter(function(h){ return h.url !== item.url; });
+    history.unshift(item);
+    if(history.length > 50) history.length = 50;
+    renderHistory();
+  }
+
+  function copyText(text, btn){
+    function done(){
+      if(!btn) return;
+      var old = btn.textContent;
+      btn.textContent = "已複製";
+      setTimeout(function(){ btn.textContent = old; }, 1600);
+    }
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(done, function(){ fallback(); });
+    } else fallback();
+    function fallback(){
+      var ta = document.createElement("textarea");
+      ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand("copy"); done(); } catch(e){}
+      document.body.removeChild(ta);
+    }
+  }
+
+  function triggerDownload(href, name){
+    var a = document.createElement("a");
+    a.href = href; a.download = name || ""; a.rel = "noopener";
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  }
+
+  var ICONS = {
+    video:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="15" height="14" rx="2"/><path d="m17 10 5-3v10l-5-3"/></svg>',
+    audio:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>',
+    stream:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg>',
+    unknown:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>',
+    download:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></svg>',
+    external:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><path d="M15 3h6v6"/><path d="M10 14 21 3"/></svg>'
+  };
+
+  function platformNotice(item){
+    return '<div class="notice warn"><strong>這是 ' + esc(item.platform) + ' 的播放頁面連結，不是檔案連結</strong>' +
+      '本工具不提供違反平台條款的破解下載。請改用平台官方下載功能（例如離線下載、創作者後台下載自己的影片），' +
+      '或在你有權利保存的前提下，使用 <a href="https://downloadhelper.net/" target="_blank" rel="noopener">Video DownloadHelper</a> 擴充功能協助存檔。' +
+      '詳細方式見下方「貼的是平台頁面連結？」一節。</div>';
+  }
+
+  function renderSingle(item){
+    var out = $("singleOut");
+    current = item && !item.error ? item : null;
+    renderCommands();
+
+    if(!item){ out.innerHTML = ""; return; }
+    if(item.error){
+      out.innerHTML = '<div class="notice bad"><strong>無法解析</strong>' + esc(item.error) + '</div>';
+      return;
+    }
+    if(item.platform && !item.isMedia){
+      out.innerHTML = platformNotice(item);
+      return;
+    }
+    if(!item.isMedia){
+      out.innerHTML = '<div class="notice warn"><strong>看不出這是媒體檔案連結</strong>' +
+        '網址結尾不是 mp4、webm、mp3、m3u8 等已知格式，可能是一般網頁或需要登入的頁面。' +
+        '你仍可開啟原連結確認；若它確實是檔案，可用下方按鈕嘗試下載。</div>' +
+        '<div class="btn-row"><a class="btn" href="' + esc(item.url) + '" target="_blank" rel="noopener">開啟原連結 ' + ICONS.external + '</a>' +
+        '<button class="btn" type="button" id="tryDlBtn">仍要嘗試下載</button></div>' +
+        '<p class="status" id="singleStatus"></p>';
+      $("tryDlBtn").addEventListener("click", function(){ triggerDownload(item.url, item.name); });
+      return;
+    }
+
+    var preview = "";
+    if(item.kind === "video")
+      preview = '<div class="preview"><video controls preload="metadata" playsinline src="' + esc(item.url) + '"></video>' +
+        '<p class="hint">預覽播不出來不代表不能下載，可能是格式（如 MKV）瀏覽器不支援。</p></div>';
+    else if(item.kind === "audio")
+      preview = '<div class="preview"><audio controls preload="metadata" src="' + esc(item.url) + '"></audio></div>';
+    else if(item.kind === "stream")
+      preview = '<div class="preview"><video controls preload="metadata" playsinline src="' + esc(item.url) + '"></video>' +
+        '<p class="hint">串流清單只有部分瀏覽器（Safari）能直接預覽；要存成 MP4 請用下方 FFmpeg 指令合併。</p></div>';
+
+    var streamNote = item.kind === "stream"
+      ? '<div class="notice warn"><strong>這是串流清單，不是完整影片檔</strong>直接下載只會得到一個小小的清單檔。' +
+        '要存成 MP4：複製下方「FFmpeg 指令產生器」的合併指令在電腦執行，或用 Video DownloadHelper 在播放時存檔。</div>'
+      : "";
+
+    out.innerHTML =
+      '<div class="result">' +
+        '<div class="result-head"><div class="file-ico">' + ICONS[item.kind] + '</div>' +
+          '<div style="flex:1 1 220px;min-width:0"><h3 style="word-break:break-all">' + esc(item.name) + '</h3>' +
+          '<p class="hint" style="margin-top:2px;word-break:break-all">' + esc(item.url) + '</p></div></div>' +
+        '<div class="meta-grid">' +
+          '<div class="meta"><div class="k">格式</div><div class="v">' + esc(item.ext.toUpperCase()) + '</div></div>' +
+          '<div class="meta"><div class="k">類型</div><div class="v">' + esc(item.kindLabel) + '</div></div>' +
+          '<div class="meta"><div class="k">來源網站</div><div class="v">' + esc(item.host) + '</div></div>' +
+          '<div class="meta"><div class="k">檔案大小</div><div class="v" id="sizeVal">尚未偵測</div></div>' +
+        '</div>' +
+        preview + streamNote +
+        '<div class="name-row"><div class="grow"><label class="f-label" for="saveName">存檔檔名（可修改）</label>' +
+          '<input type="text" id="saveName" value="' + esc(item.name) + '" autocomplete="off" spellcheck="false"></div></div>' +
+        '<div class="btn-row">' +
+          '<button class="btn primary" type="button" id="dlBtn">' + ICONS.download + '下載檔案</button>' +
+          '<button class="btn" type="button" id="fetchDlBtn">以原檔名下載（嘗試）</button>' +
+          '<button class="btn" type="button" id="probeBtn">偵測檔案資訊</button>' +
+          '<a class="btn" href="' + esc(item.url) + '" target="_blank" rel="noopener">開啟原連結 ' + ICONS.external + '</a>' +
+          '<button class="btn" type="button" id="copyUrlBtn">複製連結</button>' +
+        '</div>' +
+        '<div class="progress" id="dlProgress"><i></i></div>' +
+        '<p class="status" id="singleStatus"></p>' +
+        '<p class="hint">若按下載後瀏覽器直接播放而非存檔：在影片上按右鍵（手機長按）選「另存影片／下載連結的檔案」。' +
+        '「以原檔名下載」會先把檔案抓到瀏覽器再存檔，大檔案請改用一般下載。</p>' +
+      '</div>';
+
+    function saveName(){
+      var v = $("saveName").value.trim();
+      return v || item.name;
+    }
+    function setStatus(msg, cls){
+      var s = $("singleStatus"); s.textContent = msg; s.className = "status" + (cls ? " " + cls : "");
+    }
+
+    $("dlBtn").addEventListener("click", function(){
+      triggerDownload(item.url, saveName());
+      setStatus("已送出下載。若瀏覽器改為直接播放，請在影片上按右鍵（手機長按）另存。", "good");
+    });
+    $("copyUrlBtn").addEventListener("click", function(){ copyText(item.url, this); });
+
+    $("probeBtn").addEventListener("click", function(){
+      var btn = this; btn.disabled = true; setStatus("偵測中…");
+      fetch(item.url, {method:"HEAD"}).then(function(r){
+        var len = r.headers.get("content-length");
+        var type = r.headers.get("content-type");
+        if(len) $("sizeVal").textContent = formatBytes(parseInt(len,10));
+        setStatus("來源回應：" + r.status + (type ? "，內容類型 " + type : "") +
+          (len ? "，大小 " + formatBytes(parseInt(len,10)) : "，未提供大小"), "good");
+      }).catch(function(){
+        setStatus("無法偵測：來源網站不允許跨站讀取，或連結需要登入／已過期。這不影響一般下載按鈕。", "err");
+      }).then(function(){ btn.disabled = false; });
+    });
+
+    $("fetchDlBtn").addEventListener("click", function(){
+      var btn = this; btn.disabled = true;
+      var bar = $("dlProgress"), fill = bar.querySelector("i");
+      bar.classList.add("on"); fill.style.width = "0%";
+      setStatus("抓取檔案中…");
+      fetch(item.url).then(function(r){
+        if(!r.ok) throw new Error("HTTP " + r.status);
+        var total = parseInt(r.headers.get("content-length") || "0", 10);
+        if(!r.body || !r.body.getReader) return r.blob();
+        var reader = r.body.getReader(), chunks = [], got = 0;
+        function step(){
+          return reader.read().then(function(res){
+            if(res.done) return new Blob(chunks);
+            chunks.push(res.value); got += res.value.length;
+            if(total) fill.style.width = Math.min(100, Math.round(got/total*100)) + "%";
+            setStatus("抓取中… " + formatBytes(got) + (total ? " / " + formatBytes(total) : ""));
+            return step();
+          });
+        }
+        return step();
+      }).then(function(blob){
+        var obj = URL.createObjectURL(blob);
+        triggerDownload(obj, saveName());
+        setTimeout(function(){ URL.revokeObjectURL(obj); }, 4000);
+        fill.style.width = "100%";
+        setStatus("完成，已以「" + saveName() + "」存檔（" + formatBytes(blob.size) + "）。", "good");
+      }).catch(function(){
+        bar.classList.remove("on");
+        setStatus("抓取失敗：來源網站不允許跨站讀取（CORS），或連結需要登入／已過期。請改用「下載檔案」，或開啟原連結後用瀏覽器另存。", "err");
+      }).then(function(){ btn.disabled = false; });
+    });
+  }
+
+  function formatBytes(n){
+    if(!isFinite(n)) return "未知";
+    var units = ["B","KB","MB","GB"], i = 0;
+    while(n >= 1024 && i < units.length - 1){ n /= 1024; i++; }
+    return (i === 0 ? n : n.toFixed(1)) + " " + units[i];
+  }
+
+  function renderCommands(){
+    var box = $("cmdOut");
+    if(!current || !current.isMedia){
+      box.innerHTML = '<div class="empty" style="margin-top:12px">先在上方解析一個連結，指令會出現在這裡。</div>';
+      return;
+    }
+    var base = current.name.replace(/\.[^.]+$/, "") || "output";
+    var cmds = [];
+    if(current.kind === "stream"){
+      cmds.push(["串流清單合併成 MP4（不重新編碼，速度快）",
+        'ffmpeg -i "' + current.url + '" -c copy "' + base + '.mp4"']);
+    } else if(current.kind === "video"){
+      if(current.ext !== "mp4")
+        cmds.push(["轉成 MP4（H.264，相容性最高）",
+          'ffmpeg -i "' + current.name + '" -c:v libx264 -c:a aac "' + base + '.mp4"']);
+      cmds.push(["只抽出聲音存成 MP3",
+        'ffmpeg -i "' + current.name + '" -vn -c:a libmp3lame -q:a 2 "' + base + '.mp3"']);
+      cmds.push(["壓縮檔案（畫質略降、體積變小）",
+        'ffmpeg -i "' + current.name + '" -c:v libx264 -crf 26 -preset medium -c:a aac "' + base + '-small.mp4"']);
+    } else if(current.kind === "audio" && current.ext !== "mp3"){
+      cmds.push(["轉成 MP3",
+        'ffmpeg -i "' + current.name + '" -c:a libmp3lame -q:a 2 "' + base + '.mp3"']);
+    }
+    if(!cmds.length){
+      box.innerHTML = '<p class="hint">這個格式已經很通用，通常不需要轉檔。</p>';
+      return;
+    }
+    box.innerHTML = cmds.map(function(c, i){
+      return '<p style="font-weight:700;margin-top:14px">' + esc(c[0]) + '</p>' +
+        '<div class="cmd">' + esc(c[1]) + '</div>' +
+        '<div class="btn-row" style="margin-top:8px"><button class="btn small" type="button" data-cmd="' + i + '">複製指令</button></div>';
+    }).join("");
+    box.querySelectorAll("[data-cmd]").forEach(function(b){
+      b.addEventListener("click", function(){ copyText(cmds[+b.getAttribute("data-cmd")][1], b); });
+    });
+  }
+
+  function itemHTML(item, idx, scope){
+    var tag = item.platform && !item.isMedia
+      ? '<span class="tag platform">' + esc(item.platform) + ' 頁面</span>'
+      : '<span class="tag">' + esc((item.ext || "?").toUpperCase()) + '</span>';
+    var dl = item.isMedia
+      ? '<button class="btn small primary" type="button" data-act="dl" data-scope="' + scope + '" data-i="' + idx + '">' + ICONS.download + '下載</button>'
+      : '';
+    return '<div class="item"><div class="info"><div class="name">' + tag + esc(item.name) + '</div>' +
+      '<div class="url">' + esc(item.url) + '</div>' +
+      '<div class="hint" style="margin-top:3px">' + esc(item.kindLabel) + '・' + esc(item.host) + '</div></div>' +
+      '<div class="btn-row" style="margin-top:0">' + dl +
+      '<button class="btn small" type="button" data-act="use" data-scope="' + scope + '" data-i="' + idx + '">帶入上方</button>' +
+      '<button class="btn small" type="button" data-act="copy" data-scope="' + scope + '" data-i="' + idx + '">複製連結</button>' +
+      (scope === "batch" ? '<button class="btn small" type="button" data-act="rm" data-scope="batch" data-i="' + idx + '">移除</button>' : '') +
+      '</div></div>';
+  }
+
+  function renderBatch(){
+    var out = $("batchOut");
+    if(!batch.length){ out.innerHTML = ""; return; }
+    var media = batch.filter(function(b){ return b.isMedia; }).length;
+    out.innerHTML =
+      '<p class="status" style="margin-top:16px">共 ' + batch.length + ' 個連結，其中 ' + media +
+      ' 個是可下載的媒體檔案' + (batch.length - media ? '，其餘是平台頁面或未知類型' : '') + '。</p>' +
+      '<div class="btn-row"><button class="btn small" type="button" id="batchDlAll">逐一下載全部媒體檔</button>' +
+      '<button class="btn small" type="button" id="batchCopyAll">複製全部連結</button></div>' +
+      '<div class="item-list">' + batch.map(function(b,i){ return itemHTML(b,i,"batch"); }).join("") + '</div>';
+    $("batchCopyAll").addEventListener("click", function(){
+      copyText(batch.map(function(b){ return b.url; }).join("\n"), this);
+    });
+    $("batchDlAll").addEventListener("click", function(){
+      var list = batch.filter(function(b){ return b.isMedia; });
+      list.forEach(function(b, i){
+        setTimeout(function(){ triggerDownload(b.url, b.name); }, i * 900);
+      });
+    });
+  }
+
+  function renderHistory(){
+    var out = $("historyOut");
+    if(!history.length){
+      out.innerHTML = '<div class="empty">還沒有紀錄。解析一個連結後會出現在這裡。</div>';
+      return;
+    }
+    out.innerHTML = '<div class="item-list">' +
+      history.map(function(h,i){ return itemHTML(h,i,"history"); }).join("") + '</div>';
+  }
+
+  document.addEventListener("click", function(e){
+    var b = e.target.closest ? e.target.closest("[data-act]") : null;
+    if(!b) return;
+    var list = b.getAttribute("data-scope") === "batch" ? batch : history;
+    var item = list[+b.getAttribute("data-i")];
+    if(!item) return;
+    var act = b.getAttribute("data-act");
+    if(act === "dl") triggerDownload(item.url, item.name);
+    else if(act === "copy") copyText(item.url, b);
+    else if(act === "use"){
+      $("urlInput").value = item.url;
+      renderSingle(item);
+      window.scrollTo({top:0, behavior:"smooth"});
+    }
+    else if(act === "rm"){ batch.splice(+b.getAttribute("data-i"),1); renderBatch(); }
+  });
+
+  function doParse(){
+    var item = parse($("urlInput").value);
+    renderSingle(item);
+    if(item && !item.error && item.isMedia) addHistory(item);
+  }
+  $("parseBtn").addEventListener("click", doParse);
+  $("urlInput").addEventListener("keydown", function(e){ if(e.key === "Enter") doParse(); });
+  $("urlInput").addEventListener("paste", function(){
+    setTimeout(doParse, 60);
+  });
+  $("pasteBtn").addEventListener("click", function(){
+    var btn = this;
+    if(navigator.clipboard && navigator.clipboard.readText){
+      navigator.clipboard.readText().then(function(t){
+        if(t && t.trim()){ $("urlInput").value = t.trim(); doParse(); }
+        else { $("urlInput").focus(); }
+      }).catch(function(){ $("urlInput").focus(); });
+    } else {
+      $("urlInput").focus();
+      btn.textContent = "請長按輸入框貼上";
+      setTimeout(function(){ btn.innerHTML = "貼上"; }, 2000);
+    }
+  });
+
+  $("batchParseBtn").addEventListener("click", function(){
+    var lines = $("batchInput").value.split(/\r?\n/).map(function(s){ return s.trim(); }).filter(Boolean);
+    batch = [];
+    lines.forEach(function(line){
+      var item = parse(line);
+      if(item && !item.error){
+        batch.push(item);
+        if(item.isMedia) addHistory(item);
+      }
+    });
+    if(!batch.length){
+      $("batchOut").innerHTML = '<div class="notice bad"><strong>沒有可解析的連結</strong>請確認每行是一個完整網址。</div>';
+      return;
+    }
+    renderBatch();
+  });
+  $("batchClearBtn").addEventListener("click", function(){
+    $("batchInput").value = ""; batch = []; renderBatch();
+  });
+
+  function exportFile(filename, content, type){
+    var blob = new Blob([content], {type:type});
+    var obj = URL.createObjectURL(blob);
+    triggerDownload(obj, filename);
+    setTimeout(function(){ URL.revokeObjectURL(obj); }, 4000);
+  }
+  $("exportTxtBtn").addEventListener("click", function(){
+    if(!history.length) return;
+    exportFile("下載清單.txt",
+      history.map(function(h){ return h.name + "\n" + h.url; }).join("\n\n") + "\n",
+      "text/plain;charset=utf-8");
+  });
+  $("exportM3uBtn").addEventListener("click", function(){
+    if(!history.length) return;
+    exportFile("播放清單.m3u",
+      "#EXTM3U\n" + history.map(function(h){
+        return "#EXTINF:-1," + h.name + "\n" + h.url;
+      }).join("\n") + "\n",
+      "audio/x-mpegurl;charset=utf-8");
+  });
+  $("historyClearBtn").addEventListener("click", function(){
+    history = []; renderHistory();
+  });
+
+  renderHistory();
+})();
+</script>
+</body>
+</html>

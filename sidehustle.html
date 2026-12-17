@@ -1,0 +1,1090 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>副業方向執行計畫</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@700;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f6f0e7; --bg2:#efe4d3; --card:#fffaf2; --card2:#ffffff;
+  --ink:#2b2118; --muted:#75665a; --line:#e3d5c2;
+  --accent:#b84a1b; --accent-soft:#f7e0d2; --teal:#0f6b5c; --teal-soft:#dcefe9;
+  --gold:#a16207; --gold-soft:#f6e8c8; --red:#b42318; --red-soft:#fbe3df;
+  --shadow:0 10px 30px rgba(90,55,20,.10);
+  --radius:18px;
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --bg:#171310; --bg2:#201913; --card:#241c16; --card2:#2a211a;
+    --ink:#f3e9dc; --muted:#c2ae9c; --line:#42342a;
+    --accent:#f08a4b; --accent-soft:#4a2c1c; --teal:#5ec8b4; --teal-soft:#173d36;
+    --gold:#e5c15c; --gold-soft:#453a1a; --red:#ff9a8f; --red-soft:#4a211d;
+    --shadow:0 10px 30px rgba(0,0,0,.35);
+  }
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0; background:var(--bg); color:var(--ink);
+  font-family:"Noto Sans TC",system-ui,-apple-system,"PingFang TC","Microsoft JhengHei",sans-serif;
+  line-height:1.65; font-size:16px;
+  padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+}
+h1,h2,h3{font-family:"Noto Serif TC","Noto Sans TC",serif;line-height:1.3;margin:0}
+p{margin:0}
+a{color:var(--teal);text-underline-offset:3px}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+.wrap{max-width:1120px;margin:0 auto;padding:0 18px}
+
+/* single-row nav */
+.nav{
+  position:sticky;top:0;z-index:50;
+  background:color-mix(in srgb,var(--bg) 88%,transparent);
+  backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+  border-bottom:1px solid var(--line);
+}
+.nav-inner{display:flex;align-items:center;gap:6px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding:8px 14px;max-width:1120px;margin:0 auto}
+.nav-inner::-webkit-scrollbar{display:none}
+.nav a{
+  flex:0 0 auto;text-decoration:none;color:var(--ink);font-weight:700;font-size:14px;
+  padding:9px 13px;border-radius:999px;min-height:40px;display:inline-flex;align-items:center;white-space:nowrap;
+}
+.nav a:hover{background:var(--accent-soft)}
+.nav a.cta{background:var(--accent);color:#fff}
+@media (prefers-color-scheme:dark){.nav a.cta{color:#241207}}
+
+.hero{
+  position:relative;overflow:hidden;
+  background:
+    radial-gradient(560px 320px at 88% -10%,var(--accent-soft),transparent 65%),
+    radial-gradient(520px 300px at -8% 110%,var(--teal-soft),transparent 65%),
+    linear-gradient(160deg,var(--bg2),var(--bg));
+  border-bottom:1px solid var(--line);
+}
+.hero-inner{padding:52px 18px 44px;max-width:1120px;margin:0 auto}
+.hero .kicker{font-weight:900;letter-spacing:.14em;font-size:13px;color:var(--accent)}
+.hero h1{font-size:clamp(30px,5.4vw,50px);font-weight:900;margin:12px 0 14px;max-width:17em}
+.hero h1 em{font-style:normal;color:var(--accent)}
+.hero .lead{font-size:clamp(16px,2.4vw,19px);color:var(--muted);max-width:42em}
+.hero-grid{display:grid;grid-template-columns:1.5fr 1fr;gap:26px;align-items:start}
+.verdict{
+  background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+  padding:20px;box-shadow:var(--shadow);
+}
+.verdict h2{font-size:19px;margin-bottom:10px}
+.verdict ol{margin:0;padding-left:1.3em}
+.verdict li{margin:6px 0}
+.verdict .note{margin-top:12px;font-size:13.5px;color:var(--muted);border-top:1px dashed var(--line);padding-top:10px}
+.assets{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:28px}
+.asset{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+.asset .num{font-family:"Noto Serif TC",serif;font-size:26px;font-weight:900;color:var(--accent)}
+.asset .lab{font-weight:700;font-size:14px}
+.asset .sub{font-size:13px;color:var(--muted)}
+
+section{padding:46px 0 8px}
+.sec-head{margin-bottom:20px}
+.sec-head .tag{font-size:13px;font-weight:900;letter-spacing:.12em;color:var(--teal)}
+.sec-head h2{font-size:clamp(24px,3.6vw,34px);font-weight:900;margin:6px 0 8px}
+.sec-head p{color:var(--muted);max-width:46em}
+
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:22px;box-shadow:var(--shadow)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+
+/* comparison */
+.compare{display:grid;gap:10px}
+.cmp-row{
+  display:grid;grid-template-columns:180px 1fr 110px 110px 120px;gap:14px;align-items:center;
+  background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 18px;
+  text-align:left;width:100%;
+}
+.cmp-row:hover{border-color:var(--accent)}
+.cmp-name{font-weight:900}
+.cmp-name small{display:block;font-weight:500;color:var(--muted);font-size:12.5px}
+.bar{height:10px;border-radius:99px;background:var(--bg2);overflow:hidden}
+.bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--gold),var(--accent))}
+.fit-num{font-weight:900;color:var(--accent);font-size:15px;margin-top:4px}
+.cmp-meta{font-size:13.5px}
+.cmp-meta b{display:block;font-size:12px;color:var(--muted);font-weight:700}
+.pill{display:inline-block;padding:2px 10px;border-radius:999px;font-size:12.5px;font-weight:700;background:var(--teal-soft);color:var(--teal)}
+.pill.warn{background:var(--gold-soft);color:var(--gold)}
+.pill.hot{background:var(--accent-soft);color:var(--accent)}
+
+/* direction detail */
+.dir-tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+.dir-tab{
+  border:1.5px solid var(--line);background:var(--card);border-radius:999px;
+  padding:10px 16px;font-weight:700;min-height:44px;font-size:14.5px;
+}
+.dir-tab[aria-selected="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+@media (prefers-color-scheme:dark){.dir-tab[aria-selected="true"]{color:#241207}}
+.dir-head{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-start;justify-content:space-between}
+.dir-head h3{font-size:clamp(22px,3vw,30px);font-weight:900}
+.dir-head .why{color:var(--muted);max-width:44em;margin-top:6px}
+.fitbox{text-align:center;background:var(--accent-soft);border-radius:14px;padding:12px 20px;min-width:118px}
+.fitbox .n{font-family:"Noto Serif TC",serif;font-size:34px;font-weight:900;color:var(--accent);line-height:1.1}
+.fitbox .l{font-size:12.5px;font-weight:700;color:var(--muted)}
+.facts{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:18px 0}
+.fact{background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.fact b{display:block;font-size:12.5px;color:var(--muted);letter-spacing:.06em;margin-bottom:4px}
+.first-step{
+  background:var(--teal-soft);border-radius:14px;padding:16px 18px;margin:0 0 18px;
+}
+.first-step b{color:var(--teal)}
+.dir-cols{display:grid;grid-template-columns:1.25fr 1fr;gap:20px}
+.dir-cols h4{margin:0 0 10px;font-size:16.5px;font-family:"Noto Serif TC",serif}
+.week{display:grid;grid-template-columns:74px 1fr;gap:12px;padding:11px 0;border-bottom:1px dashed var(--line)}
+.week:last-child{border-bottom:none}
+.week .w{font-weight:900;color:var(--accent);font-size:13.5px;padding-top:2px}
+ul.tight{margin:0;padding-left:1.25em}
+ul.tight li{margin:5px 0}
+.research li{margin:8px 0}
+.research .where{display:block;font-size:13px;color:var(--muted)}
+.riskbox{background:var(--red-soft);border-radius:14px;padding:14px 16px;margin-top:14px}
+.riskbox b{color:var(--red)}
+.metric{margin-top:14px;background:var(--gold-soft);border-radius:14px;padding:14px 16px}
+.metric b{color:var(--gold)}
+
+/* 30 day combined */
+.timeline{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.tl{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px;box-shadow:var(--shadow)}
+.tl .wk{font-size:12.5px;font-weight:900;letter-spacing:.1em;color:var(--accent)}
+.tl h3{font-size:18px;margin:6px 0 8px}
+.tl ul{margin:0;padding-left:1.2em;font-size:14.5px}
+.tl li{margin:5px 0}
+.rhythm{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.rhythm span{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:9px 15px;font-weight:700;font-size:14px}
+
+/* quiz */
+.quiz-q{margin-bottom:18px}
+.quiz-q>p{font-weight:900;margin-bottom:8px}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opt{border:1.5px solid var(--line);background:var(--card2);border-radius:999px;padding:10px 16px;min-height:44px;font-weight:700;font-size:14.5px}
+.opt[aria-pressed="true"]{background:var(--teal);border-color:var(--teal);color:#fff}
+@media (prefers-color-scheme:dark){.opt[aria-pressed="true"]{color:#0b201b}}
+.quiz-result{margin-top:6px;background:var(--teal-soft);border-radius:14px;padding:16px 18px;display:none}
+.quiz-result.show{display:block}
+.quiz-result b{color:var(--teal)}
+
+/* threads collector */
+.collector{display:grid;grid-template-columns:380px 1fr;gap:18px;align-items:start}
+form .field{margin-bottom:13px}
+label.fl{display:block;font-weight:700;font-size:14px;margin-bottom:5px}
+input[type=text],input[type=url],select,textarea{
+  width:100%;border:1.5px solid var(--line);border-radius:12px;background:var(--card2);
+  padding:11px 13px;min-height:46px;font-size:16px;
+}
+textarea{min-height:84px;resize:vertical}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--accent);outline-offset:1px;border-color:transparent}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.btn{
+  border:none;border-radius:12px;padding:12px 20px;min-height:48px;font-weight:900;font-size:15px;
+  background:var(--accent);color:#fff;width:100%;
+}
+@media (prefers-color-scheme:dark){.btn{color:#241207}}
+.btn:hover{filter:brightness(1.07)}
+.btn.ghost{background:var(--card2);color:var(--ink);border:1.5px solid var(--line);width:auto;padding:10px 16px;min-height:44px;font-size:14px}
+.btn.teal{background:var(--teal)}
+@media (prefers-color-scheme:dark){.btn.teal{color:#0b201b}}
+.hint{font-size:13px;color:var(--muted);margin-top:8px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;text-align:center}
+.stat .n{font-family:"Noto Serif TC",serif;font-size:26px;font-weight:900;color:var(--accent)}
+.stat .l{font-size:12.5px;color:var(--muted);font-weight:700}
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.filters input[type=text]{flex:2 1 160px;width:auto}
+.filters select{flex:1 1 120px;width:auto}
+.idea{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px;margin-bottom:12px;box-shadow:var(--shadow)}
+.idea-top{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:6px}
+.idea h3{font-size:18px}
+.idea .body{color:var(--muted);font-size:14.5px;white-space:pre-wrap;word-break:break-word}
+.idea .next{margin-top:8px;font-size:14.5px}
+.idea .next b{color:var(--teal)}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.tagchip{background:var(--bg2);border-radius:999px;padding:2px 11px;font-size:12.5px;font-weight:700}
+.idea-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:13px;align-items:center}
+.idea-actions a,.idea-actions button{
+  font-size:13.5px;font-weight:700;border:1.5px solid var(--line);background:var(--card2);
+  border-radius:999px;padding:8px 14px;min-height:40px;text-decoration:none;color:var(--ink);
+  display:inline-flex;align-items:center;
+}
+.idea-actions .del{color:var(--red)}
+.stars{color:var(--gold);letter-spacing:2px;font-size:14px}
+.empty{border:2px dashed var(--line);border-radius:var(--radius);padding:34px 20px;text-align:center;color:var(--muted)}
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 16px}
+.toast{
+  position:fixed;left:50%;bottom:calc(22px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  transform:translate(-50%,80px);background:var(--ink);color:var(--bg);
+  padding:12px 22px;border-radius:999px;font-weight:700;font-size:14.5px;z-index:99;
+  transition:transform .3s ease;max-width:92vw;text-align:center;box-shadow:var(--shadow);
+}
+.toast.show{transform:translate(-50%,0)}
+@media (prefers-reduced-motion:reduce){.toast{transition:none}html{scroll-behavior:auto}}
+
+.checklist{list-style:none;margin:0;padding:0}
+.checklist li{padding:9px 0 9px 34px;position:relative;border-bottom:1px dashed var(--line)}
+.checklist li:last-child{border-bottom:none}
+.checklist li::before{
+  content:"";position:absolute;left:2px;top:13px;width:18px;height:18px;border-radius:6px;
+  border:2px solid var(--accent);background:var(--accent-soft);
+}
+.kw{display:flex;flex-wrap:wrap;gap:8px}
+.kw span{background:var(--card2);border:1px solid var(--line);border-radius:999px;padding:7px 13px;font-size:13.5px;font-weight:700}
+footer{margin:56px 0 0;border-top:1px solid var(--line);padding:26px 0 40px;color:var(--muted);font-size:13.5px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+
+@media (max-width:880px){
+  .hero-grid,.grid2,.dir-cols,.collector{grid-template-columns:1fr}
+  .grid3{grid-template-columns:1fr}
+  .assets{grid-template-columns:1fr 1fr}
+  .timeline{grid-template-columns:1fr 1fr}
+  .cmp-row{grid-template-columns:1fr 1fr;gap:8px 14px}
+  .cmp-name{grid-column:1/-1}
+  .cmp-barwrap{grid-column:1/-1}
+  .facts{grid-template-columns:1fr}
+  .hero-inner{padding:38px 18px 34px}
+  section{padding-top:38px}
+}
+@media (max-width:520px){
+  .timeline{grid-template-columns:1fr}
+  .row2{grid-template-columns:1fr}
+  .week{grid-template-columns:64px 1fr}
+  .card{padding:18px}
+}
+</style>
+</head>
+<body>
+
+<nav class="nav" aria-label="頁面導覽">
+  <div class="nav-inner">
+    <a href="#overview">總覽</a>
+    <a href="#compare">方向比較</a>
+    <a href="#directions">七個方向</a>
+    <a href="#plan30">30 天總表</a>
+    <a href="#quiz">選方向</a>
+    <a href="#threads" class="cta">Threads 靈感收集</a>
+    <a href="#research">收集資料</a>
+    <a href="#risk">風險原則</a>
+  </div>
+</nav>
+
+<header class="hero" id="overview">
+  <div class="hero-inner">
+    <div class="hero-grid">
+      <div>
+        <p class="kicker">副業方向執行計畫</p>
+        <h1>不用從零開始，<br>把<em>已經做好的東西</em>變成收入系統</h1>
+        <p class="lead">你手上已經有 LINE 貼圖與主題成品、10 個上線的網站、AI 照片集。這份計畫把七個副業方向逐一拆開：適合度、啟動成本、第一步、30 天怎麼走、要收集什麼資料、收入從哪來、風險在哪——先驗證，再放大。</p>
+      </div>
+      <div class="verdict">
+        <h2>先講結論：優先順序</h2>
+        <ol>
+          <li><b>主力：</b>LINE 貼圖／主題＋網站工具站——資產現成，先把上架與流量入口補齊。</li>
+          <li><b>輔助：</b>蝦皮分潤——掛在網站與 Threads 內容旁邊，順手做。</li>
+          <li><b>慢累積：</b>圖庫照片、電子書、投稿——用既有內容改版，不另開戰線。</li>
+          <li><b>先驗證：</b>AI 剪輯——先用現成工具接案／做內容測需求，不先寫程式。</li>
+        </ol>
+        <p class="note">所有方向的收入都不保證。計畫的目標是「30 天內拿到真實數據」，再決定加碼或停損，而不是先花錢買課、囤貨或開發。</p>
+      </div>
+    </div>
+    <div class="assets">
+      <div class="asset"><div class="num">128 張</div><div class="lab">LINE 貼圖成品</div><div class="sub">8 種風格 × 16 張，另有主題成品</div></div>
+      <div class="asset"><div class="num">10 站</div><div class="lab">GitHub Pages 網站</div><div class="sub">語言學習、考試、旅遊、調酒、賓果等</div></div>
+      <div class="asset"><div class="num">AI 照片集</div><div class="lab">生成圖像資產</div><div class="sub">可評估圖庫、貼圖、電子書配圖用途</div></div>
+      <div class="asset"><div class="num">Threads</div><div class="lab">靈感來源</div><div class="sub">看到好想法先收進本頁下方整理</div></div>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+<!-- 比較 -->
+<section id="compare">
+  <div class="sec-head">
+    <p class="tag">方向比較</p>
+    <h2>七個方向，一眼看完</h2>
+    <p>適合度是依「你已有的資產」評估，不是市場熱度。點任一列可跳到該方向的完整執行計畫。回報速度指「多久能拿到第一筆真實回饋（點擊、下載、詢問或收入）」，不代表金額。</p>
+  </div>
+  <div class="compare" id="compareList"></div>
+</section>
+
+<!-- 七個方向 -->
+<section id="directions">
+  <div class="sec-head">
+    <p class="tag">逐方向執行</p>
+    <h2>每個方向：第一步、30 天、收集資料、風險</h2>
+    <p>切換上方標籤查看。每一方向都包含驗證指標——30 天後用數據決定繼續、調整或停損，不用感覺。</p>
+  </div>
+  <div class="dir-tabs" id="dirTabs" role="tablist" aria-label="副業方向"></div>
+  <article class="card" id="dirDetail"></article>
+</section>
+
+<!-- 30天總表 -->
+<section id="plan30">
+  <div class="sec-head">
+    <p class="tag">合併執行</p>
+    <h2>30 天總表：主力＋輔助一起跑</h2>
+    <p>不要七個方向同時開工。建議組合是「LINE 貼圖／主題（主力）＋網站入口（流量）＋蝦皮分潤（輔助）」，每天 30–60 分鐘，四週走完一輪驗證。</p>
+  </div>
+  <div class="timeline">
+    <div class="tl"><p class="wk">第 1 週</p><h3>盤點與上架</h3>
+      <ul>
+        <li>確認 8 組貼圖與主題的審核／上架狀態</li>
+        <li>總覽頁當唯一入口，補齊各站連結與說明</li>
+        <li>申請或確認蝦皮分潤資格</li>
+        <li>建立數據紀錄表（下載、點擊、收入）</li>
+      </ul></div>
+    <div class="tl"><p class="wk">第 2 週</p><h3>做新品與內容</h3>
+      <ul>
+        <li>依節慶／日常用語做 1–2 組新貼圖</li>
+        <li>挑 1 個網站補一篇實用內容頁</li>
+        <li>選 10 件相關商品寫分潤推薦</li>
+        <li>Threads 每週發 2–3 篇過程紀錄</li>
+      </ul></div>
+    <div class="tl"><p class="wk">第 3 週</p><h3>曝光與導流</h3>
+      <ul>
+        <li>網站互相導流：總覽 → 工具站 → 貼圖／分潤</li>
+        <li>把 Threads 好回覆整理成下一篇內容</li>
+        <li>試上傳 20 張圖庫照片（先查 AI 政策）</li>
+        <li>收集使用者問題，列成改版清單</li>
+      </ul></div>
+    <div class="tl"><p class="wk">第 4 週</p><h3>看數據做決定</h3>
+      <ul>
+        <li>比較各方向的點擊、下載、收入、耗時</li>
+        <li>最好的方向加碼，最差的暫停</li>
+        <li>決定電子書／投稿是否啟動</li>
+        <li>寫下下一個 30 天只做三件事</li>
+      </ul></div>
+  </div>
+  <div class="rhythm">
+    <span>每天 30–60 分鐘：做一件小事</span>
+    <span>每週 1 次：看數據 15 分鐘</span>
+    <span>每週 2–3 篇：Threads 過程紀錄</span>
+    <span>每月 1 次：停損／加碼決策</span>
+  </div>
+  <div class="grid3" style="margin-top:18px">
+    <div class="card"><h3 style="font-size:18px;margin-bottom:8px">第 1–30 天：驗證</h3><p style="color:var(--muted)">只問一個問題：有沒有真人點擊、下載、詢問或付費？沒有就改標題、封面、入口，不急著做更多產品。</p></div>
+    <div class="card"><h3 style="font-size:18px;margin-bottom:8px">第 31–60 天：加碼</h3><p style="color:var(--muted)">把有效的做法放大：同風格貼圖多做幾組、有效內容寫成系列、分潤商品擴到 30 件。</p></div>
+    <div class="card"><h3 style="font-size:18px;margin-bottom:8px">第 61–90 天：產品化</h3><p style="color:var(--muted)">把累積內容打包：電子書、模板、教學或代做服務，讓收入不只靠單次點擊。</p></div>
+  </div>
+</section>
+
+<!-- 選方向 -->
+<section id="quiz">
+  <div class="sec-head">
+    <p class="tag">快速決策</p>
+    <h2>三個問題，選出你的起步方向</h2>
+    <p>依你的時間、偏好與目標給建議。選完會直接對應到上方計畫。</p>
+  </div>
+  <div class="card">
+    <div class="quiz-q"><p>1. 你每天大概能投入多少時間？</p>
+      <div class="opts" data-q="time">
+        <button class="opt" data-v="low">30 分鐘內</button>
+        <button class="opt" data-v="mid">30–60 分鐘</button>
+        <button class="opt" data-v="high">1 小時以上</button>
+      </div></div>
+    <div class="quiz-q"><p>2. 你比較喜歡做哪種事？</p>
+      <div class="opts" data-q="like">
+        <button class="opt" data-v="art">做圖／設計</button>
+        <button class="opt" data-v="site">做網站／工具</button>
+        <button class="opt" data-v="write">寫字／整理內容</button>
+        <button class="opt" data-v="video">剪影片</button>
+        <button class="opt" data-v="shop">分享好物</button>
+      </div></div>
+    <div class="quiz-q"><p>3. 你最想要的回饋是？</p>
+      <div class="opts" data-q="goal">
+        <button class="opt" data-v="fast">盡快看到第一筆收入</button>
+        <button class="opt" data-v="asset">累積可長期賣的資產</button>
+        <button class="opt" data-v="traffic">先把流量做起來</button>
+      </div></div>
+    <div class="quiz-result" id="quizResult" role="status"></div>
+  </div>
+</section>
+
+<!-- Threads 靈感收集 -->
+<section id="threads">
+  <div class="sec-head">
+    <p class="tag">Threads 靈感收集</p>
+    <h2>看到好想法，先收進來再整理</h2>
+    <p>貼上 Threads 連結或一段文字，寫一句你自己的摘要，分類、加標籤、評價值、寫下一步。卡片保存在這台裝置的瀏覽器（localStorage），換裝置前請先匯出備份。不要整段複製他人原文當自己的內容——摘要用自己的話寫，並保留原連結出處。</p>
+  </div>
+
+  <div class="collector">
+    <div class="card">
+      <h3 style="font-size:19px;margin-bottom:14px">新增靈感卡</h3>
+      <form id="ideaForm">
+        <div class="field">
+          <label class="fl" for="fQuick">快速貼上（連結或文字，自動抓連結）</label>
+          <textarea id="fQuick" placeholder="把 Threads 連結或看到的想法貼在這裡，下方欄位會自動帶入…"></textarea>
+        </div>
+        <div class="field">
+          <label class="fl" for="fTitle">標題（一句話摘要）＊</label>
+          <input type="text" id="fTitle" placeholder="例：用 AI 工具自動剪短影音的想法" required>
+        </div>
+        <div class="field">
+          <label class="fl" for="fUrl">來源連結</label>
+          <input type="url" id="fUrl" placeholder="https://www.threads.com/@…">
+        </div>
+        <div class="field">
+          <label class="fl" for="fBody">我的整理（用自己的話寫）</label>
+          <textarea id="fBody" placeholder="這個想法是什麼？為什麼對我有用？跟我已有的貼圖／網站／照片有什麼關係？"></textarea>
+        </div>
+        <div class="row2">
+          <div class="field">
+            <label class="fl" for="fCat">分類</label>
+            <select id="fCat">
+              <option>副業方向</option><option>工具</option><option>內容靈感</option>
+              <option>設計</option><option>語言學習</option><option>旅遊</option>
+              <option>網站功能</option><option>其他</option>
+            </select>
+          </div>
+          <div class="field">
+            <label class="fl" for="fStatus">狀態</label>
+            <select id="fStatus">
+              <option>待整理</option><option>可執行</option><option>已採用</option><option>暫擱</option>
+            </select>
+          </div>
+        </div>
+        <div class="row2">
+          <div class="field">
+            <label class="fl" for="fTags">標籤（逗號分隔）</label>
+            <input type="text" id="fTags" placeholder="AI, 剪輯, 短影音">
+          </div>
+          <div class="field">
+            <label class="fl" for="fScore">價值評分</label>
+            <select id="fScore">
+              <option value="5">★★★★★ 立刻想做</option>
+              <option value="4">★★★★ 很有幫助</option>
+              <option value="3" selected>★★★ 先收藏</option>
+              <option value="2">★★ 參考</option>
+              <option value="1">★ 隨手記</option>
+            </select>
+          </div>
+        </div>
+        <div class="field">
+          <label class="fl" for="fNext">下一步行動</label>
+          <input type="text" id="fNext" placeholder="例：週末用現成工具剪一支 30 秒短片測試">
+        </div>
+        <button class="btn" type="submit">加入靈感卡</button>
+        <p class="hint">安全提醒：開啟別人貼文裡的外部連結前，先看網域是否正常；要登入、下載或匯款的，一律先停下來查證。</p>
+      </form>
+    </div>
+
+    <div>
+      <div class="stats">
+        <div class="stat"><div class="n" id="statTotal">0</div><div class="l">靈感總數</div></div>
+        <div class="stat"><div class="n" id="statReady">0</div><div class="l">可執行</div></div>
+        <div class="stat"><div class="n" id="statDone">0</div><div class="l">已採用</div></div>
+      </div>
+      <div class="filters">
+        <input type="text" id="qSearch" placeholder="搜尋標題、內容、標籤…" aria-label="搜尋靈感">
+        <select id="qCat" aria-label="依分類篩選">
+          <option value="">全部分類</option><option>副業方向</option><option>工具</option>
+          <option>內容靈感</option><option>設計</option><option>語言學習</option>
+          <option>旅遊</option><option>網站功能</option><option>其他</option>
+        </select>
+        <select id="qStatus" aria-label="依狀態篩選">
+          <option value="">全部狀態</option><option>待整理</option><option>可執行</option>
+          <option>已採用</option><option>暫擱</option>
+        </select>
+        <select id="qSort" aria-label="排序方式">
+          <option value="new">最新優先</option>
+          <option value="score">價值高優先</option>
+        </select>
+      </div>
+      <div class="toolbar">
+        <button class="btn ghost" id="btnExportMd" type="button">匯出 Markdown</button>
+        <button class="btn ghost" id="btnExportJson" type="button">匯出 JSON 備份</button>
+        <button class="btn ghost" id="btnCopyMd" type="button">複製全部（Markdown）</button>
+        <label class="btn ghost" for="importFile" style="display:inline-flex;align-items:center;cursor:pointer">匯入 JSON</label>
+        <input type="file" id="importFile" accept="application/json,.json" class="sr">
+      </div>
+      <div id="ideaList"></div>
+    </div>
+  </div>
+</section>
+
+<!-- 收集資料 -->
+<section id="research">
+  <div class="sec-head">
+    <p class="tag">收集資料的方法</p>
+    <h2>查資料不是收藏連結，是回答問題</h2>
+    <p>每收集一筆資料，都要能回答：這對我的哪個方向有用？宣稱的收入有證據嗎？我複製得來嗎？成本與風險是什麼？</p>
+  </div>
+  <div class="grid2">
+    <div class="card">
+      <h3 style="font-size:19px;margin-bottom:10px">每筆資料固定記錄六欄</h3>
+      <ul class="checklist">
+        <li><b>來源與日期</b>：誰說的、什麼時候、原連結（貼到上方靈感卡）</li>
+        <li><b>宣稱的成果</b>：收入／流量數字，有沒有截圖或後台證據</li>
+        <li><b>做法拆解</b>：他實際做了哪些步驟，哪些我已有資產可接上</li>
+        <li><b>成本</b>：時間、工具費、廣告費、平台抽成</li>
+        <li><b>可複製性</b>：靠運氣、靠先發優勢，還是可重複的流程</li>
+        <li><b>風險與規則</b>：版權、平台政策、廣告揭露、稅務申報</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3 style="font-size:19px;margin-bottom:10px">去哪查（官方優先）</h3>
+      <ul class="tight">
+        <li><b>平台規則與分潤</b>：LINE Creators Market、蝦皮分潤中心、各圖庫的投稿者（Contributor）說明頁——以官方最新公告為準，不要只看教學文。</li>
+        <li><b>市場需求</b>：蝦皮熱搜與商品評價、LINE 貼圖商店熱門榜、電子書平台暢銷榜與目錄。</li>
+        <li><b>工具真實評價</b>：工具的 GitHub 頁（授權、更新頻率、問題回報）、Threads 上實際使用者的回覆留言。</li>
+        <li><b>自己的數據</b>：網站流量、貼圖下載、Threads 互動——這是最可信的一手資料。</li>
+      </ul>
+      <h3 style="font-size:19px;margin:18px 0 10px">Threads 搜尋關鍵字建議</h3>
+      <div class="kw">
+        <span>副業</span><span>LINE 貼圖 上架</span><span>蝦皮分潤</span><span>圖庫 投稿</span>
+        <span>電子書 出版</span><span>AI 剪輯</span><span>一人公司</span><span>被動收入</span>
+        <span>接案</span><span>數位產品</span>
+      </div>
+      <p class="hint">看到「保證月入多少」「先匯款加入」的貼文，直接跳過並標記風險——那通常是賣課或詐騙，不是副業。</p>
+    </div>
+  </div>
+  <div class="card" style="margin-top:16px">
+    <h3 style="font-size:19px;margin-bottom:10px">每週收集節奏（30 分鐘就夠）</h3>
+    <div class="grid3">
+      <p><b>平日隨手收</b><br><span style="color:var(--muted)">滑 Threads 看到好想法，立刻貼進靈感卡，標題一句話就好，不用當下想完。</span></p>
+      <p><b>週末整理 20 分鐘</b><br><span style="color:var(--muted)">把「待整理」逐張評分、寫下一步；沒價值的刪掉，留下的最多挑 1 張變成下週行動。</span></p>
+      <p><b>月底回顧</b><br><span style="color:var(--muted)">看「已採用」的卡帶來什麼結果，匯出 Markdown 存檔，更新七個方向的優先順序。</span></p>
+    </div>
+  </div>
+</section>
+
+<!-- 風險 -->
+<section id="risk">
+  <div class="sec-head">
+    <p class="tag">風險原則</p>
+    <h2>先守住底線，再談收入</h2>
+  </div>
+  <div class="grid3">
+    <div class="card">
+      <h3 style="font-size:18px;margin-bottom:8px">錢的底線</h3>
+      <ul class="tight">
+        <li>不借錢、不囤貨、不先買高價課程</li>
+        <li>工具先用免費版驗證，有收入再升級</li>
+        <li>任何「保證獲利、先匯款」一律視為詐騙</li>
+        <li>收入達一定規模後，記得查稅務申報規定</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3 style="font-size:18px;margin-bottom:8px">版權底線</h3>
+      <ul class="tight">
+        <li>貼圖、圖庫、電子書只用原創或有授權的素材</li>
+        <li>AI 生成圖要查平台的 AI 標示與投稿政策</li>
+        <li>不使用他人角色、商標、真人肖像營利</li>
+        <li>Threads 靈感用自己的話整理，保留出處</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3 style="font-size:18px;margin-bottom:8px">平台底線</h3>
+      <ul class="tight">
+        <li>分潤推薦要揭露廣告／合作關係</li>
+        <li>不刷點擊、不買假流量、不假評價</li>
+        <li>規則以官方公告為準，定期回查</li>
+        <li>帳號開雙重驗證，密碼不外流</li>
+      </ul>
+    </div>
+  </div>
+  <div class="card" style="margin-top:16px">
+    <h3 style="font-size:19px;margin-bottom:8px">本週最小行動（今天就能做）</h3>
+    <p style="color:var(--muted)">打開 LINE Creators Market 後台，確認 8 組貼圖與主題的上架狀態，把數字記下來；再到上方靈感收集區，把最近在 Threads 看到的一個想法貼進來，寫下下一步。兩件事加起來不到 30 分鐘，副業就正式啟動了。你的網站總覽入口：<a href="https://vip-7-7-7.github.io/home.html" target="_blank" rel="noopener">vip-7-7-7.github.io/home.html</a></p>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <p>副業方向執行計畫・內容為原創整理，概念靈感來自 Threads 公開討論，實際平台規則、分潤比例與審核標準請以各平台官方最新公告為準。所有收入皆不保證，請依自己的時間與預算評估。</p>
+  </div>
+</footer>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+"use strict";
+/* ---------- 七個方向資料 ---------- */
+var DIRECTIONS=[
+{
+ id:"line",name:"LINE 貼圖／主題",short:"已有 128 張成品，最接近收入",
+ fit:95,cost:"低",costDetail:"成品已完成，主要是時間成本；上架與提領條件查官方說明",
+ speed:"快",speedNote:"上架後即可看下載與銷售數據",
+ first:"打開 LINE Creators Market 後台，逐組確認 8 組貼圖與主題的審核／上架狀態，把每組的下載與銷售數字記錄下來。",
+ why:"你已經有 8 種風格、共 128 張貼圖與主題成品，這是七個方向裡唯一「產品已完成」的。缺的不是再做更多，而是確認上架、補商店頁文案與關鍵字、持續曝光。",
+ weeks:[
+  ["第 1 週","盤點 8 組貼圖＋主題的狀態與數據；未上架的補齊資料送審；每組重寫商店頁標題與說明，放入日常用語關鍵字。"],
+  ["第 2 週","依節慶與日常情境（早安、謝謝、加油、節日）做 1–2 組新貼圖；封面圖挑最有辨識度的一張。"],
+  ["第 3 週","在網站總覽與 Threads 發布貼圖介紹，附商店連結；邀請朋友實際使用並回饋哪幾張最常用。"],
+  ["第 4 週","比較各組下載／銷售，找出最好的風格與主題；下個月只沿著贏家風格擴充，表現差的先放著。"]
+ ],
+ research:[
+  ["審核規範、販售與提領條件、收益計算方式","LINE Creators Market 官方說明與後台公告"],
+  ["熱門貼圖的風格、標題寫法、常用語","LINE 貼圖商店熱門榜與搜尋建議字"],
+  ["節慶與時事行事曆","台灣節日、開學、畢業、母親節等檔期，提前 3–4 週送審"],
+  ["自己每組的下載與銷售趨勢","Creators Market 後台數據，每週固定記錄"]
+ ],
+ income:["貼圖與主題銷售分潤（比例與結算以官方公告為準）","累積多組後形成長尾收入，但銷量不保證"],
+ risks:["審核退件（圖像規格、內容規範）","與既有作品相似的版權疑慮","銷量波動大，熱門檔期過後下滑","提領門檻、匯率與稅務處理"],
+ metric:"30 天後：至少 8 組全部上架，並能指出下載最高的前 2 組風格；若完全無下載，先改標題／封面／曝光，不急著做新圖。"
+},
+{
+ id:"site",name:"網站流量／工具站",short:"10 站已上線，缺流量入口與變現點",
+ fit:92,cost:"低～中",costDetail:"GitHub Pages 免費；未來若買網域或升級主機才有費用",
+ speed:"中",speedNote:"流量累積需要時間，但資產可長期複用",
+ first:"把總覽頁（home.html）定為唯一入口，檢查 10 站連結與說明是否清楚，每站加一個明確的下一步（看貼圖、學語言、查工具）。",
+ why:"語言學習、考試、旅遊、調酒、賓果等 10 站已經上線，是現成的內容資產。網站本身不直接賺錢，價值在於把流量導向貼圖、分潤、電子書與服務。",
+ weeks:[
+  ["第 1 週","盤點 10 站：哪站最有價值、哪站先放著；總覽頁補齊分類說明與入口按鈕；手機版排版逐站確認。"],
+  ["第 2 週","挑主力站（語言學習或旅遊）補 1 頁實用內容，標題寫使用者會搜尋的問題；站內互連導流。"],
+  ["第 3 週","在 Threads 分享網站的實用功能，收集使用者問題；把常見問題做成 FAQ 頁。"],
+  ["第 4 週","看各站流量與點擊，決定下個月主力站；評估是否加分潤連結或電子書入口。"]
+ ],
+ research:[
+  ["使用者真正搜尋的問題","Google 搜尋建議、Threads 留言、自己網站的常見問題"],
+  ["同類工具站的功能與內容結構","公開的語言學習／考試／旅遊網站，只學結構不抄內容"],
+  ["廣告與聯盟計畫的申請條件","各聯盟平台與廣告聯播的官方說明"],
+  ["自己的流量來源與停留頁面","網站分析工具（導入前先確認隱私揭露）"]
+ ],
+ income:["聯盟分潤（旅遊訂房、課程、工具推薦）","廣告收入（需通過平台審核，不保證）","導流到貼圖、電子書、代做網站服務"],
+ risks:["流量成長慢，需要持續更新","內容版權：題目、圖片、歌詞等來源要合法","維護 10 站的時間分散，先聚焦主力站","廣告與分潤規則變動"],
+ metric:"30 天後：總覽入口完成、主力站新增 1 頁內容，並能說出流量最高的 2 個頁面；若無流量，先做 Threads 曝光與搜尋標題優化。"
+},
+{
+ id:"shopee",name:"蝦皮分潤",short:"掛在內容旁邊順手做，不單獨經營",
+ fit:78,cost:"低",costDetail:"不需囤貨進貨；成本是選品與寫推薦的時間",
+ speed:"中",speedNote:"有人點擊購買才有佣金，取決於流量",
+ first:"確認蝦皮分潤申請資格與結算規則，挑 10 件與你網站主題相關、自己用過或查證過評價的商品，先寫在網站或 Threads。",
+ why:"你有旅遊、語言學習、3C 等網站與 Threads 內容，分潤適合當輔助收入：旅遊用品、學習工具、3C 配件都能自然結合，不必另外經營賣場。",
+ weeks:[
+  ["第 1 週","查官方分潤規則：佣金計算、結算週期、廣告揭露要求；申請並確認帳號狀態。"],
+  ["第 2 週","依網站主題選 10 件商品，逐件查評價、退貨率、出貨速度，寫短推薦並揭露分潤關係。"],
+  ["第 3 週","把推薦放進相關網站頁面與 2–3 篇 Threads，觀察點擊；回覆留言問題。"],
+  ["第 4 週","看點擊與成交，淘汰沒人點的，補上同類熱門品；記錄每件的佣金與耗時。"]
+ ],
+ research:[
+  ["佣金率、結算與退貨扣回規則","蝦皮分潤中心官方說明"],
+  ["商品評價、銷量、退貨與出貨表現","蝦皮商品頁與買家評價（看差評原因）"],
+  ["同主題創作者怎麼推薦","Threads 上同領域貼文，只學呈現方式"],
+  ["季節檔期","雙 11、開學、旅遊旺季等促銷檔期行事曆"]
+ ],
+ income:["成交佣金（比例依商品與活動而定，不保證）","檔期活動的額外獎勵（以官方公告為準）"],
+ risks:["退貨或取消訂單會扣回佣金","未揭露廣告關係違反平台與法規要求","推薦劣質商品損害信任","規則與佣金率隨時調整"],
+ metric:"30 天後：10 件商品上線並有點擊數據；若零點擊，先改內容入口與選品，不要擴大數量。"
+},
+{
+ id:"stock",name:"圖庫照片",short:"AI 照片集試水溫，先查 AI 投稿政策",
+ fit:74,cost:"低～中",costDetail:"上傳免費為主；成本在整理、標關鍵字與等待審核",
+ speed:"慢",speedNote:"審核與累積下載都需要時間，屬長尾收入",
+ first:"先查一家圖庫（如 Adobe Stock、Shutterstock）的投稿者 AI 內容政策與標示要求，確認你的 AI 照片可以投，再挑 20 張無商標、無真人肖像疑慮的試上傳。",
+ why:"你已有 AI 照片集，邊際成本低。但圖庫對 AI 生成圖的政策各家不同，必須先查清楚、正確標示，否則整批退件甚至帳號受限。",
+ weeks:[
+  ["第 1 週","比較 2–3 家圖庫的 AI 政策、授權類型、收益計算；選一家先試，不要同時全投。"],
+  ["第 2 週","挑 20 張主題明確的圖（風景、食物、節慶、背景），檢查解析度、瑕疵、商標與肖像問題。"],
+  ["第 3 週","逐張寫英文標題與關鍵字（買家用英文搜尋），正確標示 AI 生成，送審。"],
+  ["第 4 週","看審核結果與退件原因，修正後再補 20 張；通過率太低就先調整選圖標準。"]
+ ],
+ research:[
+  ["AI 生成內容投稿與標示政策","各圖庫 Contributor 官方說明頁"],
+  ["哪些主題最常被下載","圖庫熱門搜尋字與趨勢頁"],
+  ["授權類型與收益計算","圖庫投稿者收益說明"],
+  ["關鍵字寫法","同主題已上架作品的標題與標籤結構"]
+ ],
+ income:["圖片授權下載收益（依平台與授權類型，不保證）","累積圖量後形成長尾，但單張金額通常不高"],
+ risks:["AI 政策不符導致退件或帳號警告","商標、真人肖像、地標授權問題","與他人作品過度相似","收入累積慢，需要圖量與時間"],
+ metric:"30 天後：完成首批 20 張送審並知道通過率；通過率過低或政策不允許，就停損轉作貼圖／電子書配圖。"
+},
+{
+ id:"ebook",name:"電子書",short:"把網站內容打包成可賣的產品",
+ fit:72,cost:"低～中",costDetail:"寫作與排版時間為主；上架平台抽成依各家規定",
+ speed:"中～慢",speedNote:"製作需數週，銷售靠主題與曝光",
+ first:"從現有網站內容選一個主題（日本旅遊、語言學習入門、副業紀錄），先寫目錄與一章試讀，貼到 Threads 測反應。",
+ why:"你已有旅遊、語言學習等大量整理內容，電子書是把免費內容升級成付費產品的方式：更完整、更系統、附清單與範本。",
+ weeks:[
+  ["第 1 週","定主題與讀者，寫目錄；查同類電子書的定價、頁數、評價，找出差異點。"],
+  ["第 2 週","把網站內容改寫擴充成章節，補清單、表格、實作步驟；試讀章先發 Threads 收集回饋。"],
+  ["第 3 週","完成初稿與封面，找 2–3 位朋友試讀，修正看不懂的地方。"],
+  ["第 4 週","查上架平台（Readmoo、Kobo、PubU 等）格式與分潤，送出上架；網站與 Threads 同步宣傳。"]
+ ],
+ research:[
+  ["同類書的主題、定價、目錄與評價","電子書平台暢銷榜與商品頁"],
+  ["上架格式、審核與分潤","各電子書平台出版者說明"],
+  ["讀者最想解決的問題","Threads 留言、網站常見問題"],
+  ["封面與書名寫法","同類暢銷書的呈現方式"]
+ ],
+ income:["電子書銷售版稅（依平台分潤，不保證銷量）","作為網站與課程的信任背書與導流品"],
+ risks:["製作時間長，銷量不確定","內容被轉載盜版","引用資料的版權要逐項確認","定價與定位錯誤導致無人購買"],
+ metric:"30 天後：完成目錄＋試讀章並拿到真實回饋，或完成初稿；若試讀無反應，先換主題不要硬寫完。"
+},
+{
+ id:"writing",name:"投稿",short:"用寫作換稿費與曝光，門檻最低",
+ fit:65,cost:"低",costDetail:"幾乎零成本，投入的是寫作與等待審稿時間",
+ speed:"中",speedNote:"審稿週期不一，退稿是常態",
+ first:"整理 3 個你能寫的主題（日本旅遊經驗、語言學習心得、AI 工具使用紀錄），各寫 200 字大綱，查 2–3 個徵稿平台的規範。",
+ why:"你有旅遊規劃、語言學習、做網站與 AI 工具的實際經驗，這些都是可投稿的題材。投稿收入不高，但能累積曝光，幫貼圖與網站導流。",
+ weeks:[
+  ["第 1 週","收集徵稿資訊：主題、字數、稿費、授權條款、截稿日；選 2 個平台優先。"],
+  ["第 2 週","完成第一篇投稿（用自己的經驗寫，不抄網路文章），寄出並記錄日期。"],
+  ["第 3 週","等待期間寫第二篇不同主題；同時把文章精華發 Threads 累積讀者。"],
+  ["第 4 週","追蹤審稿結果；退稿就依回饋修改，轉投其他平台或發表在自己網站。"]
+ ],
+ research:[
+  ["徵稿主題、稿費與授權條款","各平台徵稿頁與投稿須知（特別看權利轉讓條款）"],
+  ["編輯偏好的題材與寫法","該平台已刊登文章的結構與標題"],
+  ["截稿與刊登週期","徵稿公告與過往刊登節奏"],
+  ["同題材是否已被寫爛","平台站內搜尋與 Threads 討論"]
+ ],
+ income:["稿費（依平台規定，多數不高）","曝光與導流：讀者連到你的網站與貼圖"],
+ risks:["退稿率高，審稿時間長","授權條款可能要求轉讓權利，簽名前看清楚","低稿費與耗時不成比例","內容與他人相似的疑慮"],
+ metric:"30 天後：至少寄出 2 篇投稿並記錄結果；若全數退稿，檢討主題與寫法，或改發自己網站累積內容。"
+},
+{
+ id:"video",name:"AI 剪輯工具／服務",short:"先接案驗證，不先開發工具",
+ fit:70,cost:"中",costDetail:"時間與電腦效能為主；若用付費 AI 服務另有訂閱費",
+ speed:"中",speedNote:"代剪服務可較快驗證，工具開發最慢",
+ first:"不要先寫程式。先用現成工具（含 Threads 上看到的開源 AI 剪輯工具，先查授權）剪 3 支 30 秒短片，發 Threads 看反應，並試著接 1 個代剪案。",
+ why:"你在 Threads 看到 AI 自動剪輯工具的概念，短影音需求確實存在。但開發工具成本最高、競品多；先用服務驗證有人願意付費，再決定要不要做工具或模板。",
+ weeks:[
+  ["第 1 週","查開源剪輯工具的授權、系統需求與更新狀態；用它或現成剪輯軟體剪出第 1 支短片。"],
+  ["第 2 週","再剪 2 支不同主題（旅遊、語言學習、貼圖宣傳），發 Threads 比較互動。"],
+  ["第 3 週","公開提供代剪試作：明訂價格、交期、修改次數；找 1 位創作者或店家試做。"],
+  ["第 4 週","計算每支影片的耗時與收入；若有人付費且耗時可接受，再規劃模板或工具化。"]
+ ],
+ research:[
+  ["開源工具的授權條款與維護狀態","工具的 GitHub 頁：授權、更新頻率、問題回報"],
+  ["競品功能與價格","主流剪輯軟體與 AI 剪輯服務的官方頁"],
+  ["創作者的剪輯痛點","Threads 上創作者的抱怨與需求貼文"],
+  ["代剪市場行情","接案平台的服務價格與交付內容"]
+ ],
+ income:["代剪服務費（最快驗證）","剪輯模板／教學（累積後）","未來工具訂閱（需先驗證需求，不保證）"],
+ risks:["開源授權限制商用，務必先查清楚","免費競品強，工具難以收費","音樂與素材版權","開發與維護時間被低估"],
+ metric:"30 天後：完成 3 支短片並嘗試接案；若無人詢問付費，先把剪輯當自己內容的輔助，不投入開發。"
+}
+];
+
+/* ---------- 比較表 ---------- */
+var compareList=document.getElementById("compareList");
+DIRECTIONS.forEach(function(d){
+  var b=document.createElement("button");
+  b.type="button";b.className="cmp-row";
+  b.innerHTML=
+    '<span class="cmp-name">'+d.name+'<small>'+d.short+'</small></span>'+
+    '<span class="cmp-barwrap"><span class="bar"><i style="width:'+d.fit+'%"></i></span><span class="fit-num">適合度 '+d.fit+'</span></span>'+
+    '<span class="cmp-meta"><b>啟動成本</b>'+d.cost+'</span>'+
+    '<span class="cmp-meta"><b>回饋速度</b>'+d.speed+'</span>'+
+    '<span><span class="pill '+(d.fit>=90?"hot":d.fit>=75?"":"warn")+'">'+(d.fit>=90?"優先做":d.fit>=75?"輔助做":"慢累積／驗證")+'</span></span>';
+  b.addEventListener("click",function(){
+    selectDirection(d.id);
+    document.getElementById("directions").scrollIntoView({behavior:"smooth"});
+  });
+  compareList.appendChild(b);
+});
+
+/* ---------- 方向詳情 ---------- */
+var dirTabs=document.getElementById("dirTabs");
+var dirDetail=document.getElementById("dirDetail");
+DIRECTIONS.forEach(function(d){
+  var t=document.createElement("button");
+  t.type="button";t.className="dir-tab";t.textContent=d.name;
+  t.setAttribute("role","tab");t.dataset.id=d.id;
+  t.addEventListener("click",function(){selectDirection(d.id);});
+  dirTabs.appendChild(t);
+});
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){
+  return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+function selectDirection(id){
+  var d=null;
+  DIRECTIONS.forEach(function(x){if(x.id===id)d=x;});
+  if(!d)return;
+  Array.prototype.forEach.call(dirTabs.children,function(t){
+    t.setAttribute("aria-selected",t.dataset.id===id?"true":"false");
+  });
+  var weeks=d.weeks.map(function(w){
+    return '<div class="week"><span class="w">'+esc(w[0])+'</span><span>'+esc(w[1])+'</span></div>';
+  }).join("");
+  var research=d.research.map(function(r){
+    return '<li>'+esc(r[0])+'<span class="where">去哪查：'+esc(r[1])+'</span></li>';
+  }).join("");
+  dirDetail.innerHTML=
+    '<div class="dir-head"><div><h3>'+esc(d.name)+'</h3><p class="why">'+esc(d.why)+'</p></div>'+
+    '<div class="fitbox"><div class="n">'+d.fit+'</div><div class="l">適合度（依你的資產）</div></div></div>'+
+    '<div class="facts">'+
+      '<div class="fact"><b>啟動成本</b>'+esc(d.cost)+' — '+esc(d.costDetail)+'</div>'+
+      '<div class="fact"><b>回饋速度</b>'+esc(d.speed)+' — '+esc(d.speedNote)+'</div>'+
+      '<div class="fact"><b>定位</b>'+esc(d.short)+'</div>'+
+    '</div>'+
+    '<p class="first-step"><b>第一步（今天就能做）：</b>'+esc(d.first)+'</p>'+
+    '<div class="dir-cols"><div><h4>30 天執行計畫</h4>'+weeks+
+      '<div class="metric"><b>驗證指標：</b>'+esc(d.metric)+'</div></div>'+
+    '<div><h4>收集資料清單</h4><ul class="tight research">'+research+'</ul>'+
+      '<h4 style="margin-top:18px">收入來源</h4><ul class="tight">'+
+        d.income.map(function(i){return "<li>"+esc(i)+"</li>";}).join("")+'</ul>'+
+      '<div class="riskbox"><b>風險：</b><ul class="tight" style="margin-top:6px">'+
+        d.risks.map(function(r){return "<li>"+esc(r)+"</li>";}).join("")+'</ul></div>'+
+    '</div></div>';
+}
+selectDirection("line");
+
+/* ---------- 選方向小測驗 ---------- */
+var quizAns={};
+document.querySelectorAll(".opts").forEach(function(group){
+  group.addEventListener("click",function(e){
+    var btn=e.target.closest(".opt");if(!btn)return;
+    group.querySelectorAll(".opt").forEach(function(o){o.setAttribute("aria-pressed","false");});
+    btn.setAttribute("aria-pressed","true");
+    quizAns[group.dataset.q]=btn.dataset.v;
+    showQuiz();
+  });
+});
+function showQuiz(){
+  if(!quizAns.time||!quizAns.like||!quizAns.goal)return;
+  var score={line:0,site:0,shopee:0,stock:0,ebook:0,writing:0,video:0};
+  var likeMap={art:["line","stock"],site:["site","video"],write:["ebook","writing"],video:["video","site"],shop:["shopee","site"]};
+  likeMap[quizAns.like].forEach(function(id,i){score[id]+= i===0?5:2;});
+  if(quizAns.goal==="fast"){score.line+=4;score.shopee+=2;score.video+=2;}
+  if(quizAns.goal==="asset"){score.ebook+=3;score.stock+=3;score.line+=2;}
+  if(quizAns.goal==="traffic"){score.site+=4;score.writing+=2;}
+  if(quizAns.time==="low"){score.shopee+=2;score.line+=2;score.video-=2;score.ebook-=1;}
+  if(quizAns.time==="high"){score.site+=2;score.video+=2;score.ebook+=1;}
+  score.line+=1;score.site+=1; /* 已有資產加權 */
+  var best=null,bestScore=-99;
+  Object.keys(score).forEach(function(id){if(score[id]>bestScore){bestScore=score[id];best=id;}});
+  var d=null;DIRECTIONS.forEach(function(x){if(x.id===best)d=x;});
+  var box=document.getElementById("quizResult");
+  box.innerHTML="<b>建議起步方向："+esc(d.name)+"</b><br>"+esc(d.why)+
+    "<br><b>第一步：</b>"+esc(d.first)+
+    ' <a href="#directions" id="quizGo">看完整 30 天計畫 →</a>';
+  box.classList.add("show");
+  document.getElementById("quizGo").addEventListener("click",function(){selectDirection(d.id);});
+}
+
+/* ---------- Threads 靈感收集 ---------- */
+var LS_KEY="sidehustle-ideas-v1";
+var LS_INIT="sidehustle-ideas-init-v1";
+var ideas=[];
+function seedIdeas(){
+  var now=Date.now();
+  return [
+   {id:"seed1",title:"低成本副業五方向（分潤／貼圖／圖庫／電子書／投稿）",
+    url:"https://www.threads.com/@l.c._freelancer/post/Dg2So9LkrLH?xmt=AQG0-caYNukenQRrl05QjRjg-1FnCS1Bayq7zBFq5khcV--E9vjcCM1XXSqVOHRabMoOTS8Y&slof=1",
+    body:"上班族低成本副業的概念整理。對照我的資產：LINE 貼圖已完成、網站已上線，所以優先順序和一般人不同——先做已有成品的，再補分潤與圖庫。",
+    cat:"副業方向",status:"已採用",tags:["副業","低成本"],score:5,
+    next:"依本頁七個方向的優先順序執行，先盤點貼圖上架狀態",created:now-3000},
+   {id:"seed2",title:"AI 自動剪輯工具（開源）概念",
+    url:"https://www.threads.com/@janjanchien/post/DhAFK0aGMW4?xmt=AQG0lSZ2TnFh7CyDT-eck48H5UYOp2TG-K9MA-Gw6L5EqPpYJ_F97BZUY3ihc6Qqaq1aT4Dq&slof=1",
+    body:"免費 AI 自動剪輯工具的分享。先查 GitHub 授權與系統需求，用它剪短片驗證需求，不急著自己開發工具。",
+    cat:"工具",status:"可執行",tags:["AI","剪輯","短影音"],score:4,
+    next:"查授權後剪一支 30 秒短片，發 Threads 看反應",created:now-2000},
+   {id:"seed3",title:"UI 元件與開源動畫工具清單",
+    url:"https://www.threads.com/@theultronai/post/Dg-gTqat9tM?xmt=AQG0rP-WOiS_q5ulyIjfKK5AYVAz1UDBguprRz4ylUO_m-8842KaaDrrML1yyvd4PCnYy5BY&slof=1",
+    body:"UI 元件展示與開源動畫工具整理，可用來升級自己網站的質感。引用前先確認每個工具的授權。",
+    cat:"網站功能",status:"待整理",tags:["UI","網站","開源工具"],score:3,
+    next:"挑 1 個元件用在總覽頁，先小範圍測試",created:now-1000}
+  ];
+}
+function loadIdeas(){
+  try{
+    var raw=localStorage.getItem(LS_KEY);
+    if(raw){ideas=JSON.parse(raw)||[];}
+    else if(!localStorage.getItem(LS_INIT)){ideas=seedIdeas();saveIdeas();}
+    else{ideas=[];}
+  }catch(e){ideas=seedIdeas();}
+}
+function saveIdeas(){
+  try{
+    localStorage.setItem(LS_KEY,JSON.stringify(ideas));
+    localStorage.setItem(LS_INIT,"1");
+  }catch(e){/* 儲存空間不可用時僅保留在本次瀏覽 */}
+}
+var toastTimer=null;
+function toast(msg){
+  var t=document.getElementById("toast");
+  t.textContent=msg;t.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(function(){t.classList.remove("show");},2600);
+}
+function stars(n){var s="";for(var i=1;i<=5;i++)s+= i<=n?"★":"☆";return s;}
+function renderIdeas(){
+  var q=document.getElementById("qSearch").value.trim().toLowerCase();
+  var cat=document.getElementById("qCat").value;
+  var st=document.getElementById("qStatus").value;
+  var sort=document.getElementById("qSort").value;
+  document.getElementById("statTotal").textContent=ideas.length;
+  document.getElementById("statReady").textContent=ideas.filter(function(i){return i.status==="可執行";}).length;
+  document.getElementById("statDone").textContent=ideas.filter(function(i){return i.status==="已採用";}).length;
+  var list=ideas.filter(function(i){
+    if(cat&&i.cat!==cat)return false;
+    if(st&&i.status!==st)return false;
+    if(q){
+      var hay=(i.title+" "+i.body+" "+i.next+" "+(i.tags||[]).join(" ")).toLowerCase();
+      if(hay.indexOf(q)<0)return false;
+    }
+    return true;
+  });
+  list.sort(function(a,b){return sort==="score"?(b.score-a.score||b.created-a.created):(b.created-a.created);});
+  var wrap=document.getElementById("ideaList");
+  if(!list.length){
+    wrap.innerHTML='<div class="empty">目前沒有符合的靈感卡。<br>在左邊貼上 Threads 連結或想法，加入第一張吧。</div>';
+    return;
+  }
+  wrap.innerHTML=list.map(function(i){
+    var date=new Date(i.created);
+    var dateStr=date.getFullYear()+"/"+(date.getMonth()+1)+"/"+date.getDate();
+    var tags=(i.tags||[]).map(function(t){return '<span class="tagchip">#'+esc(t)+'</span>';}).join("");
+    var link=i.url?'<a href="'+esc(i.url)+'" target="_blank" rel="noopener">開啟來源 ↗</a>':"";
+    return '<article class="idea">'+
+      '<div class="idea-top"><span class="pill">'+esc(i.cat)+'</span>'+
+      '<span class="pill '+(i.status==="已採用"?"hot":i.status==="可執行"?"":"warn")+'">'+esc(i.status)+'</span>'+
+      '<span class="stars" aria-label="價值 '+i.score+' 分">'+stars(i.score)+'</span>'+
+      '<span style="color:var(--muted);font-size:12.5px">'+dateStr+'</span></div>'+
+      '<h3>'+esc(i.title)+'</h3>'+
+      (i.body?'<p class="body">'+esc(i.body)+'</p>':"")+
+      (i.next?'<p class="next"><b>下一步：</b>'+esc(i.next)+'</p>':"")+
+      (tags?'<div class="tags">'+tags+'</div>':"")+
+      '<div class="idea-actions">'+link+
+      '<button type="button" data-act="cycle" data-id="'+esc(i.id)+'">切換狀態</button>'+
+      '<button type="button" data-act="copy" data-id="'+esc(i.id)+'">複製這張</button>'+
+      '<button type="button" class="del" data-act="del" data-id="'+esc(i.id)+'">刪除</button>'+
+      '</div></article>';
+  }).join("");
+}
+document.getElementById("ideaList").addEventListener("click",function(e){
+  var btn=e.target.closest("button[data-act]");if(!btn)return;
+  var id=btn.dataset.id,act=btn.dataset.act;
+  var idx=-1;ideas.forEach(function(i,n){if(i.id===id)idx=n;});
+  if(idx<0)return;
+  if(act==="del"){
+    ideas.splice(idx,1);saveIdeas();renderIdeas();toast("已刪除靈感卡");
+  }else if(act==="cycle"){
+    var order=["待整理","可執行","已採用","暫擱"];
+    var cur=order.indexOf(ideas[idx].status);
+    ideas[idx].status=order[(cur+1)%order.length];
+    saveIdeas();renderIdeas();toast("狀態改為「"+ideas[idx].status+"」");
+  }else if(act==="copy"){
+    copyText(ideaToMd(ideas[idx]),"已複製這張靈感卡");
+  }
+});
+["qSearch","qCat","qStatus","qSort"].forEach(function(id){
+  document.getElementById(id).addEventListener("input",renderIdeas);
+  document.getElementById(id).addEventListener("change",renderIdeas);
+});
+
+/* 快速貼上自動帶入 */
+document.getElementById("fQuick").addEventListener("input",function(){
+  var v=this.value;
+  var m=v.match(/https?:\/\/[^\s]+/);
+  if(m)document.getElementById("fUrl").value=m[0];
+  var titleEl=document.getElementById("fTitle");
+  if(!titleEl.value){
+    var lines=v.replace(/https?:\/\/[^\s]+/g,"").split(/\n/).map(function(s){return s.trim();}).filter(Boolean);
+    if(lines.length)titleEl.value=lines[0].slice(0,60);
+  }
+});
+document.getElementById("ideaForm").addEventListener("submit",function(e){
+  e.preventDefault();
+  var title=document.getElementById("fTitle").value.trim();
+  if(!title){toast("請先寫一句話標題");return;}
+  var url=document.getElementById("fUrl").value.trim();
+  if(url&&!/^https?:\/\//i.test(url)){toast("連結格式不正確，請貼完整的 https:// 連結");return;}
+  ideas.unshift({
+    id:"i"+Date.now()+Math.floor(Math.random()*999),
+    title:title,url:url,
+    body:document.getElementById("fBody").value.trim(),
+    cat:document.getElementById("fCat").value,
+    status:document.getElementById("fStatus").value,
+    tags:document.getElementById("fTags").value.split(/[,，]/).map(function(s){return s.trim();}).filter(Boolean),
+    score:parseInt(document.getElementById("fScore").value,10)||3,
+    next:document.getElementById("fNext").value.trim(),
+    created:Date.now()
+  });
+  saveIdeas();renderIdeas();
+  this.reset();document.getElementById("fScore").value="3";
+  toast("靈感卡已加入");
+});
+
+/* 匯出 / 匯入 */
+function ideaToMd(i){
+  var lines=["## "+i.title,
+    "- 分類："+i.cat+"｜狀態："+i.status+"｜價值："+"★".repeat(i.score),
+    "- 日期："+new Date(i.created).toLocaleDateString("zh-TW")];
+  if(i.url)lines.push("- 來源："+i.url);
+  if(i.tags&&i.tags.length)lines.push("- 標籤："+i.tags.map(function(t){return "#"+t;}).join(" "));
+  if(i.body)lines.push("","我的整理："+i.body);
+  if(i.next)lines.push("","下一步："+i.next);
+  return lines.join("\n");
+}
+function allMd(){
+  return "# Threads 靈感收集\n\n匯出日期："+new Date().toLocaleDateString("zh-TW")+
+    "，共 "+ideas.length+" 張\n\n"+ideas.map(ideaToMd).join("\n\n---\n\n")+"\n";
+}
+function download(name,text,type){
+  var blob=new Blob([text],{type:type});
+  var a=document.createElement("a");
+  a.href=URL.createObjectURL(blob);a.download=name;
+  document.body.appendChild(a);a.click();
+  setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},400);
+}
+function copyText(text,msg){
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(function(){toast(msg);},function(){fallbackCopy(text,msg);});
+  }else fallbackCopy(text,msg);
+}
+function fallbackCopy(text,msg){
+  var ta=document.createElement("textarea");
+  ta.value=text;ta.style.position="fixed";ta.style.opacity="0";
+  document.body.appendChild(ta);ta.select();
+  try{document.execCommand("copy");toast(msg);}catch(e){toast("複製失敗，請改用匯出");}
+  ta.remove();
+}
+document.getElementById("btnExportMd").addEventListener("click",function(){
+  if(!ideas.length){toast("還沒有靈感卡可匯出");return;}
+  download("threads-靈感收集.md",allMd(),"text/markdown;charset=utf-8");
+  toast("已匯出 Markdown");
+});
+document.getElementById("btnExportJson").addEventListener("click",function(){
+  if(!ideas.length){toast("還沒有靈感卡可匯出");return;}
+  download("threads-靈感備份.json",JSON.stringify(ideas,null,2),"application/json;charset=utf-8");
+  toast("已匯出 JSON 備份");
+});
+document.getElementById("btnCopyMd").addEventListener("click",function(){
+  if(!ideas.length){toast("還沒有靈感卡可複製");return;}
+  copyText(allMd(),"已複製全部靈感（Markdown）");
+});
+document.getElementById("importFile").addEventListener("change",function(){
+  var file=this.files[0];if(!file)return;
+  var reader=new FileReader();
+  reader.onload=function(){
+    try{
+      var data=JSON.parse(reader.result);
+      if(!Array.isArray(data))throw new Error("format");
+      var added=0;
+      data.forEach(function(i){
+        if(i&&i.title&&!ideas.some(function(x){return x.id===i.id;})){
+          ideas.push({
+            id:String(i.id||("i"+Date.now()+added)),title:String(i.title),
+            url:String(i.url||""),body:String(i.body||""),
+            cat:String(i.cat||"其他"),status:String(i.status||"待整理"),
+            tags:Array.isArray(i.tags)?i.tags.map(String):[],
+            score:Math.min(5,Math.max(1,parseInt(i.score,10)||3)),
+            next:String(i.next||""),created:Number(i.created)||Date.now()
+          });added++;
+        }
+      });
+      saveIdeas();renderIdeas();
+      toast(added?"已匯入 "+added+" 張靈感卡":"沒有新的靈感卡（可能已存在）");
+    }catch(e){toast("匯入失敗：檔案格式不正確");}
+  };
+  reader.readAsText(file);
+  this.value="";
+});
+
+loadIdeas();
+renderIdeas();
+</script>
+</body>
+</html>

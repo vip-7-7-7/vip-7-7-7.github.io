@@ -1,0 +1,681 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>工具與 UI 實驗平台</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@700;900&display=swap" rel="stylesheet">
+<style>
+:root{
+--bg:#f3ece1;--bg2:#eadfcd;--card:#fffaf2;--card2:#f8f0e2;--ink:#2e2118;--muted:#7a6753;
+--line:#ddcbb2;--accent:#b4552d;--accent2:#1f6f5b;--gold:#c99a2e;--plum:#5b3a5e;
+--shadow:0 14px 34px rgba(84,52,24,.13);--radius:18px;
+}
+@media(prefers-color-scheme:dark){:root{
+--bg:#1d1712;--bg2:#2a2018;--card:#2b2119;--card2:#352a20;--ink:#f3e8d8;--muted:#c2ab90;
+--line:#4c3a2a;--accent:#e08a5a;--accent2:#5fc4a8;--gold:#e3bc5e;--plum:#c9a3d4;
+--shadow:0 14px 34px rgba(0,0,0,.4);
+}}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:radial-gradient(900px 480px at 85% -80px,var(--bg2),transparent),var(--bg);color:var(--ink);
+font-family:"Noto Sans TC",system-ui,sans-serif;line-height:1.6;padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;min-height:38px}
+a{color:var(--accent)}
+.wrap{max-width:1180px;margin:0 auto;padding:0 16px 64px}
+nav{position:sticky;top:0;z-index:50;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+nav .row{max-width:1180px;margin:0 auto;padding:8px 12px;display:flex;gap:6px;align-items:center}
+nav a{flex:1;text-align:center;text-decoration:none;color:var(--ink);font-weight:700;font-size:.86rem;padding:9px 2px;border-radius:999px;white-space:nowrap}
+nav a:hover,nav a:focus{background:var(--card2);color:var(--accent)}
+nav .favcount{background:var(--accent);color:#fff;border-radius:999px;padding:0 7px;font-size:.75rem;margin-left:3px}
+.hero{padding:44px 0 26px;display:grid;grid-template-columns:1.35fr .85fr;gap:28px;align-items:center}
+.hero h1{font-family:"Noto Serif TC",serif;font-size:clamp(2rem,5.4vw,3.5rem);line-height:1.15;margin:0 0 14px}
+.hero h1 em{font-style:normal;color:var(--accent)}
+.hero p{color:var(--muted);font-size:1.05rem;margin:0 0 20px;max-width:34em}
+.cta{display:flex;gap:10px;flex-wrap:wrap}
+.btn{background:var(--accent);color:#fff;border:0;border-radius:999px;padding:11px 22px;font-weight:700;text-decoration:none;display:inline-flex;align-items:center;min-height:44px}
+.btn.ghost{background:transparent;color:var(--accent);border:1.5px solid var(--accent)}
+.heroCard{background:var(--card);border:1px solid var(--line);border-radius:24px;box-shadow:var(--shadow);padding:22px}
+.heroCard h3{margin:0 0 12px;font-size:.95rem;color:var(--muted)}
+.statGrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.stat{background:var(--card2);border-radius:14px;padding:14px}
+.stat b{font-size:1.7rem;display:block;line-height:1.1;color:var(--accent)}
+.stat span{font-size:.82rem;color:var(--muted)}
+section{padding:34px 0 8px;scroll-margin-top:64px}
+.secHead{display:flex;align-items:end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:6px}
+.secHead h2{font-family:"Noto Serif TC",serif;font-size:clamp(1.5rem,3.4vw,2.1rem);margin:0}
+.secHead p{color:var(--muted);margin:4px 0 0;max-width:44em}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0;align-items:center}
+.toolbar input[type=search]{flex:1;min-width:180px;padding:10px 16px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);min-height:44px}
+.chip{border:1.5px solid var(--line);background:var(--card);border-radius:999px;padding:8px 16px;font-weight:700;font-size:.88rem}
+.chip[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#fff}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(258px,1fr));gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px;box-shadow:0 4px 16px rgba(84,52,24,.06);display:flex;flex-direction:column;gap:10px}
+.card h3{margin:0;font-size:1.02rem;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.card .desc{color:var(--muted);font-size:.86rem;margin:0}
+.tag{font-size:.72rem;font-weight:700;color:var(--accent2);background:color-mix(in srgb,var(--accent2) 13%,transparent);padding:2px 9px;border-radius:999px;white-space:nowrap}
+.demo{background:var(--card2);border-radius:12px;padding:14px;min-height:96px;display:flex;flex-direction:column;gap:10px;justify-content:center}
+.cardFoot{margin-top:auto;display:flex;gap:8px}
+.smallBtn{flex:1;border:1.5px solid var(--line);background:transparent;border-radius:10px;padding:8px;font-weight:700;font-size:.85rem}
+.smallBtn:hover{border-color:var(--accent);color:var(--accent)}
+.demo input[type=text],.demo input[type=search],.demo textarea,.demo select{width:100%;padding:9px 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);min-height:40px}
+.demo input[type=range]{width:100%;accent-color:var(--accent);min-height:36px}
+.miniBtn{background:var(--accent);color:#fff;border:0;border-radius:10px;padding:9px 16px;font-weight:700}
+.miniBtn.alt{background:var(--accent2)}
+.miniBtn.ghost{background:transparent;color:var(--accent);border:1.5px solid var(--accent)}
+.rowFlex{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.bigNum{font-size:1.9rem;font-weight:900;line-height:1}
+.bars{display:flex;align-items:end;gap:8px;height:84px}
+.bar{flex:1;background:linear-gradient(180deg,var(--gold),var(--accent));border-radius:6px 6px 0 0;transition:height .5s;min-height:6px}
+.listItem{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:7px 10px;background:var(--card);border-radius:9px;font-size:.9rem}
+.listItem button{border:0;background:transparent;font-size:1rem;min-width:38px;color:var(--accent);font-weight:900}
+.done{text-decoration:line-through;color:var(--muted)}
+.ring{width:92px;height:92px;margin:0 auto}
+.ring circle{fill:none;stroke-width:10}
+.ring .track{stroke:var(--line)}
+.ring .prog{stroke:var(--accent2);stroke-linecap:round;transform:rotate(-90deg);transform-origin:center;transition:stroke-dashoffset .4s}
+.ringWrap{position:relative;text-align:center}
+.ringWrap b{position:absolute;inset:0;display:grid;place-items:center;font-size:1.2rem}
+.avatars{display:flex}
+.avatars span{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:900;border:3px solid var(--card2);margin-left:-10px}
+.avatars span:first-child{margin-left:0}
+.switch{width:58px;height:34px;border-radius:999px;border:0;background:var(--line);position:relative;flex:none}
+.switch::after{content:"";position:absolute;top:4px;left:4px;width:26px;height:26px;border-radius:50%;background:#fff;transition:left .25s}
+.switch[aria-checked=true]{background:var(--accent2)}
+.switch[aria-checked=true]::after{left:28px}
+.tabs{display:flex;gap:6px}
+.tabs button{flex:1;border:1.5px solid var(--line);background:var(--card);border-radius:10px;font-weight:700;padding:8px 4px;font-size:.86rem}
+.tabs button[aria-selected=true]{background:var(--accent);color:#fff;border-color:var(--accent)}
+.stars button{background:none;border:0;font-size:1.7rem;color:var(--line);min-width:40px;padding:2px}
+.stars button.on{color:var(--gold)}
+.swatches{display:flex;gap:8px}
+.swatches button{flex:1;height:46px;border-radius:10px;border:2px solid transparent}
+.swatches button.sel{border-color:var(--ink)}
+.pills{display:flex;gap:6px;flex-wrap:wrap}
+.pill{background:color-mix(in srgb,var(--plum) 16%,transparent);color:var(--plum);border-radius:999px;padding:5px 6px 5px 12px;font-size:.85rem;font-weight:700;display:inline-flex;align-items:center;gap:2px}
+.pill button{border:0;background:none;color:inherit;font-weight:900;min-width:30px;min-height:30px}
+.steps{display:flex;justify-content:space-between}
+.stepDot{width:38px;height:38px;border-radius:50%;border:2px solid var(--line);background:var(--card);font-weight:900}
+.stepDot.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+.skel{height:14px;border-radius:7px;background:linear-gradient(90deg,var(--line),var(--card),var(--line));background-size:200% 100%;animation:shim 1.2s infinite}
+@keyframes shim{to{background-position:-200% 0}}
+@media(prefers-reduced-motion:reduce){.skel{animation:none}html{scroll-behavior:auto}}
+.badgeWrap{position:relative;display:inline-block}
+.badge{position:absolute;top:-8px;right:-10px;background:#c0392b;color:#fff;border-radius:999px;min-width:24px;height:24px;display:grid;place-items:center;font-size:.78rem;font-weight:900;padding:0 5px}
+.flip{perspective:600px;height:110px}
+.flipInner{position:relative;width:100%;height:100%;transition:transform .55s;transform-style:preserve-3d}
+.flip.flipped .flipInner{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;display:grid;place-items:center;border-radius:12px;backface-visibility:hidden;font-weight:900;padding:12px;text-align:center}
+.face.front{background:var(--accent);color:#fff}
+.face.back{background:var(--accent2);color:#fff;transform:rotateY(180deg)}
+.meter{height:12px;border-radius:999px;background:var(--line);overflow:hidden}
+.meter i{display:block;height:100%;background:var(--accent2);transition:width .35s}
+.seg{display:flex;background:var(--card);border:1.5px solid var(--line);border-radius:999px;padding:4px}
+.seg button{flex:1;border:0;background:transparent;border-radius:999px;font-weight:700;padding:8px 4px;font-size:.86rem}
+.seg button[aria-pressed=true]{background:var(--accent);color:#fff}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.cal button{border:0;background:var(--card);border-radius:8px;min-height:36px;font-size:.85rem}
+.cal button.sel{background:var(--accent);color:#fff;font-weight:900}
+.dots{display:flex;gap:6px;justify-content:center}
+.dots button{width:14px;height:14px;min-height:36px;border-radius:50%;border:0;background:var(--line);padding:0;background-clip:content-box}
+.dots button.on{background:var(--accent);background-clip:content-box}
+.slideBox{text-align:center;font-weight:900;font-size:1.15rem;padding:16px;border-radius:12px;background:var(--card)}
+.drop{border:2px dashed var(--line);border-radius:12px;padding:18px;text-align:center;color:var(--muted);cursor:pointer}
+.toolCard .top{display:flex;justify-content:space-between;align-items:start;gap:8px}
+.toolCard h3{font-size:1.12rem}
+.favBtn{border:1.5px solid var(--line);background:transparent;border-radius:50%;width:42px;height:42px;font-size:1.15rem;flex:none;color:var(--muted)}
+.favBtn.on{color:#c0392b;border-color:#c0392b;background:color-mix(in srgb,#c0392b 10%,transparent)}
+.toolCard .meta{font-size:.82rem;color:var(--muted)}
+.toolCard a.visit{margin-top:auto;font-weight:700;text-decoration:none;display:inline-flex;align-items:center;min-height:38px}
+.legal{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.legalBox{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:20px}
+.legalBox h3{margin-top:0}
+.legalBox ul{margin:0;padding-left:1.25em}
+.legalBox li{margin:7px 0}
+.warn{border-color:#c0392b}
+.timeline{margin:18px 0;padding:0;list-style:none}
+.timeline li{padding:14px 18px;background:var(--card);border:1px solid var(--line);border-radius:14px;margin-bottom:10px}
+.timeline b{color:var(--accent)}
+.empty{text-align:center;color:var(--muted);padding:36px 0}
+footer{margin-top:52px;border-top:1px solid var(--line);padding-top:20px;color:var(--muted);font-size:.88rem}
+dialog{border:1px solid var(--line);border-radius:18px;background:var(--card);color:var(--ink);max-width:min(560px,92vw);padding:24px;box-shadow:var(--shadow)}
+dialog::backdrop{background:rgba(30,18,8,.55)}
+dialog pre{background:var(--card2);padding:14px;border-radius:12px;overflow:auto;font-size:.82rem;white-space:pre-wrap;word-break:break-word}
+#toast{position:fixed;left:50%;bottom:calc(22px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));transform:translate(-50%,80px);background:var(--ink);color:var(--bg);padding:12px 22px;border-radius:999px;font-weight:700;z-index:99;transition:transform .35s;max-width:92vw;text-align:center}
+#toast.show{transform:translate(-50%,0)}
+@media(max-width:760px){
+.hero{grid-template-columns:1fr;padding-top:30px}
+.legal{grid-template-columns:1fr}
+nav a{font-size:.8rem}
+.grid{grid-template-columns:1fr}
+}
+@media(min-width:761px) and (max-width:1020px){.grid{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+<nav aria-label="主導覽"><div class="row">
+<a href="#lab">UI 實驗室</a><a href="#anim">動畫工具</a><a href="#ai">AI 工具</a><a href="#emu">模擬器資訊</a><a href="#ai" id="navFav">收藏<span class="favcount" id="favCount">0</span></a>
+</div></nav>
+
+<div class="wrap">
+<header class="hero">
+<div>
+<h1>把靈感做成<br><em>可以點的東西</em></h1>
+<p>36 個原創 UI 元件直接上手玩、動畫工具與 AI 剪輯工具目錄一站收藏，還有 Switch 2 模擬器新聞的合法使用整理。看到喜歡的元件，一鍵複製程式片段帶走。</p>
+<div class="cta"><a class="btn" href="#lab">開始玩元件</a><a class="btn ghost" href="#ai">逛工具目錄</a></div>
+</div>
+<div class="heroCard"><h3>平台一覽</h3><div class="statGrid">
+<div class="stat"><b>36</b><span>可互動 UI 元件</span></div>
+<div class="stat"><b>5</b><span>動畫工具入口</span></div>
+<div class="stat"><b>6</b><span>AI 工具目錄</span></div>
+<div class="stat"><b id="heroFav">0</b><span>本次收藏</span></div>
+</div></div>
+</header>
+
+<section id="lab">
+<div class="secHead"><div><h2>UI 元件實驗室</h2><p>每個元件都能直接操作；按「複製片段」取得可貼上自己專案的 CSS / JS 概念碼。</p></div></div>
+<div class="toolbar">
+<input type="search" id="compSearch" placeholder="搜尋元件，例如：圖表、滑桿、計時…" aria-label="搜尋元件">
+</div>
+<div class="toolbar" id="compChips" role="group" aria-label="元件分類"></div>
+<div class="grid" id="compGrid"></div>
+<p class="empty" id="compEmpty" hidden>找不到符合的元件，換個關鍵字試試。</p>
+</section>
+
+<section id="anim">
+<div class="secHead"><div><h2>動畫工具與開源專案</h2><p>用程式做動畫與影片的第三方工具入口。授權條款各有不同，商用前請先看官方說明。</p></div></div>
+<div class="grid" id="animGrid" style="margin-top:18px"></div>
+</section>
+
+<section id="ai">
+<div class="secHead"><div><h2>AI 工具探索</h2><p>以 AI 剪輯為主的工具目錄，可依分類篩選、點愛心收藏（本次瀏覽期間保留）。</p></div></div>
+<div class="toolbar">
+<input type="search" id="toolSearch" placeholder="搜尋工具，例如：字幕、生成、短影音…" aria-label="搜尋工具">
+<button class="chip" id="favOnly" aria-pressed="false">只看收藏</button>
+</div>
+<div class="toolbar" id="toolChips" role="group" aria-label="工具分類"></div>
+<div class="grid" id="toolGrid"></div>
+<p class="empty" id="toolEmpty" hidden>這個分類目前沒有符合的工具。</p>
+</section>
+
+<section id="emu">
+<div class="secHead"><div><h2>Switch 2 模擬器：合法資訊區</h2><p>2026 年 11–12 月，名為 Eglantine 的實驗性 Switch 2 模擬器在 GitHub 出現並引發討論。以下是新聞整理與合法使用原則，本區不提供下載、ROM、韌體或繞過教學。</p></div></div>
+
+<ol class="timeline">
+<li><b>2026 年 10 月底–11 月</b> — Eglantine 出現，衍生自 Eden、yuzu、Sudachi，支援 Windows / Linux / macOS；媒體報導其可運行《Mario Kart World》等作品，但仍屬非常實驗性階段，會有崩潰與畫面錯誤。（來源：<a href="https://portedgames.com/eglantine-emulator/" target="_blank" rel="noopener">PortedGames 整理</a>）</li>
+<li><b>2026 年 11 月</b> — 任天堂發出多份 DMCA 通知，GitHub 上約 217 個 Switch 相關專案被移除；報導指出與 yuzu 血緣有關的 Switch 2 模擬器未來也可能成為目標。（來源：<a href="https://www.xda-developers.com/nintendo-dmca-crackdown-wipes-over-200-switch-projects-off-github-switch-2-emulators-safe/" target="_blank" rel="noopener">XDA Developers</a>）</li>
+<li><b>2024 年先例</b> — yuzu 開發商 Tropic Haze 與任天堂的訴訟以 240 萬美元和解收場，專案隨之關閉。（同上 XDA 報導）</li>
+</ol>
+
+<div class="legal">
+<div class="legalBox">
+<h3>合法使用的基本原則</h3>
+<ul>
+<li>模擬器程式本身與遊戲內容是兩回事：只使用你自己擁有主機與遊戲所備份的檔案。</li>
+<li>韌體與加密金鑰應來自你自己的主機，不要下載他人分享的版本。</li>
+<li>專案方若聲明不分發遊戲、韌體與金鑰，代表這些都需要使用者自備。</li>
+<li>各地法律不同，個人備份的界線請以當地法規為準。</li>
+</ul>
+</div>
+<div class="legalBox warn">
+<h3>盜版與風險警示</h3>
+<ul>
+<li>下載未購買遊戲的 ROM、韌體包或金鑰包，屬於侵權，勿碰。</li>
+<li>來路不明的「模擬器下載站」常夾帶惡意程式與詐騙。</li>
+<li>任天堂持續以 DMCA 與訴訟對付相關專案，專案隨時可能下架。</li>
+<li>繞過主機安全機制、改機晶片等行為曾導致刑事判決，風險極高。</li>
+</ul>
+</div>
+</div>
+</section>
+
+<footer>
+<p>工具連結均為第三方官方或專案頁面，功能與授權以官方最新說明為準。模擬器資訊整理自上列新聞來源，僅供了解合法使用原則。</p>
+</footer>
+</div>
+
+<dialog id="codeDialog">
+<h3 id="codeTitle" style="margin-top:0">程式片段</h3>
+<pre id="codeBody"></pre>
+<div class="rowFlex"><button class="miniBtn" id="codeCopy">複製</button><button class="miniBtn ghost" id="codeClose">關閉</button></div>
+</dialog>
+<dialog id="demoDialog">
+<h3 style="margin-top:0">這是一個對話框</h3>
+<p>適合確認刪除、顯示詳細資訊等需要使用者注意的情境。按下方按鈕或 Esc 關閉。</p>
+<button class="miniBtn" id="demoClose">知道了</button>
+</dialog>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+"use strict";
+var toastTimer;
+function toast(msg){var t=document.getElementById("toast");t.textContent=msg;t.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(function(){t.classList.remove("show")},2400)}
+function copyText(text,okMsg){
+  function fallback(){showCode("程式片段（手動複製）",text)}
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(function(){toast(okMsg||"已複製到剪貼簿")},fallback);
+  }else fallback();
+}
+var codeDialog=document.getElementById("codeDialog"),currentCode="";
+function showCode(title,code){
+  document.getElementById("codeTitle").textContent=title;
+  document.getElementById("codeBody").textContent=code;currentCode=code;
+  if(codeDialog.showModal)codeDialog.showModal();
+}
+document.getElementById("codeClose").addEventListener("click",function(){codeDialog.close()});
+document.getElementById("codeCopy").addEventListener("click",function(){
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(currentCode).then(function(){toast("已複製到剪貼簿");codeDialog.close()},function(){toast("請長按上方文字手動複製")});
+  }else toast("請長按上方文字手動複製");
+});
+
+/* ---------- 36 UI components ---------- */
+var CATS=["全部","輸入","數據","導覽","回饋","版面"];
+var comps=[
+{name:"即時搜尋清單",cat:"輸入",desc:"輸入關鍵字即時過濾清單",code:"input.addEventListener('input',e=>{\n  const q=e.target.value;\n  items.forEach(li=>li.hidden=!li.textContent.includes(q));\n});",
+html:'<input type="search" data-role="q" placeholder="搜尋水果…" aria-label="搜尋水果"><div data-role="list"></div>',
+init:function(el){var data=["蘋果","香蕉","芒果","鳳梨","葡萄","西瓜","草莓","奇異果"],list=el.querySelector("[data-role=list]");
+function render(q){list.innerHTML=data.filter(function(x){return x.indexOf(q)>-1}).map(function(x){return '<div class="listItem">'+x+'</div>'}).join("")||'<div class="listItem">沒有結果</div>'}
+render("");el.querySelector("[data-role=q]").addEventListener("input",function(e){render(e.target.value)})}},
+
+{name:"動畫長條圖",cat:"數據",desc:"按按鈕重新隨機並動畫呈現",code:".bar{transition:height .5s}\n// JS 設定每根 bar 的 style.height 即可",
+html:'<div class="bars" data-role="bars"></div><button class="miniBtn" data-role="go">換一組數據</button>',
+init:function(el){var box=el.querySelector("[data-role=bars]"),bars=[];
+for(var i=0;i<7;i++){var b=document.createElement("div");b.className="bar";box.appendChild(b);bars.push(b)}
+function draw(){bars.forEach(function(b){b.style.height=(18+Math.random()*66)+"px"})}
+draw();el.querySelector("[data-role=go]").addEventListener("click",draw)}},
+
+{name:"滑桿即時預覽",cat:"輸入",desc:"拖動滑桿改變文字大小",code:"range.addEventListener('input',e=>{\n  preview.style.fontSize=e.target.value+'px';\n});",
+html:'<div data-role="pv" style="font-weight:900;text-align:center">質感溫暖</div><input type="range" min="14" max="44" value="24" data-role="r" aria-label="字體大小"><div>目前 <b data-role="v">24</b> px</div>',
+init:function(el){var r=el.querySelector("[data-role=r]");r.addEventListener("input",function(){el.querySelector("[data-role=pv]").style.fontSize=r.value+"px";el.querySelector("[data-role=v]").textContent=r.value})}},
+
+{name:"數量計數器",cat:"輸入",desc:"購物車常用的加減數量",code:"let n=1;\nplus.onclick=()=>label.textContent=++n;\nminus.onclick=()=>label.textContent=n=Math.max(1,n-1);",
+html:'<div class="rowFlex" style="justify-content:center"><button class="miniBtn ghost" data-role="minus" aria-label="減少">−</button><span class="bigNum" data-role="n">1</span><button class="miniBtn" data-role="plus" aria-label="增加">＋</button></div><div style="text-align:center;color:var(--muted)">小計 NT$ <b data-role="sum">299</b></div>',
+init:function(el){var n=1;function up(){el.querySelector("[data-role=n]").textContent=n;el.querySelector("[data-role=sum]").textContent=n*299}
+el.querySelector("[data-role=plus]").addEventListener("click",function(){n++;up()});
+el.querySelector("[data-role=minus]").addEventListener("click",function(){n=Math.max(1,n-1);up()})}},
+
+{name:"待辦清單",cat:"輸入",desc:"新增、完成、刪除一應俱全",code:"form.onsubmit=e=>{e.preventDefault();\n  list.append(createItem(input.value));};",
+html:'<div class="rowFlex"><input type="text" data-role="in" placeholder="新增待辦…" aria-label="新增待辦" style="flex:1"><button class="miniBtn" data-role="add">加入</button></div><div data-role="list" style="display:grid;gap:6px"></div>',
+init:function(el){var list=el.querySelector("[data-role=list]"),input=el.querySelector("[data-role=in]");
+function add(t){if(!t)return;var d=document.createElement("div");d.className="listItem";
+d.innerHTML='<span></span><span><button data-a="done" aria-label="完成">✓</button><button data-a="del" aria-label="刪除">✕</button></span>';
+d.querySelector("span").textContent=t;
+d.querySelector("[data-a=done]").addEventListener("click",function(){d.querySelector("span").classList.toggle("done")});
+d.querySelector("[data-a=del]").addEventListener("click",function(){d.remove()});list.appendChild(d)}
+add("試玩這個元件");add("複製喜歡的片段");
+el.querySelector("[data-role=add]").addEventListener("click",function(){add(input.value.trim());input.value=""});
+input.addEventListener("keydown",function(e){if(e.key==="Enter"){add(input.value.trim());input.value=""}})}},
+
+{name:"進度環",cat:"數據",desc:"SVG 圓環顯示完成百分比",code:"const C=2*Math.PI*40;\nring.style.strokeDashoffset=C*(1-pct/100);",
+html:'<div class="ringWrap"><svg class="ring" viewBox="0 0 100 100"><circle class="track" cx="50" cy="50" r="40"></circle><circle class="prog" data-role="prog" cx="50" cy="50" r="40"></circle></svg><b data-role="pct">0%</b></div><input type="range" min="0" max="100" value="65" data-role="r" aria-label="進度">',
+init:function(el){var C=2*Math.PI*40,prog=el.querySelector("[data-role=prog]"),r=el.querySelector("[data-role=r]");
+prog.style.strokeDasharray=C;
+function up(){prog.style.strokeDashoffset=C*(1-r.value/100);el.querySelector("[data-role=pct]").textContent=r.value+"%"}
+r.addEventListener("input",up);up()}},
+
+{name:"按鈕狀態",cat:"回饋",desc:"送出 → 處理中 → 完成",code:"btn.disabled=true;btn.textContent='處理中…';\nsetTimeout(()=>btn.textContent='完成 ✓',1200);",
+html:'<button class="miniBtn" data-role="btn" style="width:100%">送出表單</button>',
+init:function(el){var b=el.querySelector("[data-role=btn]");b.addEventListener("click",function(){
+b.disabled=true;b.textContent="處理中…";
+setTimeout(function(){b.textContent="完成 ✓";setTimeout(function(){b.disabled=false;b.textContent="送出表單"},1400)},1100)})}},
+
+{name:"頭像堆疊",cat:"版面",desc:"重疊頭像，點開看全部成員",code:".avatars span{margin-left:-10px;border:3px solid #fff}",
+html:'<div class="rowFlex"><div class="avatars" data-role="av"></div><button class="miniBtn ghost" data-role="more">+5 人</button></div><div data-role="names" style="color:var(--muted);font-size:.88rem"></div>',
+init:function(el){var people=[["暖","#b4552d"],["天","#1f6f5b"],["小","#c99a2e"],["美","#5b3a5e"],["阿","#3a6ea5"],["玲","#a53a5e"],["傑","#4a7a3a"],["怡","#8a5a2d"]];
+var av=el.querySelector("[data-role=av]");
+people.slice(0,3).forEach(function(p){var s=document.createElement("span");s.textContent=p[0];s.style.background=p[1];av.appendChild(s)});
+el.querySelector("[data-role=more]").addEventListener("click",function(){
+el.querySelector("[data-role=names]").textContent="成員：暖暖、天天、小美、阿玲、傑克、怡君等 8 人";toast("共 8 位成員在這個群組")})}},
+
+{name:"開關切換",cat:"輸入",desc:"通知開關，附狀態文字",code:"<button role='switch' aria-checked='false'>\n// 點擊時切換 aria-checked 與樣式",
+html:'<div class="rowFlex" style="justify-content:space-between"><span>推播通知</span><button class="switch" role="switch" aria-checked="true" data-role="sw" aria-label="推播通知"></button></div><div data-role="st" style="color:var(--muted)">已開啟，有新訊息會通知你</div>',
+init:function(el){var sw=el.querySelector("[data-role=sw]");sw.addEventListener("click",function(){
+var on=sw.getAttribute("aria-checked")!=="true";sw.setAttribute("aria-checked",on);
+el.querySelector("[data-role=st]").textContent=on?"已開啟，有新訊息會通知你":"已關閉，不會收到推播"}) }},
+
+{name:"分頁籤 Tabs",cat:"導覽",desc:"切換不同內容區塊",code:"tabs.forEach(t=>t.onclick=()=>show(t.dataset.panel));",
+html:'<div class="tabs" role="tablist"><button role="tab" aria-selected="true" data-t="0">介紹</button><button role="tab" aria-selected="false" data-t="1">規格</button><button role="tab" aria-selected="false" data-t="2">評價</button></div><div data-role="panel" style="padding:6px 2px"></div>',
+init:function(el){var texts=["這是產品介紹內容，說明主要賣點與用途。","尺寸 120×80mm，重量 240g，保固一年。","使用者評價 4.8 分，多數人推薦購買。"];
+var panel=el.querySelector("[data-role=panel]");panel.textContent=texts[0];
+el.querySelectorAll("[data-t]").forEach(function(b){b.addEventListener("click",function(){
+el.querySelectorAll("[data-t]").forEach(function(x){x.setAttribute("aria-selected","false")});
+b.setAttribute("aria-selected","true");panel.textContent=texts[+b.dataset.t]})})}},
+
+{name:"手風琴 Accordion",cat:"導覽",desc:"常見問題展開收合",code:"<details><summary>問題</summary>答案</details>\n<!-- 原生元素，免 JS -->",
+html:'<details style="background:var(--card);border-radius:10px;padding:10px 14px"><summary style="font-weight:700;cursor:pointer;min-height:36px">如何開始使用？</summary><div>註冊後即可免費試用基本功能。</div></details><details style="background:var(--card);border-radius:10px;padding:10px 14px"><summary style="font-weight:700;cursor:pointer;min-height:36px">可以取消訂閱嗎？</summary><div>隨時可在設定頁取消，不收違約金。</div></details>',
+init:function(){}},
+
+{name:"對話框 Modal",cat:"回饋",desc:"原生 dialog 元素",code:"<dialog id='d'>…</dialog>\nd.showModal(); d.close();",
+html:'<button class="miniBtn alt" data-role="open" style="width:100%">開啟對話框</button>',
+init:function(el){el.querySelector("[data-role=open]").addEventListener("click",function(){
+var d=document.getElementById("demoDialog");if(d.showModal)d.showModal()})}},
+
+{name:"吐司通知 Toast",cat:"回饋",desc:"底部浮出的短暫提示",code:"toast.textContent=msg;toast.classList.add('show');\nsetTimeout(()=>toast.classList.remove('show'),2400);",
+html:'<button class="miniBtn" data-role="go" style="width:100%">顯示通知</button>',
+init:function(el){el.querySelector("[data-role=go]").addEventListener("click",function(){toast("儲存成功，這就是 Toast 通知")})}},
+
+{name:"星級評分",cat:"輸入",desc:"點星星給評價",code:"stars.forEach((s,i)=>s.onclick=()=>rate(i+1));",
+html:'<div class="stars" data-role="stars" style="text-align:center"></div><div data-role="label" style="text-align:center;color:var(--muted)">點星星評分</div>',
+init:function(el){var box=el.querySelector("[data-role=stars]"),btns=[];
+for(var i=0;i<5;i++){(function(i){var b=document.createElement("button");b.textContent="★";b.setAttribute("aria-label",(i+1)+" 顆星");
+b.addEventListener("click",function(){btns.forEach(function(x,j){x.classList.toggle("on",j<=i)});
+el.querySelector("[data-role=label]").textContent="你給了 "+(i+1)+" 顆星"});box.appendChild(b);btns.push(b)})(i)}}},
+
+{name:"色票選擇器",cat:"輸入",desc:"點色票複製色碼",code:"navigator.clipboard.writeText(hex);",
+html:'<div class="swatches" data-role="sw"></div><div>已選：<b data-role="hex">#b4552d</b>（點色票複製）</div>',
+init:function(el){var colors=["#b4552d","#1f6f5b","#c99a2e","#5b3a5e","#3a6ea5"],box=el.querySelector("[data-role=sw]");
+colors.forEach(function(c,i){var b=document.createElement("button");b.style.background=c;b.setAttribute("aria-label","顏色 "+c);
+if(i===0)b.classList.add("sel");
+b.addEventListener("click",function(){box.querySelectorAll("button").forEach(function(x){x.classList.remove("sel")});
+b.classList.add("sel");el.querySelector("[data-role=hex]").textContent=c;copyText(c,"已複製色碼 "+c)});box.appendChild(b)})}},
+
+{name:"漸層產生器",cat:"版面",desc:"兩個顏色即時產生漸層",code:"box.style.background=\n `linear-gradient(135deg,${a},${b})`;",
+html:'<div data-role="box" style="height:74px;border-radius:12px"></div><div class="rowFlex"><input type="color" value="#b4552d" data-role="a" aria-label="起始色" style="width:56px;height:42px;border:0;background:none"><input type="color" value="#c99a2e" data-role="b" aria-label="結束色" style="width:56px;height:42px;border:0;background:none"><button class="miniBtn ghost" data-role="copy">複製 CSS</button></div>',
+init:function(el){var a=el.querySelector("[data-role=a]"),b=el.querySelector("[data-role=b]"),box=el.querySelector("[data-role=box]");
+function up(){box.style.background="linear-gradient(135deg,"+a.value+","+b.value+")"}
+a.addEventListener("input",up);b.addEventListener("input",up);up();
+el.querySelector("[data-role=copy]").addEventListener("click",function(){copyText("background: linear-gradient(135deg, "+a.value+", "+b.value+");","已複製漸層 CSS")})}},
+
+{name:"標籤輸入",cat:"輸入",desc:"輸入後按 Enter 新增標籤",code:"input.onkeydown=e=>{if(e.key==='Enter')addTag()}",
+html:'<input type="text" data-role="in" placeholder="輸入標籤後按 Enter" aria-label="新增標籤"><div class="pills" data-role="pills"></div>',
+init:function(el){var pills=el.querySelector("[data-role=pills]"),input=el.querySelector("[data-role=in]");
+function add(t){if(!t)return;var s=document.createElement("span");s.className="pill";
+s.innerHTML="<span></span><button aria-label='移除標籤'>✕</button>";s.querySelector("span").textContent=t;
+s.querySelector("button").addEventListener("click",function(){s.remove()});pills.appendChild(s)}
+add("設計");add("前端");
+input.addEventListener("keydown",function(e){if(e.key==="Enter"){add(input.value.trim());input.value=""}})}},
+
+{name:"下拉選單預覽",cat:"輸入",desc:"選擇城市顯示小資訊",code:"select.onchange=()=>info.textContent=data[select.value];",
+html:'<select data-role="sel" aria-label="選擇城市"><option value="台北">台北</option><option value="台中">台中</option><option value="高雄">高雄</option><option value="台南">台南</option></select><div data-role="info" style="color:var(--muted)"></div>',
+init:function(el){var info={"台北":"首都，捷運路網最完整。","台中":"中部樞紐，氣候宜人。","高雄":"港都，輕軌與捷運並行。","台南":"古都，美食小吃聞名。"};var sel=el.querySelector("[data-role=sel]");
+function up(){el.querySelector("[data-role=info]").textContent=sel.value+"："+info[sel.value]}
+sel.addEventListener("change",up);up()}},
+
+{name:"步驟指示器",cat:"導覽",desc:"結帳流程的進度步驟",code:".stepDot.on{background:var(--accent);color:#fff}",
+html:'<div class="steps" data-role="steps"></div><div data-role="label" style="text-align:center;font-weight:700"></div><div class="rowFlex" style="justify-content:center"><button class="miniBtn ghost" data-role="prev">上一步</button><button class="miniBtn" data-role="next">下一步</button></div>',
+init:function(el){var names=["購物車","填資料","付款","完成"],cur=0,box=el.querySelector("[data-role=steps]"),dots=[];
+names.forEach(function(n,i){var b=document.createElement("button");b.className="stepDot";b.textContent=i+1;b.setAttribute("aria-label",n);
+b.addEventListener("click",function(){cur=i;up()});box.appendChild(b);dots.push(b)});
+function up(){dots.forEach(function(d,i){d.classList.toggle("on",i<=cur)});
+el.querySelector("[data-role=label]").textContent="步驟 "+(cur+1)+"："+names[cur]}
+el.querySelector("[data-role=next]").addEventListener("click",function(){cur=Math.min(3,cur+1);up()});
+el.querySelector("[data-role=prev]").addEventListener("click",function(){cur=Math.max(0,cur-1);up()});up()}},
+
+{name:"骨架屏載入",cat:"回饋",desc:"資料載入中的佔位動畫",code:".skel{background:linear-gradient(90deg,#ddd,#eee,#ddd);\n animation:shim 1.2s infinite}",
+html:'<div data-role="zone" style="display:grid;gap:8px"></div><button class="miniBtn alt" data-role="go">模擬載入</button>',
+init:function(el){var zone=el.querySelector("[data-role=zone]");
+function load(){zone.innerHTML='<div class="skel" style="width:60%"></div><div class="skel"></div><div class="skel" style="width:80%"></div>';
+setTimeout(function(){zone.innerHTML='<div style="font-weight:900">載入完成</div><div style="color:var(--muted)">這是實際內容，骨架屏在等待時先佔位。</div>'},1300)}
+load();el.querySelector("[data-role=go]").addEventListener("click",load)}},
+
+{name:"工具提示 Tooltip",cat:"回饋",desc:"點圖示顯示說明",code:"btn.onclick=()=>tip.hidden=!tip.hidden;",
+html:'<div class="rowFlex"><span>服務費說明</span><button class="miniBtn ghost" data-role="btn" aria-label="顯示說明" style="border-radius:50%;width:40px;padding:0">?</button></div><div data-role="tip" hidden style="background:var(--ink);color:var(--bg);border-radius:10px;padding:10px 14px;font-size:.88rem">服務費為訂單金額的 5%，用於平台維護。</div>',
+init:function(el){var tip=el.querySelector("[data-role=tip]");
+el.querySelector("[data-role=btn]").addEventListener("click",function(){tip.hidden=!tip.hidden})}},
+
+{name:"通知徽章",cat:"回饋",desc:"未讀訊息數字徽章",code:".badge{position:absolute;top:-8px;right:-10px}",
+html:'<div class="rowFlex" style="justify-content:center"><span class="badgeWrap"><button class="miniBtn ghost" data-role="bell">訊息</button><span class="badge" data-role="badge">3</span></span><button class="miniBtn" data-role="add">+1 訊息</button></div>',
+init:function(el){var n=3,badge=el.querySelector("[data-role=badge]");
+el.querySelector("[data-role=add]").addEventListener("click",function(){n++;badge.textContent=n;badge.hidden=false});
+el.querySelector("[data-role=bell]").addEventListener("click",function(){n=0;badge.hidden=true;toast("已全部讀取")})}},
+
+{name:"價格方案切換",cat:"版面",desc:"月繳 / 年繳價格切換",code:"toggle.onclick=()=>price.textContent=yearly?'NT$2,990':'NT$299';",
+html:'<div class="seg" data-role="seg"><button aria-pressed="true" data-v="m">月繳</button><button aria-pressed="false" data-v="y">年繳（省 17%）</button></div><div style="text-align:center"><span class="bigNum" data-role="price">NT$299</span> <span data-role="unit" style="color:var(--muted)">/ 月</span></div>',
+init:function(el){el.querySelectorAll("[data-v]").forEach(function(b){b.addEventListener("click",function(){
+el.querySelectorAll("[data-v]").forEach(function(x){x.setAttribute("aria-pressed","false")});
+b.setAttribute("aria-pressed","true");
+var y=b.dataset.v==="y";
+el.querySelector("[data-role=price]").textContent=y?"NT$2,990":"NT$299";
+el.querySelector("[data-role=unit]").textContent=y?"/ 年":"/ 月"})})}},
+
+{name:"翻轉卡片",cat:"版面",desc:"點卡片翻面看答案",code:".flip.flipped .flipInner{transform:rotateY(180deg)}",
+html:'<div class="flip" data-role="flip" role="button" tabindex="0" aria-label="翻轉卡片"><div class="flipInner"><div class="face front">「ありがとう」是什麼意思？<br><small>點卡片看答案</small></div><div class="face back">謝謝（arigatou）</div></div></div>',
+init:function(el){var f=el.querySelector("[data-role=flip]");
+function flip(){f.classList.toggle("flipped")}
+f.addEventListener("click",flip);
+f.addEventListener("keydown",function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();flip()}})}},
+
+{name:"排序清單",cat:"導覽",desc:"用上下按鈕調整順序",code:"item.before(item.previousElementSibling);",
+html:'<div data-role="list" style="display:grid;gap:6px"></div>',
+init:function(el){var list=el.querySelector("[data-role=list]");
+["第一優先：回覆訊息","第二優先：整理檔案","第三優先：運動 30 分鐘"].forEach(function(t){
+var d=document.createElement("div");d.className="listItem";
+d.innerHTML="<span></span><span><button data-a='up' aria-label='上移'>↑</button><button data-a='down' aria-label='下移'>↓</button></span>";
+d.querySelector("span").textContent=t;
+d.querySelector("[data-a=up]").addEventListener("click",function(){if(d.previousElementSibling)list.insertBefore(d,d.previousElementSibling)});
+d.querySelector("[data-a=down]").addEventListener("click",function(){if(d.nextElementSibling)list.insertBefore(d.nextElementSibling,d)});
+list.appendChild(d)})}},
+
+{name:"碼表",cat:"數據",desc:"開始、暫停、歸零",code:"timer=setInterval(()=>label.textContent=fmt(++sec),1000);",
+html:'<div class="bigNum" data-role="time" style="text-align:center">00:00</div><div class="rowFlex" style="justify-content:center"><button class="miniBtn" data-role="toggle">開始</button><button class="miniBtn ghost" data-role="reset">歸零</button></div>',
+init:function(el){var sec=0,timer=null,label=el.querySelector("[data-role=time]"),btn=el.querySelector("[data-role=toggle]");
+function fmt(){label.textContent=String(Math.floor(sec/60)).padStart(2,"0")+":"+String(sec%60).padStart(2,"0")}
+btn.addEventListener("click",function(){
+if(timer){clearInterval(timer);timer=null;btn.textContent="繼續"}
+else{timer=setInterval(function(){sec++;fmt()},1000);btn.textContent="暫停"}});
+el.querySelector("[data-role=reset]").addEventListener("click",function(){sec=0;fmt()})}},
+
+{name:"倒數計時",cat:"數據",desc:"25 分鐘專注倒數（可快轉）",code:"remain--; if(remain<=0) done();",
+html:'<div class="bigNum" data-role="time" style="text-align:center">25:00</div><div class="meter"><i data-role="bar" style="width:100%"></i></div><div class="rowFlex" style="justify-content:center"><button class="miniBtn alt" data-role="toggle">開始專注</button><button class="miniBtn ghost" data-role="skip">快轉 5 分</button></div>',
+init:function(el){var total=1500,remain=total,timer=null;
+function fmt(){el.querySelector("[data-role=time]").textContent=String(Math.floor(remain/60)).padStart(2,"0")+":"+String(remain%60).padStart(2,"0");
+el.querySelector("[data-role=bar]").style.width=(remain/total*100)+"%"}
+var btn=el.querySelector("[data-role=toggle]");
+btn.addEventListener("click",function(){
+if(timer){clearInterval(timer);timer=null;btn.textContent="繼續專注"}
+else{timer=setInterval(function(){remain=Math.max(0,remain-1);fmt();
+if(remain===0){clearInterval(timer);timer=null;btn.textContent="再來一輪";remain=total;toast("專注完成，休息一下")}},1000);btn.textContent="暫停"}});
+el.querySelector("[data-role=skip]").addEventListener("click",function(){remain=Math.max(0,remain-300);fmt()});fmt()}},
+
+{name:"小費計算機",cat:"數據",desc:"輸入金額算小費與總額",code:"tip=amount*pct/100; total=amount+tip;",
+html:'<input type="text" inputmode="numeric" data-role="amt" value="1000" aria-label="消費金額"><div class="seg" data-role="seg"><button aria-pressed="false" data-v="10">10%</button><button aria-pressed="true" data-v="15">15%</button><button aria-pressed="false" data-v="20">20%</button></div><div data-role="out" style="text-align:center;font-weight:700"></div>',
+init:function(el){var pct=15,amt=el.querySelector("[data-role=amt]");
+function up(){var a=parseFloat(amt.value)||0,tip=Math.round(a*pct/100);
+el.querySelector("[data-role=out]").textContent="小費 NT$"+tip+"，總額 NT$"+(a+tip)}
+amt.addEventListener("input",up);
+el.querySelectorAll("[data-v]").forEach(function(b){b.addEventListener("click",function(){
+el.querySelectorAll("[data-v]").forEach(function(x){x.setAttribute("aria-pressed","false")});
+b.setAttribute("aria-pressed","true");pct=+b.dataset.v;up()})});up()}},
+
+{name:"密碼強度",cat:"輸入",desc:"即時評估密碼強度",code:"score=/[A-Z]/.test(p)+/\\d/.test(p)+(p.length>=8);",
+html:'<input type="text" data-role="pw" placeholder="輸入密碼試試" aria-label="密碼"><div class="meter"><i data-role="bar" style="width:0%"></i></div><div data-role="label" style="color:var(--muted)">強度：—</div>',
+init:function(el){var pw=el.querySelector("[data-role=pw]");
+pw.addEventListener("input",function(){var p=pw.value,s=0;
+if(p.length>=8)s++;if(/[A-Z]/.test(p)&&/[a-z]/.test(p))s++;if(/\d/.test(p))s++;if(/[^A-Za-z0-9]/.test(p))s++;
+var labels=["太弱","偏弱","普通","不錯","很強"];
+el.querySelector("[data-role=bar]").style.width=(s*25)+"%";
+el.querySelector("[data-role=label]").textContent="強度："+(p?labels[s]:"—")})}},
+
+{name:"字數統計",cat:"輸入",desc:"留言框字數上限提示",code:"count.textContent=textarea.value.length+' / 100';",
+html:'<textarea data-role="ta" rows="3" maxlength="100" placeholder="寫點什麼…（上限 100 字）" aria-label="留言"></textarea><div data-role="count" style="text-align:right;color:var(--muted)">0 / 100</div>',
+init:function(el){var ta=el.querySelector("[data-role=ta]");
+ta.addEventListener("input",function(){el.querySelector("[data-role=count]").textContent=ta.value.length+" / 100"})}},
+
+{name:"分段控制",cat:"導覽",desc:"檢視模式切換",code:".seg button[aria-pressed=true]{background:var(--accent)}",
+html:'<div class="seg" data-role="seg"><button aria-pressed="true">列表</button><button aria-pressed="false">格狀</button><button aria-pressed="false">地圖</button></div><div data-role="out" style="text-align:center;color:var(--muted)">目前模式：列表</div>',
+init:function(el){el.querySelectorAll(".seg button").forEach(function(b){b.addEventListener("click",function(){
+el.querySelectorAll(".seg button").forEach(function(x){x.setAttribute("aria-pressed","false")});
+b.setAttribute("aria-pressed","true");
+el.querySelector("[data-role=out]").textContent="目前模式："+b.textContent})})}},
+
+{name:"分頁導覽",cat:"導覽",desc:"上一頁 / 下一頁切換",code:"page=Math.min(total,page+1); render(page);",
+html:'<div class="slideBox" data-role="box"></div><div class="rowFlex" style="justify-content:center"><button class="miniBtn ghost" data-role="prev">← 上一頁</button><span data-role="info" style="font-weight:700"></span><button class="miniBtn" data-role="next">下一頁 →</button></div>',
+init:function(el){var pages=["第 1 頁：歡迎","第 2 頁：功能介紹","第 3 頁：價格方案","第 4 頁：常見問題"],p=0;
+function up(){el.querySelector("[data-role=box]").textContent=pages[p];
+el.querySelector("[data-role=info]").textContent=(p+1)+" / "+pages.length}
+el.querySelector("[data-role=next]").addEventListener("click",function(){p=Math.min(pages.length-1,p+1);up()});
+el.querySelector("[data-role=prev]").addEventListener("click",function(){p=Math.max(0,p-1);up()});up()}},
+
+{name:"輪播指示點",cat:"版面",desc:"點圓點切換主打內容",code:"dots.forEach((d,i)=>d.onclick=()=>go(i));",
+html:'<div class="slideBox" data-role="box"></div><div class="dots" data-role="dots"></div>',
+init:function(el){var slides=["冬季特賣 · 全館 8 折","新品上市 · 質感生活系列","會員日 · 點數雙倍送"],box=el.querySelector("[data-role=box]"),dots=el.querySelector("[data-role=dots]"),btns=[];
+slides.forEach(function(s,i){var b=document.createElement("button");b.setAttribute("aria-label","第 "+(i+1)+" 張");
+b.addEventListener("click",function(){go(i)});dots.appendChild(b);btns.push(b)});
+function go(i){box.textContent=slides[i];btns.forEach(function(b,j){b.classList.toggle("on",j===i)})}
+go(0)}},
+
+{name:"月曆選日",cat:"輸入",desc:"2026 年 12 月點選日期",code:"cal.querySelectorAll('button').forEach(b=>\n b.onclick=()=>select(b.textContent));",
+html:'<div style="text-align:center;font-weight:900">2026 年 12 月</div><div class="cal" data-role="cal"></div><div data-role="out" style="text-align:center;color:var(--muted)">點選一個日期</div>',
+init:function(el){var cal=el.querySelector("[data-role=cal]");
+for(var d=1;d<=31;d++){(function(d){var b=document.createElement("button");b.textContent=d;
+if(d===16)b.classList.add("sel");
+b.addEventListener("click",function(){cal.querySelectorAll("button").forEach(function(x){x.classList.remove("sel")});
+b.classList.add("sel");el.querySelector("[data-role=out]").textContent="已選：2026 年 12 月 "+d+" 日"});
+cal.appendChild(b)})(d)}}},
+
+{name:"檔案選擇區",cat:"輸入",desc:"點選檔案顯示名稱與大小",code:"input.onchange=()=>label.textContent=input.files[0].name;",
+html:'<label class="drop" data-role="drop">點這裡選擇檔案<input type="file" data-role="file" hidden></label><div data-role="info" style="color:var(--muted);text-align:center">尚未選擇檔案</div>',
+init:function(el){var f=el.querySelector("[data-role=file]");
+f.addEventListener("change",function(){if(f.files[0]){
+el.querySelector("[data-role=info]").textContent=f.files[0].name+"（"+Math.max(1,Math.round(f.files[0].size/1024))+" KB）";
+el.querySelector("[data-role=drop]").firstChild.textContent="已選擇，可重新點選"}})}},
+
+{name:"慶祝彩帶",cat:"回饋",desc:"完成任務時的撒花效果",code:"// 用 canvas 或絕對定位小色塊 + CSS 動畫噴發",
+html:'<div data-role="stage" style="position:relative;height:84px;border-radius:12px;background:var(--card);overflow:hidden;display:grid;place-items:center;font-weight:900">完成任務了嗎？</div><button class="miniBtn" data-role="go">撒花慶祝</button>',
+init:function(el){var stage=el.querySelector("[data-role=stage]"),colors=["#b4552d","#1f6f5b","#c99a2e","#5b3a5e","#3a6ea5"];
+el.querySelector("[data-role=go]").addEventListener("click",function(){
+for(var i=0;i<36;i++){var s=document.createElement("span");
+s.style.cssText="position:absolute;left:50%;top:60%;width:8px;height:12px;border-radius:2px;background:"+colors[i%5];
+stage.appendChild(s);
+var ang=Math.random()*Math.PI*2,dist=60+Math.random()*110;
+s.animate([{transform:"translate(0,0) rotate(0deg)",opacity:1},
+{transform:"translate("+Math.cos(ang)*dist+"px,"+(Math.sin(ang)*dist+40)+"px) rotate("+(Math.random()*540-270)+"deg)",opacity:0}],
+{duration:900+Math.random()*500,easing:"cubic-bezier(.2,.8,.4,1)"}).onfinish=(function(node){return function(){node.remove()}})(s)}
+toast("恭喜完成！")})}}
+];
+
+var compGrid=document.getElementById("compGrid"),compCat="全部";
+function renderComps(){
+  var q=document.getElementById("compSearch").value.trim();
+  compGrid.innerHTML="";var shown=0;
+  comps.forEach(function(c,i){
+    if(compCat!=="全部"&&c.cat!==compCat)return;
+    if(q&&(c.name+c.desc+c.cat).indexOf(q)===-1)return;
+    shown++;
+    var card=document.createElement("article");card.className="card";
+    card.innerHTML='<h3><span></span><span class="tag"></span></h3><p class="desc"></p><div class="demo"></div><div class="cardFoot"><button class="smallBtn" data-act="copy">複製片段</button><button class="smallBtn" data-act="view">看程式碼</button></div>';
+    card.querySelector("h3 span").textContent=(i+1)+". "+c.name;
+    card.querySelector(".tag").textContent=c.cat;
+    card.querySelector(".desc").textContent=c.desc;
+    var demo=card.querySelector(".demo");demo.innerHTML=c.html;
+    card.querySelector("[data-act=copy]").addEventListener("click",function(){copyText(c.code,"已複製「"+c.name+"」片段")});
+    card.querySelector("[data-act=view]").addEventListener("click",function(){showCode(c.name,c.code)});
+    compGrid.appendChild(card);
+    c.init(demo);
+  });
+  document.getElementById("compEmpty").hidden=shown>0;
+}
+var compChips=document.getElementById("compChips");
+CATS.forEach(function(cat){
+  var b=document.createElement("button");b.className="chip";b.textContent=cat;
+  b.setAttribute("aria-pressed",cat==="全部"?"true":"false");
+  b.addEventListener("click",function(){compCat=cat;
+    compChips.querySelectorAll(".chip").forEach(function(x){x.setAttribute("aria-pressed","false")});
+    b.setAttribute("aria-pressed","true");renderComps()});
+  compChips.appendChild(b);
+});
+document.getElementById("compSearch").addEventListener("input",renderComps);
+renderComps();
+document.getElementById("demoClose").addEventListener("click",function(){document.getElementById("demoDialog").close()});
+
+/* ---------- favorites (in-memory) ---------- */
+var favorites={};
+function favTotal(){return Object.keys(favorites).filter(function(k){return favorites[k]}).length}
+function updateFavUI(){
+  document.getElementById("favCount").textContent=favTotal();
+  document.getElementById("heroFav").textContent=favTotal();
+}
+function favButton(id){
+  var b=document.createElement("button");b.className="favBtn"+(favorites[id]?" on":"");
+  b.textContent=favorites[id]?"♥":"♡";b.setAttribute("aria-label","收藏");
+  b.setAttribute("aria-pressed",favorites[id]?"true":"false");
+  b.addEventListener("click",function(){
+    favorites[id]=!favorites[id];
+    b.className="favBtn"+(favorites[id]?" on":"");b.textContent=favorites[id]?"♥":"♡";
+    b.setAttribute("aria-pressed",favorites[id]?"true":"false");
+    updateFavUI();toast(favorites[id]?"已加入收藏":"已取消收藏");
+    if(document.getElementById("favOnly").getAttribute("aria-pressed")==="true")renderTools();
+  });
+  return b;
+}
+
+/* ---------- animation tools ---------- */
+var animTools=[
+{name:"Remotion",cat:"程式做影片",desc:"用 React 元件寫影片，逐格渲染成 MP4，適合批次產生字幕影片、數據動畫。個人與 3 人以下團隊免費，較大公司需公司授權。",url:"https://github.com/remotion-dev/remotion",meta:"React · 特殊授權"},
+{name:"Motion Canvas",cat:"程式做影片",desc:"TypeScript 向量動畫函式庫加即時編輯器，特別適合教學解說、圖表與配音同步的動畫。",url:"https://github.com/motion-canvas/motion-canvas",meta:"TypeScript · MIT"},
+{name:"Anime.js",cat:"網頁動畫",desc:"輕量 JavaScript 動畫引擎，時間軸、交錯進場、SVG 路徑動畫都好上手。",url:"https://animejs.com/",meta:"JavaScript · MIT"},
+{name:"GSAP",cat:"網頁動畫",desc:"老牌專業動畫工具集，複雜時間軸、捲動觸發、文字拆分特效強大，現全工具集免費商用。",url:"https://gsap.com/",meta:"JavaScript · 免費商用"},
+{name:"LottieFiles",cat:"向量動畫素材",desc:"Lottie JSON 向量動畫的素材庫與工具，載入動畫、圖示動效檔案小又清晰。",url:"https://lottiefiles.com/pricing",meta:"Lottie JSON · 有免費素材"}
+];
+var animGrid=document.getElementById("animGrid");
+animTools.forEach(function(t){
+  var card=document.createElement("article");card.className="card toolCard";
+  card.innerHTML='<div class="top"><h3></h3></div><span class="tag" style="align-self:flex-start"></span><p class="desc"></p><div class="meta"></div><a class="visit" target="_blank" rel="noopener">前往官方 / 專案頁 →</a>';
+  card.querySelector("h3").textContent=t.name;
+  card.querySelector(".top").appendChild(favButton("anim-"+t.name));
+  card.querySelector(".tag").textContent=t.cat;
+  card.querySelector(".desc").textContent=t.desc;
+  card.querySelector(".meta").textContent=t.meta;
+  card.querySelector("a.visit").href=t.url;
+  animGrid.appendChild(card);
+});
+
+/* ---------- AI tools ---------- */
+var aiTools=[
+{name:"Editkin",cat:"AI 剪輯",desc:"本地優先的 AI 輔助剪輯軟體：時間軸可手動微調，AI 協助剪接、字幕、特效與調色，不是文字生成影片。Windows / Mac 桌面版。",url:"https://github.com/Hao0321/Editkin#readme",meta:"桌面軟體 · 免費"},
+{name:"CapCut",cat:"AI 剪輯",desc:"短影音剪輯主力：自動字幕、範本、智慧摳圖，手機與電腦都有，適合快速產出社群影片。",url:"https://www.capcut.com",meta:"手機 / 電腦 / 網頁 · 有免費版"},
+{name:"Descript",cat:"AI 剪輯",desc:"用編輯文字稿的方式剪影片，刪字就刪畫面，特別適合訪談、教學、Podcast 影片。",url:"https://www.descript.com",meta:"網頁 / 桌面 · 有免費版"},
+{name:"Runway",cat:"AI 生成",desc:"用提示詞生成與改造影片畫面，換背景、延伸鏡頭、文字生成影片的代表工具。",url:"https://runwayml.com",meta:"網頁 · 有免費額度"},
+{name:"OpusClip",cat:"短影音加工",desc:"把長影片自動切成多支短影音精華，附字幕與評分，適合直播與 Podcast 二創。",url:"https://www.opus.pro",meta:"網頁 · 有免費版"},
+{name:"VEED",cat:"短影音加工",desc:"瀏覽器線上剪輯：自動字幕、翻譯字幕、去背，免安裝快速處理。",url:"https://www.veed.io",meta:"網頁 · 有免費版"}
+];
+var toolCat="全部",TOOL_CATS=["全部","AI 剪輯","AI 生成","短影音加工"];
+var toolGrid=document.getElementById("toolGrid");
+function renderTools(){
+  var q=document.getElementById("toolSearch").value.trim().toLowerCase();
+  var favOnly=document.getElementById("favOnly").getAttribute("aria-pressed")==="true";
+  toolGrid.innerHTML="";var shown=0;
+  aiTools.forEach(function(t){
+    if(toolCat!=="全部"&&t.cat!==toolCat)return;
+    if(favOnly&&!favorites["ai-"+t.name])return;
+    if(q&&(t.name+t.desc+t.cat).toLowerCase().indexOf(q)===-1)return;
+    shown++;
+    var card=document.createElement("article");card.className="card toolCard";
+    card.innerHTML='<div class="top"><h3></h3></div><span class="tag" style="align-self:flex-start"></span><p class="desc"></p><div class="meta"></div><a class="visit" target="_blank" rel="noopener">前往官方 / 專案頁 →</a>';
+    card.querySelector("h3").textContent=t.name;
+    card.querySelector(".top").appendChild(favButton("ai-"+t.name));
+    card.querySelector(".tag").textContent=t.cat;
+    card.querySelector(".desc").textContent=t.desc;
+    card.querySelector(".meta").textContent=t.meta;
+    card.querySelector("a.visit").href=t.url;
+    toolGrid.appendChild(card);
+  });
+  document.getElementById("toolEmpty").hidden=shown>0;
+}
+var toolChips=document.getElementById("toolChips");
+TOOL_CATS.forEach(function(cat){
+  var b=document.createElement("button");b.className="chip";b.textContent=cat;
+  b.setAttribute("aria-pressed",cat==="全部"?"true":"false");
+  b.addEventListener("click",function(){toolCat=cat;
+    toolChips.querySelectorAll(".chip").forEach(function(x){x.setAttribute("aria-pressed","false")});
+    b.setAttribute("aria-pressed","true");renderTools()});
+  toolChips.appendChild(b);
+});
+document.getElementById("toolSearch").addEventListener("input",renderTools);
+document.getElementById("favOnly").addEventListener("click",function(){
+  var on=this.getAttribute("aria-pressed")!=="true";
+  this.setAttribute("aria-pressed",on?"true":"false");renderTools();
+});
+document.getElementById("navFav").addEventListener("click",function(){
+  var btn=document.getElementById("favOnly");
+  if(favTotal()>0&&btn.getAttribute("aria-pressed")!=="true"){btn.setAttribute("aria-pressed","true");renderTools()}
+});
+renderTools();updateFavUI();
+</script>
+</body>
+</html>

@@ -85,12 +85,6 @@ section{margin-top:26px;scroll-margin-top:70px}
 .btn.teal{background:var(--teal);border-color:var(--teal);color:#fff}
 .btn:disabled{opacity:.45;cursor:not-allowed}
 .controls{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between}
-.controls .group{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.controls .group>span{font-weight:900;color:var(--muted);font-size:.9rem}
-.date-panel{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.date-panel label{font-weight:700;color:var(--muted);font-size:.9rem;display:flex;gap:6px;align-items:center}
-.date-panel input[type=date],.date-panel input[type=month],.date-panel select{width:auto;background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:9px 12px;min-height:44px;font:inherit;color:inherit}
-#dateStatus{flex-basis:100%;margin:0}
 .controls.group{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .controls.group>span{font-weight:900;color:var(--muted);font-size:.9rem}
 .heat{display:grid;grid-template-columns:repeat(8,1fr);gap:6px}
@@ -219,26 +213,12 @@ svg.chart{width:100%;height:auto;display:block}
 <section id="overview">
 <div class="sec-head"><h2>總覽</h2><p id="overviewSub"></p></div>
 <div class="card controls">
-<div class="group"><span>日期選擇</span>
-<div class="seg" id="dateModeSeg">
-<button type="button" data-datemode="all" aria-pressed="true">全部日期</button>
-<button type="button" data-datemode="day" aria-pressed="false">單日</button>
-<button type="button" data-datemode="range" aria-pressed="false">日期範圍</button>
-<button type="button" data-datemode="month" aria-pressed="false">月份</button>
-</div>
-<div class="date-panel" id="dateDayPanel" style="display:none">
-<label>選一天 <select id="dateDaySelect" aria-label="選擇單日"></select></label>
-</div>
-<div class="date-panel" id="dateRangePanel" style="display:none">
-<label>從 <input type="date" id="dateFrom" aria-label="起始日期"></label>
-<label>到 <input type="date" id="dateTo" aria-label="結束日期"></label>
-</div>
-<div class="date-panel" id="dateMonthPanel" style="display:none">
-<label>選年月 <input type="month" id="dateMonth" aria-label="選擇月份"></label>
-<label>或選已有月份 <select id="dateMonthSelect" aria-label="選擇已有月份"></select></label>
+<div class="group"><span>資料集</span>
+<div class="seg" id="datasetSeg">
+<button type="button" data-dataset="base" aria-pressed="true">12/15 完整日</button>
+<button type="button" data-dataset="user" aria-pressed="false">我新增的紀錄</button>
 </div>
 </div>
-<p class="muted small" id="dateStatus" role="status"></p>
 <div class="group"><span>分析範圍</span>
 <div class="seg" id="rangeSeg">
 <button type="button" data-range="10" aria-pressed="false">近 10 期</button>
@@ -279,7 +259,7 @@ svg.chart{width:100%;height:auto;display:block}
 </section>
 
 <section id="daily">
-<div class="sec-head"><h2>每日統計</h2><p>自動依日期分組，只統計上方所選日期範圍內的紀錄；點日期可切換比較</p></div>
+<div class="sec-head"><h2>每日統計</h2><p>自動依日期分組（內建 12/15＋自動抓取／匯入的紀錄），不用手動輸入；點日期可切換比較</p></div>
 <div class="card">
 <div class="flex" style="justify-content:space-between">
 <div class="seg" id="dailySeg"></div>
@@ -593,8 +573,7 @@ var p = s.split("|");
 return {period:p[0], time:p[1], nums:p[2].split(",").map(Number), super:Number(p[3]), source:"12/15 快照"};
 });
 var userRows = [];
-var state = {dataset:"all", range:0, showN:30, picks:new Set(), ledger:[], lastBacktest:null,
- dateMode:"all", dateDay:"", dateFrom:"", dateTo:"", dateMonth:""};
+var state = {dataset:"base", range:0, showN:30, picks:new Set(), ledger:[], lastBacktest:null};
 
 var PRIZES = {
 1:{1:50},
@@ -624,34 +603,11 @@ userRows.concat(baseRows).forEach(function(r){
 merged.sort(function(a,b){return b.period.localeCompare(a.period)||b.time.localeCompare(a.time)});
 return merged;
 }
-/* 日期篩選：全部資料（內建＋新增＋自動抓取合併）依選定單日／範圍／月份過濾，整站共用 */
-function availableDates(){
- var map={};
- allMergedRows().forEach(function(r){var d=dateOfRow(r); if(/^\d{4}-\d{2}-\d{2}$/.test(d)) map[d]=(map[d]||0)+1;});
- return Object.keys(map).sort().reverse().map(function(d){return {date:d,count:map[d]};});
-}
-function availableMonths(){
- var map={};
- availableDates().forEach(function(x){var m=x.date.slice(0,7); map[m]=(map[m]||0)+x.count;});
- return Object.keys(map).sort().reverse().map(function(m){return {month:m,count:map[m]};});
-}
-function dateRangeBounds(){
- if(state.dateMode==="day"&&state.dateDay) return {from:state.dateDay,to:state.dateDay};
- if(state.dateMode==="month"&&state.dateMonth){
-  var y=Number(state.dateMonth.slice(0,4)),mo=Number(state.dateMonth.slice(5,7));
-  var last=new Date(Date.UTC(y,mo,0)).getUTCDate();
-  return {from:state.dateMonth+"-01",to:state.dateMonth+"-"+pad(last)};
- }
- if(state.dateMode==="range"&&(state.dateFrom||state.dateTo)){
-  var a=state.dateFrom||state.dateTo,b=state.dateTo||state.dateFrom;
-  return a<=b?{from:a,to:b}:{from:b,to:a};
- }
- return null;
-}
 function datasetRows(){
- var all=allMergedRows(),bd=dateRangeBounds();
- if(!bd) return all;
- return all.filter(function(r){var d=dateOfRow(r); return d>=bd.from&&d<=bd.to;});
+if(state.dataset!=="user") return baseRows;
+if(!userRows.length) return [];
+/* 新增紀錄與 12/15 完整日合併：回測從最新一期往前算，不會因只新增 1 期就被截成 1 期 */
+return allMergedRows();
 }
 /* 日期自動推算：115070645 = 2026-12-15 第一期，每日 203 期 */
 function dateOfRow(r){
@@ -662,13 +618,7 @@ var offset=Math.floor((p-115070645)/203);
 var d=new Date(Date.UTC(2026,11,15)+offset*86400000);
 return d.getUTCFullYear()+"-"+pad(d.getUTCMonth()+1)+"-"+pad(d.getUTCDate());
 }
-function datasetLabel(){
- if(state.dateMode==="day"&&state.dateDay) return state.dateDay+" 單日";
- if(state.dateMode==="month"&&state.dateMonth) return state.dateMonth+" 整月";
- var bd=dateRangeBounds();
- if(state.dateMode==="range"&&bd) return bd.from+" ～ "+bd.to;
- return "全部日期";
-}
+function datasetLabel(){ return state.dataset==="user"?"我的紀錄＋12/15 完整日":"2026-12-15 完整日"; }
 function rangeRows(){
 var rows = datasetRows();
 return state.range>0? rows.slice(0,state.range): rows.slice();
@@ -774,7 +724,7 @@ $("latestTags").textContent = "";
 return;
 }
 var r = rows[0], s = sideOf(r);
-$("latestMeta").textContent = ("所選範圍最新一期") +
+$("latestMeta").textContent = (state.dataset==="user"?"最新一期（我的紀錄＋12/15 合併）":"12/15 最後一期") +
 " · 期別 "+r.period+" · "+r.time;
 $("latestBalls").innerHTML = r.nums.map(function(n){
 return '<span class="ball'+(n===r.super?" super":"")+'">'+pad(n)+"</span>";
@@ -1153,7 +1103,7 @@ return '<div class="record"><div class="rmeta"><b>期別 '+esc(r.period)+"</b><s
 '<span class="tag">單雙 '+s.oe+"（單"+s.odd+"/雙"+s.even+"）</span>"+
 '<span class="tag">'+esc(r.source)+"</span></div>"+
 '<div class="balls">'+ballsHtml(r,state.picks)+"</div></div>";
-}).join(""): '<p class="muted">沒有符合的紀錄。'+("可切換上方日期選擇，或先到「即時記錄」貼上匯入。")+"</p>";
+}).join(""): '<p class="muted">沒有符合的紀錄。'+(state.dataset==="user"?"先到「即時記錄」貼上或輸入一期。":"")+"</p>";
 $("recordCount").textContent = "顯示 "+show.length+" / "+rows.length+" 期";
 $("showMore").disabled = show.length>=rows.length;
 }
@@ -1353,11 +1303,11 @@ return {added:added,dup:dup};
 }
 function afterImport(msgEl,result){
 if(result.added>0){
-state.range=0; state.showN=30;
+state.dataset="user"; state.range=0; state.showN=30;
 syncSegs(); renderAll();
 msgEl.className="msg ok";
 msgEl.textContent="已加入 "+result.added+" 期"+(result.dup?"，略過重複 "+result.dup+" 期":"")+
- "，已合併進全部資料；目前日期範圍「"+datasetLabel()+"」共 "+datasetRows().length+" 期（全部資料 "+allMergedRows().length+" 期），回測從所選範圍最新一期往前算。請再對照官方公告確認號碼。";
+"，已與 12/15 完整日合併分析（共 "+datasetRows().length+" 期），回測從最新一期往前算。請再對照官方公告確認號碼。";
 }else{
 msgEl.className="msg err";
 msgEl.textContent=result.dup?"這些期別已存在，沒有新增。":"解析不到完整的 20 個號碼與超級獎號，請檢查貼上內容。";
@@ -1403,47 +1353,14 @@ a.innerHTML="<strong>"+pad(Math.floor(mins/60))+":"+pad(mins%60)+" 已到開獎�
 }
 
 /* ---------- wiring ---------- */
-function syncDateControls(){
- var dates=availableDates(),months=availableMonths();
- if(!state.dateDay&&dates.length)state.dateDay=dates[0].date;
- if(!state.dateMonth&&months.length)state.dateMonth=months[0].month;
- if(!state.dateFrom&&dates.length)state.dateFrom=dates[dates.length-1].date;
- if(!state.dateTo&&dates.length)state.dateTo=dates[0].date;
- var daySel=$("dateDaySelect");
- if(daySel){
-  var opts=dates.map(function(x){return '<option value="'+x.date+'">'+x.date+'（'+x.count+' 期）</option>';});
-  if(state.dateDay&&!dates.some(function(x){return x.date===state.dateDay}))
-   opts.unshift('<option value="'+state.dateDay+'">'+state.dateDay+'（0 期）</option>');
-  daySel.innerHTML=opts.join("")||'<option value="">尚無日期資料</option>';
-  daySel.value=state.dateDay;
- }
- var monSel=$("dateMonthSelect");
- if(monSel){
-  var mopts=months.map(function(x){return '<option value="'+x.month+'">'+x.month+'（'+x.count+' 期）</option>';});
-  if(state.dateMonth&&!months.some(function(x){return x.month===state.dateMonth}))
-   mopts.unshift('<option value="'+state.dateMonth+'">'+state.dateMonth+'（0 期）</option>');
-  monSel.innerHTML=mopts.join("")||'<option value="">尚無月份資料</option>';
-  monSel.value=state.dateMonth;
- }
- if($("dateFrom"))$("dateFrom").value=state.dateFrom;
- if($("dateTo"))$("dateTo").value=state.dateTo;
- if($("dateMonth"))$("dateMonth").value=state.dateMonth;
- ["day","range","month"].forEach(function(m){
-  var el=$("date"+m.charAt(0).toUpperCase()+m.slice(1)+"Panel");
-  if(el)el.style.display=state.dateMode===m?"flex":"none";
- });
- Array.prototype.forEach.call($("dateModeSeg").children,function(b){
-  b.setAttribute("aria-pressed",b.dataset.datemode===state.dateMode?"true":"false");
- });
- var n=datasetRows().length,total=allMergedRows().length;
- var st=$("dateStatus");
- if(st)st.textContent="目前範圍："+datasetLabel()+"，共 "+n+" 期（全部資料 "+total+" 期"+(userRows.length?"，含新增／自動抓取 "+userRows.length+" 期":"")+"）；整站分析都只用這個範圍重算。"+(n===0?"這個範圍沒有資料，請換日期或按「全部日期」。":"");
-}
 function syncSegs(){
- syncDateControls();
- Array.prototype.forEach.call($("rangeSeg").children,function(b){
-  b.setAttribute("aria-pressed",Number(b.dataset.range)===state.range?"true":"false");
- });
+Array.prototype.forEach.call($("datasetSeg").children,function(b){
+b.setAttribute("aria-pressed",b.dataset.dataset===state.dataset?"true":"false");
+if(b.dataset.dataset==="user") b.textContent=userRows.length?("我的紀錄＋12/15（新增 "+userRows.length+" 期，共 "+datasetRows().length+" 期）"):"我新增的紀錄（0 期）";
+});
+Array.prototype.forEach.call($("rangeSeg").children,function(b){
+b.setAttribute("aria-pressed",Number(b.dataset.range)===state.range?"true":"false");
+});
 }
 
 /* ---------- method backtest + optimizer ---------- */
@@ -2171,32 +2088,32 @@ function runSimulator(){
 
 
 function renderEmptyDataset(){
- syncDateControls();
  var el=$("emptyDatasetNotice"); if(!el)return false;
  if(datasetRows().length>0){el.style.display="none";el.innerHTML="";return false;}
  el.style.display="block";
- el.innerHTML="<strong>所選日期範圍「"+esc(datasetLabel())+"」沒有資料（0 期）。</strong>"+
-  "這不是故障：這個範圍內還沒有開獎紀錄。可以換一個日期，或一鍵回到全部日期看全部分析，"+
+ el.innerHTML="<strong>「我新增的紀錄」目前是 0 期，還沒有資料可分析。</strong>"+
+  "這不是故障：你還沒貼上或輸入任何一期。可以一鍵切回內建 12/15 完整日（203 期）看全部分析，"+
   "或到「即時記錄」貼上開獎文字匯入。下方策略模擬不受影響，仍可使用。"+
-  '<div class="flex mt"><button type="button" class="btn primary" id="emptyBackAll">回到全部日期（'+allMergedRows().length+' 期）</button>'+
+  '<div class="flex mt"><button type="button" class="btn primary" id="emptyBackBase">切回 12/15 完整日（203 期）</button>'+
   '<button type="button" class="btn teal" id="emptyGoImport">去貼上匯入</button></div>';
- $("emptyBackAll").addEventListener("click",function(){
-  state.dateMode="all";state.range=0;state.showN=30;dailySelected=null;syncSegs();renderAll();
+ $("emptyBackBase").addEventListener("click",function(){
+  state.dataset="base";state.range=0;state.showN=30;syncSegs();renderAll();
   document.getElementById("overview").scrollIntoView({behavior:"smooth"});
  });
  $("emptyGoImport").addEventListener("click",function(){
   document.getElementById("add-record").scrollIntoView({behavior:"smooth"});
   setTimeout(function(){$("pasteInput").focus();},350);
  });
- $("overviewSub").textContent=datasetLabel()+" · 分析 0 期（此範圍無資料，請換日期或回到全部日期）";
- $("statGrid").innerHTML='<div class="card stat"><div class="label">分析期數</div><div class="value">0 期</div><div class="sub">此範圍無資料</div></div>';
- var msg='<p class="muted">此日期範圍無資料：換日期、回到全部日期，或先到「即時記錄」貼上匯入。</p>';
+ /* clear stale analysis so empty state is explicit, not blank/broken */
+ $("overviewSub").textContent="你的紀錄 · 分析 0 期（尚無資料，請切回完整日或先匯入）";
+ $("statGrid").innerHTML='<div class="card stat"><div class="label">分析期數</div><div class="value">0 期</div><div class="sub">尚無資料</div></div>';
+ var msg='<p class="muted">尚無資料：切回 12/15 完整日（203 期），或先到「即時記錄」貼上匯入。</p>';
  ["hotBars","coldBars","gapList","sideStats","predGrid","predExtra","winCompare","winDetail",
   "methodTable","tailDist","groupDist","methodPicks","optResult","tsResult","anResult","betResult"]
   .forEach(function(id){var x=$(id);if(x)x.innerHTML=msg;});
  $("heatGrid").innerHTML=msg;$("numDetail").innerHTML="";
- $("countsSub").textContent="0 期 · 此範圍無資料";
- $("recordsSub").textContent=datasetLabel()+" · 共 0 期";
+ $("countsSub").textContent="0 期 · 尚無資料";
+ $("recordsSub").textContent="你的紀錄 · 共 0 期";
  $("recordList").innerHTML=msg;$("recordCount").textContent="顯示 0 / 0 期";
  $("showMore").disabled=true;
  renderLatest();renderPicks();renderSimCost();renderDaily();
@@ -2208,7 +2125,7 @@ function renderEmptyDataset(){
 var dailySelected=null; /* null = all dates */
 function dailyGroups(){
  var map={},order=[];
- datasetRows().forEach(function(r){
+ allMergedRows().forEach(function(r){
   var d=dateOfRow(r);
   if(!map[d]){map[d]=[];order.push(d);}
   map[d].push(r);
@@ -2342,7 +2259,7 @@ function autoFetchDraws(manual){
    if(!rows.length)throw new Error("抓到內容但解析不到開獎期別");
    var result=addUserRows(rows);
    autoFetching=false;
-   if(result.added>0){state.range=0;state.showN=30;syncSegs();}
+   if(result.added>0){state.dataset="user";state.range=0;state.showN=30;syncSegs();}
    renderAll();
    var latest=allMergedRows()[0];
    if(status)status.innerHTML="<strong>自動抓取成功</strong>（"+esc(sources[i].name)+"）：抓到 "+rows.length+" 期，新增 "+result.added+
@@ -2361,14 +2278,9 @@ if(renderEmptyDataset())return;
 renderLatest(); renderStats(); renderHeat(); renderAnalysis();
 renderPrediction(); renderDaily(); renderTenStar(); renderAnalyzer(); renderSimCost(); renderMethods(); renderRecords(); renderPicks(); renderBetting(); renderOptimizer();
 }
-Array.prototype.forEach.call($("dateModeSeg").children,function(b){
-b.addEventListener("click",function(){ state.dateMode=b.dataset.datemode; state.showN=30; dailySelected=null; syncSegs(); renderAll();});
+Array.prototype.forEach.call($("datasetSeg").children,function(b){
+b.addEventListener("click",function(){ state.dataset=b.dataset.dataset; state.showN=30; syncSegs(); renderAll();});
 });
-$("dateDaySelect").addEventListener("change",function(){state.dateDay=this.value;state.dateMode="day";state.showN=30;dailySelected=null;syncSegs();renderAll();});
-$("dateFrom").addEventListener("change",function(){state.dateFrom=this.value;state.dateMode="range";state.showN=30;dailySelected=null;syncSegs();renderAll();});
-$("dateTo").addEventListener("change",function(){state.dateTo=this.value;state.dateMode="range";state.showN=30;dailySelected=null;syncSegs();renderAll();});
-$("dateMonth").addEventListener("change",function(){if(this.value){state.dateMonth=this.value;state.dateMode="month";state.showN=30;dailySelected=null;syncSegs();renderAll();}});
-$("dateMonthSelect").addEventListener("change",function(){state.dateMonth=this.value;state.dateMode="month";state.showN=30;dailySelected=null;syncSegs();renderAll();});
 Array.prototype.forEach.call($("rangeSeg").children,function(b){
 b.addEventListener("click",function(){ state.range=Number(b.dataset.range); syncSegs(); renderAll();});
 });
@@ -2497,7 +2409,7 @@ $("optSearch").addEventListener("click",renderParamSearch);
 $("snapshotNotice").innerHTML="<strong>內建快照＋自動抓取：</strong>內建 <b>2026-12-15 全日 203 期</b>（115070645–115070847）；"+
 "開啟頁面會自動嘗試抓公開開獎資料（pilio 直連＋CORS 代理備援）並合併重算，結果顯示在「每日統計」區，抓不到會明說原因、不假裝即時。"+
 "最新號碼請以台灣彩券官方公告核對。";
-state.dateMode="all"; state.range=0;
+state.dataset="base"; state.range=0;
 state.picks=new Set(prediction().balanced.map(function(x){return x.n}));
 syncSegs(); renderAll(); renderPrizeTable(); renderLedger();
 tickCountdown(); setInterval(tickCountdown,1000);
