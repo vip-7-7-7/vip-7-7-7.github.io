@@ -292,7 +292,7 @@ svg.chart{width:100%;height:auto;display:block}
 <button type="button" class="btn" id="dailyAll">全部日期</button>
 </div>
 </div>
-<p class="muted small mt" id="autoFetchStatus" role="status">自動抓取：開啟頁面時會自動嘗試抓公開開獎資料（pilio 直連＋CORS 代理備援），成功會自動合併並重算；抓不到會在這裡顯示原因，仍可用下方貼上匯入備援。</p>
+<p class="muted small mt" id="autoFetchStatus" role="status">自動抓取：開啟頁面時會自動嘗試抓公開開獎資料（你的 Cloudflare 代理優先，公開代理備援），成功會自動合併並重算；抓不到會在這裡顯示原因，仍可用下方貼上匯入備援。</p>
 <div id="dailyResult" class="mt"></div>
 </div>
 </section>
@@ -2330,6 +2330,7 @@ function autoFetchDraws(manual){
  var target="https://www.pilio.idv.tw/bingo/list.asp";
  var enc=encodeURIComponent(target);
  var sources=[
+  {name:"你的 Cloudflare 代理",url:"https://bingo-proxy.twu42033.workers.dev/"},
   {name:"pilio 直連",url:target},
   {name:"代理 allorigins",url:"https://api.allorigins.win/raw?url="+enc},
   {name:"代理 corsproxy.io",url:"https://corsproxy.io/?url="+enc},
