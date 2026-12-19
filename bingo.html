@@ -623,8 +623,10 @@ padding:8px 16px;font-size:.92rem;display:flex;flex-wrap:wrap;gap:8px;align-item
 <div class="flex" style="justify-content:space-between">
 <b id="pickLabel">選號</b>
 <div class="flex">
+<label class="muted small">星數 <select id="pickStar" aria-label="選擇星數"><option value="1">1 星</option><option value="2">2 星</option><option value="3">3 星</option><option value="4">4 星</option><option value="5" selected>5 星</option><option value="6">6 星</option><option value="7">7 星</option><option value="8">8 星</option><option value="9">9 星</option><option value="10">10 星</option></select></label>
 <button type="button" class="btn" id="useHot">用熱號組</button>
 <button type="button" class="btn" id="useBalanced">用平衡組</button>
+<span class="muted small" id="pickVariantHint">依目前日期範圍即時計算，再按一次換一組</span>
 <button type="button" class="btn" id="clearPicks">清除</button>
 </div>
 </div>
@@ -953,17 +955,120 @@ if(big+(isBig?1:0)+left<2) continue; if(odd+(isOdd?1:0)+left<2) continue;
 bal.push(s); if(isBig)big++; if(isOdd)odd++;
 }
 if(bal.length<5) bal = byScore.slice(0,5);
-var cold = scored.slice().sort(function(a,b){
+var byCold = scored.slice().sort(function(a,b){
 return (a.c-b.c)||(b.gap-a.gap)||(a.n-b.n);
-}).slice(0,5);
+});
+var cold = byCold.slice(0,5);
 var sc = superCountsOf(all);
 var superTop = sortedByCount(sc,true).slice(0,3);
 var last50 = all.slice(0,50);
 var bsCount={大:0,小:0}, oeCount={單:0,雙:0};
 last50.forEach(function(r){ var s=sideOf(r);
 if(s.bs!=="－")bsCount[s.bs]++; if(s.oe!=="－")oeCount[s.oe]++;});
-return {hot:hot, balanced:bal, cold:cold, superTop:superTop,
+return {hot:hot, balanced:bal, cold:cold, byScore:byScore, byCold:byCold, superTop:superTop,
 bsCount:bsCount, oeCount:oeCount, last50n:last50.length, scored:scored};
+}
+
+/* ---------- 熱號組／平衡組／冷號組：每次點擊換一組 ----------
+   資料（日期範圍）沒變時，評分排名本身固定；舊版每次都取同一組。
+   現在第 1 次給最佳組，之後依排名加權隨機換組，並避開最近出現過的組合；
+   日期範圍或資料更新時自動重置。換組只增加覆蓋變化，不提高中獎機率。 */
+var pickVariantState={sig:null,counts:{},history:{},last:{}};
+function pickVariantSignature(){
+var rows=datasetRows();
+return [state.dateMode,state.dateDay,state.dateFrom,state.dateTo,state.dateMonth,
+ state.range,rows.length,rows.length?rows[0].period:""].join("|");
+}
+function ensurePickVariantSignature(){
+var sig=pickVariantSignature();
+if(pickVariantState.sig===sig)return;
+pickVariantState={sig:sig,counts:{},history:{},last:{}};
+var h=$("useHot"),b=$("useBalanced"),hint=$("pickVariantHint");
+if(h)h.textContent="用熱號組";
+if(b)b.textContent="用平衡組";
+if(hint)hint.textContent="依目前日期範圍即時計算，再按一次換一組";
+}
+function weightedSample(pool,count){
+var copy=pool.slice(),out=[];
+while(out.length<count&&copy.length){
+ var total=0,i;
+ for(i=0;i<copy.length;i++)total+=copy[i]._w;
+ var r=Math.random()*total,pick=copy.length-1;
+ for(i=0;i<copy.length;i++){r-=copy[i]._w;if(r<=0){pick=i;break;}}
+ out.push(copy.splice(pick,1)[0]);
+}
+return out;
+}
+function rankedPool(ranked,size){
+return ranked.slice(0,Math.min(ranked.length,size)).map(function(x,i){
+ var y={n:x.n,score:x.score,c:x.c,c20:x.c20,gap:x.gap};
+ y._w=Math.pow(size-i,1.5)*(0.5+(x.score||0));
+ return y;
+});
+}
+function balancedCandidate(p,count){
+function target(){
+ var lo=Math.floor(count/2),hi=Math.ceil(count/2);
+ if(count>=10){lo=Math.max(0,lo-1);hi=Math.min(count,hi+1);}
+ return lo+Math.floor(Math.random()*(hi-lo+1));
+}
+var bigT=target(),oddT=target();
+var aLo=Math.max(0,oddT-bigT),aHi=Math.min(count-bigT,oddT);
+var a=aLo+Math.floor(Math.random()*(aHi-aLo+1)); /* 小單 */
+var need={"small-odd":a,"small-even":(count-bigT)-a,
+ "big-odd":oddT-a,"big-even":bigT-(oddT-a)};
+var out=[];
+Object.keys(need).forEach(function(q){
+ if(!need[q])return;
+ var pool=p.byScore.filter(function(x){
+  return ((x.n>40?"big":"small")+"-"+(x.n%2?"odd":"even"))===q;
+ });
+ out=out.concat(weightedSample(rankedPool(pool,Math.max(12,need[q]*4)),need[q]));
+});
+return out;
+}
+function nextPickVariant(kind,count){
+ensurePickVariantSignature();
+count=Math.max(1,Math.min(20,Math.floor(count)||5));
+var key=kind+":"+count;
+var p=prediction();
+var n=(pickVariantState.counts[key]||0)+1;
+var hist=pickVariantState.history[key]||(pickVariantState.history[key]=[]);
+var list=null;
+for(var attempt=0;attempt<80;attempt++){
+ if(n===1&&count===5)list=p[kind==="balanced"?"balanced":kind].slice();
+ else if(n===1&&kind==="hot")list=p.byScore.slice(0,count);
+ else if(n===1&&kind==="cold")list=p.byCold.slice(0,count);
+ else if(kind==="balanced")list=balancedCandidate(p,count);
+ else if(kind==="hot")list=weightedSample(rankedPool(p.byScore,Math.max(24,count*3)),count);
+ else list=weightedSample(rankedPool(p.byCold,Math.max(24,count*3)),count);
+ list=list.slice().sort(function(a,b){return a.n-b.n});
+ var sig=list.map(function(x){return x.n}).join(",");
+ if(hist.indexOf(sig)<0){hist.push(sig);break;}
+ list=null;
+}
+if(!list){ /* 極端情況保底：排名偏移，保證與上一組不同 */
+ var ranked=kind==="cold"?p.byCold:p.byScore,start=n%Math.max(1,40-count);
+ list=ranked.slice(start,start+count).sort(function(a,b){return a.n-b.n});
+ hist.push(list.map(function(x){return x.n}).join(","));
+}
+if(hist.length>30)hist.splice(0,hist.length-30);
+pickVariantState.counts[key]=n;
+pickVariantState.last[key]=list;
+return {list:list,index:n,count:count};
+}
+function currentPickVariant(kind,p){
+ensurePickVariantSignature();
+var key=kind+":5";
+return {list:pickVariantState.last[key]||p[kind==="balanced"?"balanced":kind],
+ index:pickVariantState.counts[key]||1};
+}
+function syncPickStar(){
+var sel=$("pickStar");
+if(sel&&state.picks.size>=1&&state.picks.size<=10)sel.value=String(state.picks.size);
+}
+function pickVariantLabel(kind){
+return kind==="hot"?"熱號組":kind==="balanced"?"平衡組":"冷號組";
 }
 
 /* ---------- rendering ---------- */
@@ -1088,13 +1193,13 @@ $("sideStats").innerHTML =
 '<p class="muted small">猜大小／單雙理論成立率各約 9.8%，約八成期數兩邊都不中；中獎 150 元。</p>';
 }
 
-function predCard(title, list, why, btnId){
+function predCard(title, list, why, btnId, btnText){
 var avg = list.length? list.reduce(function(a,x){return a+x.score},0)/list.length: 0;
 return '<div class="card pred-card"><h3>'+title+'</h3><p class="why">'+why+"</p>"+
 '<div class="balls">'+list.map(function(x){return '<span class="ball">'+pad(x.n)+"</span>"}).join("")+"</div>"+
 '<div class="score-line"><span>平均評分</span><b>'+Math.round(avg*100)+" / 100</b></div>"+
 '<div class="score-line"><span>各號次數</span><span>'+list.map(function(x){return pad(x.n)+"號 "+x.c+"次"}).join(" · ")+"</span></div>"+
-'<button type="button" class="btn primary mt" id="'+btnId+'">用這組回測投注</button></div>';
+'<button type="button" class="btn primary mt" id="'+btnId+'">'+(btnText||"用這組回測投注")+'</button></div>';
 }
 
 /* ---------- multi time-window prediction ---------- */
@@ -1303,7 +1408,7 @@ function renderWindows(){
   btn.addEventListener("click",function(){
    var pick=groups[Number(btn.dataset.winpick)];
    state.picks=new Set(pick.map(function(x){return x.n}));
-   $("playType").value="basic";renderPicks();renderBetting();renderRecords();
+   $("playType").value="basic";renderPicks();syncPickStar();renderBetting();renderRecords();
    document.getElementById("betting").scrollIntoView({behavior:"smooth"});
   });
  });
@@ -1311,10 +1416,12 @@ function renderWindows(){
 
 function renderPrediction(){
 var p = prediction();
+var vHot=currentPickVariant("hot",p),vBal=currentPickVariant("balanced",p),vCold=currentPickVariant("cold",p);
+function vBtn(v){return "用這組回測投注（第 "+v.index+" 組，再按換一組）";}
 $("predGrid").innerHTML =
-predCard("熱勢組（5 星）", p.hot, "評分最高的 5 個：近期與整體都偏熱。", "predHot")+
-predCard("平衡組（5 星）", p.balanced, "高評分中挑大小、單雙均衡的 5 個，避免全擠同一邊。", "predBal")+
-predCard("冷號組（5 星）", p.cold, "開最少、遺漏較久的 5 個，給喜歡等反彈的人。", "predCold");
+predCard("熱勢組（5 星）", vHot.list, "依目前日期範圍評分挑熱門號；第 1 組取評分最高，再按換一組。", "predHot", vBtn(vHot))+
+predCard("平衡組（5 星）", vBal.list, "高評分中挑大小、單雙均衡的 5 個；再按隨機換一組均衡組合。", "predBal", vBtn(vBal))+
+predCard("冷號組（5 星）", vCold.list, "開最少、遺漏較久的號碼；再按換一組。", "predCold", vBtn(vCold));
 $("predExtra").innerHTML =
 '<div class="grid c3">'+
 "<div><h3>超級獎號候選</h3><div class='balls'>"+
@@ -1325,14 +1432,19 @@ p.superTop.map(function(x){return pad(x.n)+" "+x.c+" 次"}).join("、")+"。每�
 "</b> 期。</p><p class='muted small'>兩邊理論機率相同，傾向只是近期紀錄。</p></div>"+
 "<div><h3>猜單雙傾向</h3><p>近 "+p.last50n+" 期：猜單成立 <b>"+p.oeCount.單+"</b> 期、猜雙成立 <b>"+p.oeCount.雙+
 "</b> 期。</p><p class='muted small'>同樣約八成期數兩邊都不成立。</p></div></div>";
-function use(list){ return function(){
-state.picks = new Set(list.map(function(x){return x.n}));
-$("playType").value="basic"; renderPicks(); renderBetting();
+function use(kind){ return function(){
+var v=nextPickVariant(kind,5);
+state.picks = new Set(v.list.map(function(x){return x.n}));
+$("playType").value="basic";
+renderPrediction(); renderPicks(); syncPickStar(); renderBetting(); renderRecords();
+var hint=$("pickVariantHint");
+if(hint)hint.textContent=pickVariantLabel(kind)+"第 "+v.index+" 組（5 星）："+
+ v.list.map(function(x){return pad(x.n)}).join(" ")+"，再按換一組";
 document.getElementById("betting").scrollIntoView({behavior:"smooth"});
 };}
-$("predHot").addEventListener("click",use(p.hot));
-$("predBal").addEventListener("click",use(p.balanced));
-$("predCold").addEventListener("click",use(p.cold));
+$("predHot").addEventListener("click",use("hot"));
+$("predBal").addEventListener("click",use("balanced"));
+$("predCold").addEventListener("click",use("cold"));
 renderWindows();
 }
 
@@ -1484,7 +1596,7 @@ function togglePick(n){
 var play=$("playType").value, max=play==="super"?20:10;
 if(state.picks.has(n)) state.picks.delete(n);
 else if(state.picks.size<max) state.picks.add(n);
-renderPicks(); renderBetting(); renderRecords();
+renderPicks(); syncPickStar(); renderBetting(); renderRecords();
 }
 function renderPrizeTable(){
 var html="<table><tr><th>玩法</th><th>中獎情形 → 單注獎金</th></tr>";
@@ -1992,7 +2104,7 @@ function renderTenStar(){
   btn.addEventListener("click",function(){
    var pick=groups[Number(btn.dataset.tspick)];
    state.picks=new Set(pick.map(function(x){return x.n}));
-   $("playType").value="basic";renderPicks();renderBetting();renderRecords();
+   $("playType").value="basic";renderPicks();syncPickStar();renderBetting();renderRecords();
    document.getElementById("betting").scrollIntoView({behavior:"smooth"});
   });
  });
@@ -2601,16 +2713,27 @@ Array.prototype.forEach.call($("backtestSeg").children,function(b){
 b.addEventListener("click",function(){ $("backtestN").value=Number(b.dataset.bn)>0?b.dataset.bn:""; btState.bet.mode="latest"; btSyncControls(); renderBetting();});
 });
 $("clearPicks").addEventListener("click",function(){state.picks.clear();renderPicks();renderBetting();renderRecords();});
-$("useHot").addEventListener("click",function(){
-state.picks=new Set(prediction().hot.map(function(x){return x.n}));
-if($("playType").value!=="super")$("playType").value="basic";
+function applyPickVariant(kind){
+var count=Math.max(1,Math.min(10,Math.floor(Number($("pickStar").value))||5));
+var v=nextPickVariant(kind,count);
+state.picks=new Set(v.list.map(function(x){return x.n}));
+$("playType").value="basic";
+var btn=$(kind==="hot"?"useHot":"useBalanced");
+if(btn)btn.textContent="用"+pickVariantLabel(kind)+"（第 "+v.index+" 組）";
+var hint=$("pickVariantHint");
+if(hint)hint.textContent=pickVariantLabel(kind)+"第 "+v.index+" 組（"+
+ count+" 星）："+
+ v.list.map(function(x){return pad(x.n)}).join(" ")+"，再按換一組";
 renderPicks();renderBetting();renderRecords();
+}
+$("pickStar").addEventListener("change",function(){
+$("playType").value="basic";
+var hint=$("pickVariantHint");
+if(hint)hint.textContent="已選 "+this.value+" 星，按熱號組／平衡組產生 "+this.value+" 個號碼，再按換一組";
+renderPicks();renderBetting();
 });
-$("useBalanced").addEventListener("click",function(){
-state.picks=new Set(prediction().balanced.map(function(x){return x.n}));
-if($("playType").value!=="super")$("playType").value="basic";
-renderPicks();renderBetting();renderRecords();
-});
+$("useHot").addEventListener("click",function(){applyPickVariant("hot");});
+$("useBalanced").addEventListener("click",function(){applyPickVariant("balanced");});
 $("pasteBtn").addEventListener("click",function(){
 var lines=$("pasteInput").value.split(/\n+/).map(function(s){return s.trim()}).filter(Boolean);
 var rows=[];
